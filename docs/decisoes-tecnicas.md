@@ -3,7 +3,7 @@
 | Decisão | Motivo |
 |---|---|
 | Uso pessoal e portfólio, serviços via Docker | O instalador leva só o desktop. Distribuir a terceiros exigiria outra arquitetura. |
-| A chave de IA sai do Windows pela camada Rust e vai à API a cada requisição (Fase 4) | Um contêiner não lê o Gerenciador de Credenciais; assim a chave não passa pelo React, banco ou log. |
+| A chave de IA sai do Windows pela camada Rust e vai à API a cada requisição (Fase 4) | Um contêiner não lê o Gerenciador de Credenciais; assim a chave não vai para banco nem log. Ela é digitada no painel, mas o React não consegue lê-la de volta. |
 | Sem Redis, LangChain, LangGraph ou pgvector por enquanto | Só entram quando houver uso real. |
 | Sem npm workspaces nem pacote de contratos | Ainda não há código compartilhado. |
 | ESLint no TypeScript e Ruff no Python | Um analisador por linguagem. |
