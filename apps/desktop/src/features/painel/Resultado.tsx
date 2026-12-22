@@ -16,11 +16,11 @@ export function Resultado({ texto }: { texto: string }) {
 
   return (
     <section aria-label="Prompt melhorado" className="space-y-2">
-      <h2 className="font-semibold">Seu pedido melhorado</h2>
+      <h2 className="font-semibold">Seu prompt</h2>
       {/* Altura limitada para o botão de copiar ficar sempre à vista. */}
       <p
         tabIndex={0}
-        className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-blue-500/50 bg-neutral-900 p-3"
+        className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-blue-500/50 bg-neutral-900 p-3"
       >
         {texto}
       </p>
