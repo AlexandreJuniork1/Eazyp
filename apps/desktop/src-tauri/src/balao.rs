@@ -83,7 +83,7 @@ pub fn calar(app: &AppHandle) {
 }
 
 /// Mostra uma frase perto da raposa. Falso quando é melhor não falar: silenciada,
-/// raposa escondida ou balão por cima do painel.
+/// raposa escondida ou painel aberto.
 #[tauri::command]
 pub fn falar(app: AppHandle, texto: String) -> Result<bool, String> {
     mostrar(&app, texto).map_err(|e| e.to_string())
@@ -97,6 +97,12 @@ fn mostrar(app: &AppHandle, texto: String) -> tauri::Result<bool> {
         return Ok(false);
     };
     if !ligado() || !mascote.is_visible()? || !balao.is_visible()? {
+        return Ok(false);
+    }
+    // Com o painel aberto o resultado já está à vista, e o balão cobriria o trabalho.
+    if let Some(painel) = app.get_webview_window(crate::painel::JANELA_PAINEL)
+        && painel.is_visible()?
+    {
         return Ok(false);
     }
     let Some(monitor) = mascote.current_monitor()?.or(mascote.primary_monitor()?) else {
@@ -117,16 +123,6 @@ fn mostrar(app: &AppHandle, texto: String) -> tauri::Result<bool> {
         (area.position.x, area.position.y),
         (area.size.width, area.size.height),
     );
-    if let Some(painel) = app.get_webview_window(crate::painel::JANELA_PAINEL)
-        && painel.is_visible()?
-    {
-        let onde = painel.outer_position()?;
-        let medida = painel.outer_size()?;
-        let painel = ((onde.x, onde.y), (medida.width, medida.height));
-        if posicao::cruza(((x, y), tamanho), painel) {
-            return Ok(false);
-        }
-    }
     balao.set_position(PhysicalPosition::new(x, y))?;
     balao.set_size(LogicalSize::new(LARGURA, ALTURA))?;
     let fala = Fala {
