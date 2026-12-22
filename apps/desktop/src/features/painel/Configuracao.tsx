@@ -74,7 +74,7 @@ export function Configuracao(props: Props) {
           />
         </label>
         <p className="text-neutral-400">
-          Crie a chave em {provedor.site}. O uso é cobrado de você pela {provedor.nome}.
+          Crie a chave em {provedor.site}. {provedor.aviso}
         </p>
         <div className="flex gap-3">
           <button
