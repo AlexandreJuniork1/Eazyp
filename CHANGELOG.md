@@ -2,6 +2,14 @@
 
 ## Não lançado
 
+- A raposa ganhou expressões, reações e falas curtas (desligáveis na bandeja).
+- A chave é testada ao salvar, e o erro oferece "Tentar de novo".
+- Exemplos prontos e dica de ditado (Win+H) para quem está começando.
+- "Mais ajustes": mais curto, mais formal, mais simples, com exemplos, em tópicos.
+- Voltar à versão anterior do prompt.
+- Depois de copiar, atalhos para ChatGPT, Gemini e Claude.
+- Aviso antes de enviar CPF, cartão ou telefone.
+
 - Removidos a API, o motor de IA em Python, o PostgreSQL e o Docker, que o aplicativo não usava.
 
 ## 0.3.0 (2026-12-22)
