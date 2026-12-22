@@ -109,6 +109,8 @@ export function Painel() {
     setOcupado(true);
     setSituacao({ texto: "Melhorando o seu pedido. Costuma levar alguns segundos." });
     avisarMascote("processando");
+    // Pedido novo não mostra o resultado do anterior; num ajuste, a versão atual continua na tela.
+    if (!extra.anterior) setResposta(null);
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
       setResposta(nova);
