@@ -89,13 +89,6 @@ pub fn do_balao(
     )
 }
 
-/// Verdadeiro se os dois retângulos (posição e tamanho) se sobrepõem.
-pub fn cruza(a: ((i32, i32), (u32, u32)), b: ((i32, i32), (u32, u32))) -> bool {
-    let ((ax, ay), (al, aa)) = a;
-    let ((bx, by), (bl, ba)) = b;
-    ax < bx + bl as i32 && bx < ax + al as i32 && ay < by + ba as i32 && by < ay + aa as i32
-}
-
 /// Posição que a pessoa quer para o painel, antes de o limite da tela mexer nela.
 /// `ultima` é o par (desejada, aplicada) da mudança de altura anterior: se a janela ainda
 /// está onde foi posta, vale a desejada; se foi arrastada, vale onde está agora.
@@ -160,13 +153,6 @@ mod testes {
             (2560, 1380),
         );
         assert_eq!(p, ((-2560, 374), true, 66));
-    }
-
-    #[test]
-    fn percebe_quando_o_balao_cobriria_o_painel() {
-        let painel = ((874, 152), (380, 600));
-        assert!(cruza(((1126, 580), (240, 84)), painel));
-        assert!(!cruza(((1254, 580), (240, 84)), painel));
     }
 
     #[test]
