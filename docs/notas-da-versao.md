@@ -1,7 +1,8 @@
 **Novidades**
 
-- Só um campo transparente por cima da sua tela: escreva e aperte Enter.
-- Pedido genérico vira um prompt completo, que manda a sua IA fazer as perguntas.
+- O campo acompanha a raposa quando você a arrasta.
+- Sem pedido cobrado em dobro e sem perder o resultado quando algo falha.
+- Botão X para fechar o resultado; a janela ocupa só o necessário.
 
 **Você precisa de:** uma chave própria (a do Gemini tem plano gratuito), cadastrada na engrenagem.
 
