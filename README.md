@@ -1,0 +1,146 @@
+<p align="center">
+  <img src="assets/mascote/raposa_arqueira_mono_corpo_inteiro.png" alt="Raposa arqueira, mascote do Eazyp" width="180">
+</p>
+
+<h1 align="center">Eazyp</h1>
+
+<p align="center">Assistente de otimização de prompts para Windows 10 e 11.</p>
+
+<p align="center">
+  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-111111">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-111111">
+  <img alt="NestJS 12" src="https://img.shields.io/badge/NestJS-12-111111">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12-111111">
+</p>
+
+> **Estado atual:** fundação do projeto (Fase 1). O aplicativo ainda não otimiza prompts.
+
+## Apresentação
+
+Prompts curtos e vagos geram respostas genéricas. O Eazyp vai receber o seu objetivo e o seu prompt
+e devolver instruções mais claras e completas, preservando a intenção original.
+
+## Identidade visual
+
+Uma raposa arqueira minimalista e monocromática, com detalhes discretos de tecnologia. Ela vai
+flutuar sobre a área de trabalho e mudar de expressão conforme o estado da operação.
+
+## Demonstração
+
+As capturas de tela serão adicionadas quando o mascote e o painel existirem.
+
+## Funcionalidades
+
+**Concluídas**
+
+- Estrutura do aplicativo desktop, da API e do motor de IA.
+- Verificação de disponibilidade (`/saude`) na API e no motor.
+
+**Planejadas**
+
+- Mascote flutuante, ícone na bandeja e atalhos globais.
+- Painel de otimização de prompts.
+- Integração com OpenAI e Anthropic.
+- Histórico e configurações.
+- Instalador para Windows.
+
+## Tecnologias
+
+| Camada | Tecnologias |
+|---|---|
+| Desktop | Tauri 2, Rust |
+| Interface | React, TypeScript, Vite, Tailwind CSS |
+| Backend | Node.js, NestJS, Swagger |
+| IA | Python, FastAPI, Pydantic |
+| Banco de dados | PostgreSQL (ainda sem uso pela API) |
+| Infraestrutura | Docker Compose, GitHub Actions |
+| Testes | Vitest, React Testing Library, Pytest, ESLint, Ruff |
+
+## Arquitetura
+
+Diagrama e responsabilidades em [docs/arquitetura.md](docs/arquitetura.md).
+
+## Estrutura do projeto
+
+| Pasta | Responsabilidade |
+|---|---|
+| `apps/desktop` | Interface React e aplicativo Tauri |
+| `apps/api` | API NestJS com as regras de negócio |
+| `services/motor-ia` | Serviço Python de inteligência artificial |
+| `assets` | Imagens usadas pelo projeto |
+| `docs` | Documentação técnica |
+
+## Pré-requisitos, instalação e configuração
+
+Passo a passo em [docs/instalacao.md](docs/instalacao.md).
+
+## Execução em desenvolvimento
+
+Execute os comandos na raiz do projeto. Na primeira vez, instale as dependências conforme
+[docs/instalacao.md](docs/instalacao.md) e crie o arquivo `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+```powershell
+docker compose up -d --build
+```
+
+```powershell
+npm --prefix apps/desktop run tauri dev
+```
+
+Documentação da API: <http://127.0.0.1:3000/docs>.
+
+## Testes
+
+```powershell
+npm --prefix apps/desktop test
+```
+
+```powershell
+npm --prefix apps/api test; npm --prefix apps/api run test:e2e
+```
+
+```powershell
+cd services/motor-ia; .\.venv\Scripts\python.exe -m pytest
+```
+
+## Build e instalação
+
+```powershell
+npm --prefix apps/desktop run tauri build
+```
+
+O instalador NSIS sai em `apps/desktop/src-tauri/target/release/bundle/nsis`.
+
+## Roadmap
+
+| Fase | Entrega | Situação |
+|---|---|---|
+| 1 | Fundação | Concluída |
+| 2 | Mascote flutuante | Planejada |
+| 3 | Painel de prompts | Planejada |
+| 4 | Inteligência artificial | Planejada |
+| 5 | Persistência e histórico | Planejada |
+| 6 | Recursos avançados | Planejada |
+| 7 | Instalador e versão 1.0 | Planejada |
+
+## Histórico de versões
+
+Ver [CHANGELOG.md](CHANGELOG.md).
+
+## Contribuição
+
+Ver [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Segurança
+
+- As chaves de IA serão guardadas no Gerenciador de Credenciais do Windows.
+- Os serviços locais aceitam conexões somente do próprio computador.
+- Arquivos `.env` não vão para o repositório.
+
+## Licença
+
+Ainda não definida. Todos os direitos reservados ao autor.
