@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Selos animados por estado, gestos ocasionais e reações variadas ao clique.
 - Melhoria de prompts com a OpenAI ou o Claude, com chave própria guardada no Windows, ajuste e nova versão.
 - Painel de prompts aberto pelo clique no mascote, com validação dos campos e opções.
 - Tamanho do mascote ajustável e lembrado; tamanho padrão menor.
