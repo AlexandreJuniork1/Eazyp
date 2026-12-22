@@ -70,6 +70,9 @@ engrenagem.
 | Para | Faça |
 |---|---|
 | Mover a raposa | Arraste com o mouse |
+| Abrir o campo pelo teclado | `Ctrl+Shift+Espaço` |
+| Desistir de uma geração | Clique no **X** (o provedor ainda pode contar o uso) |
+| Lugar da raposa | Ela volta onde você deixou |
 | Mudar o tamanho | Gire a roda do mouse em cima dela |
 | Fechar o painel | Clique na raposa ou aperte `Esc` |
 | Esconder ou sair | Ícone perto do relógio |
