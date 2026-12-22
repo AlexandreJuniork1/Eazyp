@@ -25,7 +25,7 @@ devolve um prompt mais claro e completo, feito com o Gemini, o GPT ou o Claude.
 3. Se aparecer um aviso azul do Windows, clique em **Mais informações** e em **Executar assim mesmo**.
    O aviso aparece porque o programa ainda não tem assinatura digital.
 4. Siga o instalador. A raposa aparece no canto inferior direito da tela.
-5. Clique na raposa, abra **Configuração da IA**, escolha o provedor e cole a sua chave. A gratuita é criada em
+5. Clique na raposa, abra a engrenagem, escolha o provedor e cole a sua chave. A gratuita é criada em
    [aistudio.google.com](https://aistudio.google.com); as pagas, em [platform.openai.com](https://platform.openai.com) ou [platform.claude.com](https://platform.claude.com).
    A assinatura do ChatGPT não vale como chave: a API é cobrada à parte.
 
@@ -37,7 +37,7 @@ Funciona no Windows 10 e 11.
 |---|---|
 | Abrir ou fechar o painel | Clique na raposa |
 | Melhorar um prompt | Preencha os dois campos e clique em **Melhorar prompt** |
-| Refinar o resultado | Escreva em **Ajustar resultado** ou clique em **Melhorar novamente** |
+| Refinar o resultado | Escreva o que mudar e clique em **Ajustar**, ou em **Refazer** |
 | Mover a raposa | Arraste com o mouse |
 | Mudar o tamanho | Gire a roda do mouse em cima dela |
 | Esconder, mostrar ou sair | Use o ícone perto do relógio |
