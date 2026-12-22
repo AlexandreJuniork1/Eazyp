@@ -33,6 +33,10 @@ html {
   border: 1px solid rgb(255 255 255 / 0.3);
 }
 
+.campo-vidro:focus {
+  border-color: #fff;
+}
+
 /* No campo principal quem mostra o foco é a borda da barra. */
 .painel textarea:focus-visible {
   outline: none !important;
@@ -59,13 +63,28 @@ main.painel {
   }
 }
 
+/* Botões e campos do painel: translúcidos, sem blocos pretos ou brancos chapados. */
+.botao-vidro {
+  background: rgb(255 255 255 / 0.18);
+  border: 1px solid rgb(255 255 255 / 0.5);
+}
+
+.botao-vidro:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.32);
+}
+
+.campo-vidro {
+  background: rgb(0 0 0 / 0.22);
+  border: 1px solid rgb(255 255 255 / 0.3);
+}
+
 /* Vida própria: respiração, gestos, reações ao clique e movimentos de cada estado. */
 .respirar {
-  animation: respirar 3.2s ease-in-out infinite;
+  animation: respirar 3.2s steps(12) infinite;
 }
 
 .roncar {
-  animation: respirar 5.5s ease-in-out infinite;
+  animation: respirar 5.5s steps(10) infinite;
 }
 
 .espiar {
@@ -105,28 +124,180 @@ main.painel {
 
 .selo {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 36%;
-  height: 36%;
+  top: 3%;
+  right: 3%;
+  width: 34%;
+  height: 34%;
   animation: surgir 180ms ease-out;
 }
 
 .selo-duvida,
 .selo-sono {
-  animation: flutuar 2.2s ease-in-out infinite;
+  animation: flutuar 2.2s steps(8) infinite;
 }
 
 .selo-pontos {
   animation: pulsar 900ms ease-in-out infinite;
 }
 
-.raposa img {
-  transition: transform 160ms ease-out;
+/* Inclina a cabeça na direção do mouse; `rotate` não briga com as animações em `transform`. */
+.olhar-mouse {
+  transform-origin: 50% 90%;
+  transition: rotate 180ms ease-out, scale 160ms ease-out;
 }
 
-.raposa:hover img {
-  transform: scale(1.06) rotate(-3deg);
+.raposa:hover .olhar-mouse {
+  scale: 1.04;
+}
+
+.esticar {
+  animation: esticar 420ms ease-out;
+  transform-origin: 50% 100%;
+}
+
+.espreguicar {
+  animation: espreguicar 1.5s ease-in-out;
+  transform-origin: 50% 100%;
+}
+
+.olhar {
+  animation: olhar 2s ease-in-out;
+  transform-origin: 50% 90%;
+}
+
+.aconchegar {
+  animation: aconchegar 1s ease-in-out 2;
+  transform-origin: 50% 100%;
+}
+
+.arrastada {
+  rotate: -7deg;
+  transform-origin: 50% 20%;
+}
+
+.enfeite {
+  animation: subir 1.4s ease-out both;
+}
+
+.enfeite-estrelas {
+  animation: piscar-estrela 500ms steps(4) 4 both;
+}
+
+.enfeite-gota {
+  animation: escorrer 1.6s ease-in 2 both;
+}
+
+@keyframes esticar {
+  40% {
+    transform: scale(0.94, 1.06);
+  }
+}
+
+@keyframes espreguicar {
+  35% {
+    transform: scale(0.95, 1.06) rotate(-4deg);
+  }
+  70% {
+    transform: scale(1.05, 0.94);
+  }
+}
+
+@keyframes olhar {
+  20%,
+  45% {
+    transform: translateX(-3%) rotate(-5deg);
+  }
+  65%,
+  85% {
+    transform: translateX(3%) rotate(5deg);
+  }
+}
+
+@keyframes aconchegar {
+  35% {
+    transform: rotate(-6deg) scale(1.03, 0.97);
+  }
+  70% {
+    transform: rotate(5deg) scale(1.03, 0.97);
+  }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes piscar-estrela {
+  50% {
+    opacity: 0.3;
+    translate: 0 -5px;
+  }
+}
+
+@keyframes escorrer {
+  from {
+    translate: 0 -8px;
+  }
+  to {
+    translate: 0 8px;
+  }
+}
+
+/* Balão de fala: mesmo vidro sem cor do painel, com um rabinho apontando para a raposa. */
+.balao {
+  position: absolute;
+  max-width: 220px;
+  width: max-content;
+  margin: 0;
+  animation: aparecer 220ms ease-out;
+}
+
+.balao::after {
+  content: "";
+  position: absolute;
+  left: var(--rabo);
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  translate: -50% 0;
+  rotate: 45deg;
+}
+
+.balao-acima {
+  bottom: 10px;
+}
+
+.balao-acima::after {
+  bottom: -5px;
+  border-right: 1px solid rgb(255 255 255 / 0.45);
+  border-bottom: 1px solid rgb(255 255 255 / 0.45);
+}
+
+.balao-abaixo {
+  top: 10px;
+}
+
+.balao-abaixo::after {
+  top: -5px;
+  border-left: 1px solid rgb(255 255 255 / 0.45);
+  border-top: 1px solid rgb(255 255 255 / 0.45);
+}
+
+/* Cartões do painel entram de leve; só opacidade e deslocamento, sem mexer na altura medida. */
+.entrar {
+  animation: aparecer 200ms ease-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
 }
 
 @keyframes respirar {
@@ -198,12 +369,21 @@ main.painel {
 /* Quem desligou as animações no Windows vê só a troca de cabeça e de selo. */
 @media (prefers-reduced-motion: reduce) {
   .raposa,
-  .raposa * {
+  .raposa *,
+  .balao,
+  .entrar {
     animation: none !important;
     transition: none !important;
   }
 
-  .raposa:hover img,
+  .raposa:hover .olhar-mouse {
+    scale: none;
+  }
+
+  .arrastada {
+    rotate: none;
+  }
+
   .focar,
   .encolher {
     transform: none;
