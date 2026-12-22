@@ -12,7 +12,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
     let item = |id: &str, texto: &str| MenuItem::with_id(app, id, texto, true, None::<&str>);
 
     let alternar = item("alternar", "Mostrar ou ocultar")?;
-    let abrir_painel = item("painel", "Abrir painel")?;
+    let abrir_painel = item("painel", "Abrir painel (Ctrl+Shift+Espaço)")?;
     let posicao = Submenu::with_items(
         app,
         "Posição",
