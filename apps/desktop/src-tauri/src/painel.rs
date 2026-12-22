@@ -2,7 +2,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 
 pub const JANELA_PAINEL: &str = "painel";
 const MARGEM: f64 = 8.0;
@@ -22,7 +22,9 @@ pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
     };
     posicionar(app)?;
     painel.show()?;
-    painel.set_focus()
+    painel.set_focus()?;
+    // Leva o cursor para o campo, para já sair digitando.
+    painel.emit("painel:aberto", ())
 }
 
 /// Coloca o painel ao lado da raposa.
