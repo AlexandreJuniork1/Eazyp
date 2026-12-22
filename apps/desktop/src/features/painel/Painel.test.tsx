@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { avisarMascote, melhorar } from "./ia";
+import { Configuracao } from "./Configuracao";
+import { abrirSite, avisarMascote, melhorar, PROVEDORES, salvarChave } from "./ia";
 import { Painel } from "./Painel";
 import { Resultado } from "./Resultado";
 
@@ -8,6 +9,8 @@ vi.mock("./ia", async (original) => ({
   ...(await original<typeof import("./ia")>()),
   melhorar: vi.fn(),
   avisarMascote: vi.fn(),
+  salvarChave: vi.fn(),
+  abrirSite: vi.fn(),
 }));
 
 afterEach(() => {
@@ -15,7 +18,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const enviar = () => fireEvent.click(screen.getByRole("button", { name: "Melhorar prompt" }));
+const enviar = () => fireEvent.click(screen.getByRole("button", { name: "Melhorar meu pedido" }));
 const escrever = (rotulo: RegExp, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
 
@@ -30,8 +33,8 @@ describe("Painel", () => {
 
   async function preencherEEnviar() {
     render(<Painel />);
-    escrever(/O que você quer/, "Criar um site de vendas");
-    escrever(/Seu rascunho/, "Crie um site bonito");
+    escrever(/Seu objetivo/, "Criar um site de vendas");
+    escrever(/Seu pedido para a IA/, "Crie um site bonito");
     fireEvent.click(screen.getByLabelText("Mais técnico"));
     enviar();
   }
@@ -51,12 +54,70 @@ describe("Painel", () => {
     );
   });
 
+  it("preenche os dois campos com o exemplo", () => {
+    render(<Painel />);
+    fireEvent.click(screen.getByRole("button", { name: "Ver exemplo" }));
+    expect((screen.getByLabelText("Seu objetivo") as HTMLTextAreaElement).value).toBe("Vender mais cortes na barbearia");
+    expect((screen.getByLabelText("Seu pedido para a IA") as HTMLTextAreaElement).value).toBe("faz um post pro instagram");
+    expect(screen.queryByRole("button", { name: "Ver exemplo" })).toBeNull();
+  });
+
+  it("desabilita o botão enquanto roda", async () => {
+    vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
+    await preencherEEnviar();
+    const botao = await screen.findByRole("button", { name: /Melhorando/ });
+    expect((botao as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("avisa que chave nova pode demorar quando é recusada", async () => {
+    vi.mocked(melhorar).mockRejectedValue("O Google recusou a chave.");
+    await preencherEEnviar();
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("espere um minuto"));
+  });
+
   it("mostra o erro sem inventar resultado", async () => {
     vi.mocked(melhorar).mockRejectedValue("Sem conexão com a Anthropic.");
     await preencherEEnviar();
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Sem conexão"));
     expect(screen.queryByLabelText("Prompt melhorado")).toBeNull();
     expect(vi.mocked(avisarMascote)).toHaveBeenLastCalledWith("erro");
+  });
+});
+
+describe("Configuracao", () => {
+  const montar = () =>
+    render(
+      <Configuracao
+        temChave={false}
+        provedor={PROVEDORES[0]}
+        modelo={PROVEDORES[0].modelos[0].id}
+        aoMudarProvedor={vi.fn()}
+        aoMudarModelo={vi.fn()}
+        aoMudarChave={vi.fn()}
+      />,
+    );
+
+  it("salva a chave sem os espaços colados", async () => {
+    vi.mocked(salvarChave).mockResolvedValue(undefined);
+    montar();
+    escrever(/Cole a chave/, "  abc123  ");
+    fireEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
+    await waitFor(() => expect(salvarChave).toHaveBeenCalledWith("gemini", "abc123"));
+  });
+
+  it("abre a página da chave e mostra o endereço se não conseguir", async () => {
+    vi.mocked(abrirSite).mockRejectedValue("comando inexistente");
+    montar();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir página da chave" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("aistudio.google.com/apikey");
+    expect(abrirSite).toHaveBeenCalledWith("gemini");
+  });
+
+  it("esconde os outros provedores até pedirem", () => {
+    montar();
+    expect(screen.queryByLabelText("Provedor")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Outros provedores" }));
+    expect(screen.getByLabelText("Provedor")).toBeDefined();
   });
 });
 
