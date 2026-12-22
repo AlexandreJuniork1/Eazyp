@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Painel enxuto, com configuração na engrenagem, e instruções à IA baseadas em pesquisa com fontes.
 - Provedor Google Gemini, que tem plano gratuito.
 - Selos animados por estado, gestos ocasionais e reações variadas ao clique.
 - Melhoria de prompts com a OpenAI ou o Claude, com chave própria guardada no Windows, ajuste e nova versão.
