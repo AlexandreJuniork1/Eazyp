@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { MODELOS, removerChave, salvarChave } from "./ia";
+import { PROVEDORES, removerChave, salvarChave, type Provedor } from "./ia";
 
 type Props = {
   temChave: boolean;
+  provedor: Provedor;
   modelo: string;
+  aoMudarProvedor: (id: string) => void;
   aoMudarModelo: (modelo: string) => void;
   aoMudarChave: (tem: boolean) => void;
 };
 
-/** Modelo e chave da Anthropic. A chave vai para o Windows e não volta para a tela. */
-export function Configuracao({ temChave, modelo, aoMudarModelo, aoMudarChave }: Props) {
+/** Provedor, modelo e chave. A chave vai para o Windows e não volta para a tela. */
+export function Configuracao(props: Props) {
+  const { temChave, provedor, modelo, aoMudarProvedor, aoMudarModelo, aoMudarChave } = props;
   const [chave, setChave] = useState("");
   const [erro, setErro] = useState<string | null>(null);
 
@@ -29,13 +32,17 @@ export function Configuracao({ temChave, modelo, aoMudarModelo, aoMudarChave }: 
       <summary className="cursor-pointer">Configuração da IA</summary>
       <div className="mt-2 space-y-2">
         <label className="block space-y-1">
-          <span>Modelo</span>
+          <span>Provedor</span>
           <select
-            value={modelo}
-            onChange={(evento) => aoMudarModelo(evento.target.value)}
+            value={provedor.id}
+            onChange={(evento) => {
+              setChave(""); // a chave digitada não pode ir para o outro provedor
+              setErro(null);
+              aoMudarProvedor(evento.target.value);
+            }}
             className="w-full rounded-md border border-neutral-700 bg-neutral-900 p-2"
           >
-            {MODELOS.map(({ id, nome }) => (
+            {PROVEDORES.map(({ id, nome }) => (
               <option key={id} value={id}>
                 {nome}
               </option>
@@ -43,7 +50,21 @@ export function Configuracao({ temChave, modelo, aoMudarModelo, aoMudarChave }: 
           </select>
         </label>
         <label className="block space-y-1">
-          <span>{temChave ? "Trocar a chave da Anthropic" : "Sua chave da Anthropic"}</span>
+          <span>Modelo</span>
+          <select
+            value={modelo}
+            onChange={(evento) => aoMudarModelo(evento.target.value)}
+            className="w-full rounded-md border border-neutral-700 bg-neutral-900 p-2"
+          >
+            {provedor.modelos.map(({ id, nome }) => (
+              <option key={id} value={id}>
+                {nome}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block space-y-1">
+          <span>{`${temChave ? "Trocar a chave" : "Sua chave"} da ${provedor.nome}`}</span>
           <input
             type="password"
             autoComplete="off"
@@ -53,19 +74,19 @@ export function Configuracao({ temChave, modelo, aoMudarModelo, aoMudarChave }: 
           />
         </label>
         <p className="text-neutral-400">
-          Crie a chave em platform.claude.com. O uso é cobrado de você pela Anthropic.
+          Crie a chave em {provedor.site}. O uso é cobrado de você pela {provedor.nome}.
         </p>
         <div className="flex gap-3">
           <button
             type="button"
             disabled={!chave.trim()}
-            onClick={() => aplicar(() => salvarChave(chave), true)}
+            onClick={() => aplicar(() => salvarChave(provedor.id, chave), true)}
             className="underline disabled:opacity-50"
           >
             Salvar chave
           </button>
           {temChave && (
-            <button type="button" onClick={() => aplicar(removerChave, false)} className="underline">
+            <button type="button" onClick={() => aplicar(() => removerChave(provedor.id), false)} className="underline">
               Remover chave
             </button>
           )}
