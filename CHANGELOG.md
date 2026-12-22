@@ -2,6 +2,31 @@
 
 ## Não lançado
 
+## 0.2.1 (2026-12-22)
+
+### Corrigido
+
+- Apertar Enter várias vezes não faz mais de um pedido ao mesmo tempo (cada um é cobrado).
+- O painel tem o tamanho do que está mostrando: erro e aviso não aparecem mais cortados.
+- O painel não volta para junto da raposa quando muda de altura.
+- Um erro num pedido novo não apaga o resultado anterior.
+- Refazer e Ajustar usam o pedido que gerou o resultado, mesmo que o campo tenha mudado.
+- A raposa não sai da tela ao aumentar de tamanho.
+- Esconder pelo ícone perto do relógio esconde o painel junto.
+- Digitar durante a espera não apaga o aviso de que o prompt está sendo gerado.
+- Aviso mais claro quando a resposta da IA não pode ser lida.
+
+### Mudado
+
+- Um X fecha o resultado; o campo volta limpo se você não tiver escrito um texto novo.
+- Enter em "Quer mudar algo?" envia o ajuste.
+- A borda do campo fica mais forte quando ele está ativo, e há mais área para arrastar o painel.
+- A espera pela OpenAI e pela Anthropic ficou mais curta antes de desistir.
+
+### Removido
+
+- Opção "Gemini Helium" da lista de modelos.
+
 ## 0.2.0 (2026-12-22)
 
 ### Mudado
