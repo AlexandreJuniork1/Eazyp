@@ -1,0 +1,23 @@
+# Dependências e builds
+node_modules/
+dist/
+target/
+coverage/
+*.tsbuildinfo
+apps/desktop/src-tauri/gen/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Segredos e dados locais
+.env
+.env.*
+!.env.example
+*.db
+*.log
+
+# Pacote original de assets (fica fora do repositório)
+/PromptPet_Assets_Windows.zip
