@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ArrowUp, Settings } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUp, Settings, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
 import { esquema, LIMITE_PROMPT, OPCOES, type Pedido } from "./formulario";
@@ -21,11 +21,16 @@ const CAMPO =
   "w-full rounded-lg border border-white/30 bg-black/20 p-2 placeholder:text-white/70 focus:border-white";
 
 type Situacao = { texto: string; erro?: boolean };
+type Resultante = { resposta: Resposta; pedido: Pedido };
 
 /** Painel de prompts: envia o pedido à IA e mostra o resultado. */
 export function Painel() {
   const [situacao, setSituacao] = useState<Situacao | null>(null);
-  const [resposta, setResposta] = useState<Resposta | null>(null);
+  // O resultado anda junto com o pedido que o gerou: Refazer não depende do que está no campo.
+  const [resultado, setResultado] = useState<Resultante | null>(null);
+  // Trava imediata: o estado `ocupado` só vale na próxima renderização, e cada chamada é paga.
+  const emAndamento = useRef(false);
+  const conteudo = useRef<HTMLDivElement>(null);
   const [ocupado, setOcupado] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [ajuste, setAjuste] = useState("");
@@ -37,6 +42,9 @@ export function Painel() {
     register,
     handleSubmit,
     control,
+    reset,
+    getValues,
+    setFocus,
     formState: { errors },
   } = useForm<Pedido>({
     resolver: zodResolver(esquema),
@@ -45,11 +53,19 @@ export function Painel() {
 
   const rascunho = useWatch({ control, name: "prompt" });
 
-  // A janela fica pequena até haver o que mostrar: resultado ou configuração.
-  const alto = configurando || !!resposta;
+  // A janela acompanha a altura do conteúdo: nada cortado e nenhuma área vazia sobre a tela.
   useEffect(() => {
-    if (isTauri()) invoke("ajustar_painel", { alto })?.catch(console.error);
-  }, [alto]);
+    const alvo = conteudo.current;
+    if (!isTauri() || !alvo) return;
+    // Os 16px são o respiro do <main> em volta do conteúdo.
+    const medir = () =>
+      invoke("ajustar_painel", { altura: Math.ceil(alvo.offsetHeight) + 16 })?.catch(console.error);
+    medir();
+    if (typeof ResizeObserver === "undefined") return;
+    const observador = new ResizeObserver(medir);
+    observador.observe(alvo);
+    return () => observador.disconnect();
+  }, []);
 
   // Esc esconde o painel; o que foi digitado continua ali na próxima abertura.
   useEffect(() => {
@@ -91,43 +107,67 @@ export function Painel() {
   }
 
   async function pedir(pedido: Pedido, extra: { anterior?: string; ajuste?: string } = {}) {
+    if (emAndamento.current) return;
+    emAndamento.current = true;
+    const guardado = resultado;
     setOcupado(true);
     setSituacao({ texto: "Gerando o seu prompt." });
     avisarMascote("processando");
     // Pedido novo não mostra o resultado do anterior; num ajuste, a versão atual continua na tela.
-    if (!extra.anterior) setResposta(null);
+    if (!extra.anterior) setResultado(null);
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
-      setResposta(nova);
+      setResultado({ resposta: nova, pedido });
       setAjuste("");
       setSituacao({ texto: "Pronto." });
       avisarMascote("concluido");
     } catch (falha) {
+      setResultado(guardado); // o que já foi pago não se perde por causa de um erro
       setSituacao({ texto: mensagemDeErro(falha), erro: true });
       avisarMascote("erro");
     } finally {
+      emAndamento.current = false;
       setOcupado(false);
     }
   }
 
-  const refazer = (textoDoAjuste?: string) =>
-    handleSubmit((pedido) =>
-      pedir(pedido, { anterior: resposta?.prompt_melhorado, ajuste: textoDoAjuste }),
-    )();
+  // Usa o texto que gerou o resultado; os botões de estilo valem como estão agora.
+  function refazer(textoDoAjuste?: string) {
+    if (!resultado) return;
+    pedir(
+      { prompt: resultado.pedido.prompt, opcoes: getValues("opcoes") },
+      { anterior: resultado.resposta.prompt_melhorado, ajuste: textoDoAjuste },
+    );
+  }
+
+  // Fecha o resultado e volta ao campo limpo, sem apagar um texto novo já digitado.
+  function fechar() {
+    if (getValues("prompt").trim() === resultado?.pedido.prompt) reset();
+    setResultado(null);
+    setSituacao(null);
+    setAjuste("");
+    setFocus("prompt");
+  }
 
   return (
-    <main className="painel flex h-screen flex-col gap-2 overflow-hidden p-2 text-sm text-white">
+    <main data-tauri-drag-region className="painel h-screen overflow-y-auto p-2 text-sm text-white">
+      {/* Altura natural: é ela que define o tamanho da janela. */}
+      <div ref={conteudo} data-tauri-drag-region className="flex flex-col gap-2">
       {/* Só o campo e a seta. O resto aparece quando há o que mostrar. */}
       <form
         onSubmit={handleSubmit((pedido) => pedir(pedido))}
-        onChange={() => setSituacao(null)}
+        onChange={() => {
+          // Digitar durante a geração não apaga o status da espera.
+          if (!emAndamento.current) setSituacao(null);
+        }}
         noValidate
         hidden={configurando}
+        data-tauri-drag-region
         className="space-y-2"
       >
         <div
           data-tauri-drag-region
-          className="vidro flex items-end gap-1 rounded-3xl p-1.5"
+          className="vidro barra flex items-end gap-1 rounded-3xl p-1.5 pl-4"
         >
           <textarea
             id="prompt"
@@ -145,7 +185,7 @@ export function Painel() {
                 evento.currentTarget.form?.requestSubmit();
               }
             }}
-            className="field-sizing-content max-h-20 min-w-0 flex-1 resize-none bg-transparent px-2.5 py-1.5 outline-none placeholder:text-white/80"
+            className="field-sizing-content max-h-20 min-w-0 flex-1 resize-none bg-transparent py-1.5 pr-2.5 outline-none placeholder:text-white/80"
             {...register("prompt")}
           />
           <button
@@ -172,7 +212,13 @@ export function Painel() {
             {errors.prompt.message}
           </p>
         )}
-        <div role="group" aria-label="Estilo" hidden={!rascunho} className="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label="Estilo"
+          hidden={!rascunho}
+          data-tauri-drag-region
+          className="flex flex-wrap gap-1.5"
+        >
           {OPCOES.map((opcao) => (
             <label key={opcao} className="cursor-pointer">
               <input type="checkbox" value={opcao} className="peer sr-only" {...register("opcoes")} />
@@ -195,8 +241,8 @@ export function Painel() {
         {situacao?.texto}
       </p>
 
-      {(configurando || resposta) && (
-        <div className="vidro-leitura min-h-0 overflow-y-auto rounded-2xl p-3">
+      {(configurando || resultado) && (
+        <div data-tauri-drag-region className="vidro-leitura relative rounded-2xl p-3">
           {configurando ? (
             <>
               <button type="button" onClick={() => setConfigurando(false)} className="mb-2 text-xs underline">
@@ -215,9 +261,23 @@ export function Painel() {
               />
             </>
           ) : (
-            resposta && (
-              <div className="space-y-3">
-                <Resultado key={resposta.prompt_melhorado} texto={resposta.prompt_melhorado} />
+            resultado && (
+              <div data-tauri-drag-region className="space-y-3">
+                {/* Desligado enquanto gera: a resposta em voo reabriria o cartão. */}
+                <button
+                  type="button"
+                  aria-label="Fechar resultado"
+                  title="Fechar"
+                  disabled={ocupado}
+                  onClick={fechar}
+                  className="absolute right-2 top-2 rounded-full p-1 text-white/70 hover:bg-white/20 hover:text-white disabled:opacity-40"
+                >
+                  <X size={16} aria-hidden />
+                </button>
+                <Resultado
+                  key={resultado.resposta.prompt_melhorado}
+                  texto={resultado.resposta.prompt_melhorado}
+                />
             {/* Um campo e um botão: vazio pede outra versão, preenchido aplica o ajuste. */}
             <div className="flex gap-2">
               <input
@@ -226,6 +286,13 @@ export function Painel() {
                 maxLength={1000}
                 value={ajuste}
                 onChange={(e) => setAjuste(e.target.value)}
+                onKeyDown={(e) => {
+                  // Enter só envia com texto: sem querer, um Enter vazio faria outra chamada paga.
+                  if (e.key === "Enter" && ajuste.trim()) {
+                    e.preventDefault();
+                    refazer(ajuste);
+                  }
+                }}
                 className={CAMPO}
               />
               <button
@@ -242,6 +309,7 @@ export function Painel() {
           )}
         </div>
       )}
+      </div>
     </main>
   );
 }
