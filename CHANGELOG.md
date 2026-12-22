@@ -2,6 +2,11 @@
 
 ## Não lançado
 
+## 0.4.2 (2026-12-22)
+
+- A IA monta o prompt mesmo quando o pedido é uma saudação, em vez de responder.
+- O painel ficou quase opaco, para o texto ficar legível.
+
 ## 0.4.1 (2026-12-22)
 
 - A raposa parada gasta bem menos processador.
