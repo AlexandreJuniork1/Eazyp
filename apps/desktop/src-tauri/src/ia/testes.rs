@@ -1,0 +1,118 @@
+//! Testes com um servidor local falso: nenhuma chamada paga é feita.
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::mpsc;
+
+use super::*;
+
+fn pedido() -> Pedido {
+    Pedido {
+        modelo: MODELOS[0].into(),
+        objetivo: "Vender bolos".into(),
+        prompt: "Crie um site".into(),
+        opcoes: vec!["Mais técnico".into()],
+        anterior: None,
+        ajuste: None,
+    }
+}
+
+/// Responde uma requisição com o status e o corpo dados e devolve o que foi recebido.
+fn servidor(status: u16, corpo: String) -> (String, mpsc::Receiver<String>) {
+    let ouvinte = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", ouvinte.local_addr().unwrap());
+    let (envia, recebe) = mpsc::channel();
+    std::thread::spawn(move || {
+        for conexao in ouvinte.incoming() {
+            let mut conexao = conexao.unwrap();
+            let mut recebido = Vec::new();
+            let mut parte = [0u8; 4096];
+            loop {
+                let lidos = conexao.read(&mut parte).unwrap_or(0);
+                recebido.extend_from_slice(&parte[..lidos]);
+                let texto = String::from_utf8_lossy(&recebido).to_lowercase();
+                if let Some(fim) = texto.find("\r\n\r\n") {
+                    let tamanho: usize = texto
+                        .lines()
+                        .find_map(|l| l.strip_prefix("content-length: "))
+                        .and_then(|v| v.parse().ok())
+                        .unwrap_or(0);
+                    if recebido.len() >= fim + 4 + tamanho {
+                        break;
+                    }
+                }
+                if lidos == 0 {
+                    break;
+                }
+            }
+            let _ = envia.send(String::from_utf8_lossy(&recebido).into_owned());
+            let _ = write!(
+                conexao,
+                "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\nretry-after: 0\r\n\
+                 content-length: {}\r\nconnection: close\r\n\r\n{corpo}",
+                corpo.len()
+            );
+        }
+    });
+    (url, recebe)
+}
+
+fn resposta(parada: &str, texto: &str) -> String {
+    json!({
+        "id": "msg_teste", "type": "message", "role": "assistant", "model": MODELOS[0],
+        "content": [{ "type": "text", "text": texto }],
+        "stop_reason": parada, "stop_sequence": null,
+        "usage": { "input_tokens": 1, "output_tokens": 1 }
+    })
+    .to_string()
+}
+
+#[tokio::test]
+async fn envia_o_pedido_e_le_o_resultado() {
+    let texto = json!({ "prompt_melhorado": "Desenvolva...", "perguntas": [] }).to_string();
+    let (url, recebido) = servidor(200, resposta("end_turn", &texto));
+    let resultado = chamar(&url, "chave-falsa", &pedido()).await.unwrap();
+    assert_eq!(resultado.prompt_melhorado, "Desenvolva...");
+    let requisicao = recebido.recv().unwrap();
+    assert!(requisicao.contains("claude-opus-5-6"));
+    assert!(requisicao.contains("json_schema"));
+    assert!(requisicao.contains("server-side-fallback-2026-07-01"));
+    assert!(requisicao.contains("Vender bolos"));
+}
+
+#[tokio::test]
+async fn traduz_os_erros_sem_repetir_o_corpo_do_provedor() {
+    for (status, trecho) in [(401, "recusou a chave"), (429, "Limite de uso"), (500, "instável")] {
+        let corpo = r#"{"type":"error","error":{"type":"x","message":"segredo-do-corpo"}}"#;
+        let (url, _recebido) = servidor(status, corpo.into());
+        let erro = chamar(&url, "chave-falsa", &pedido()).await.unwrap_err();
+        assert!(erro.contains(trecho), "{status}: {erro}");
+        assert!(!erro.contains("segredo"));
+    }
+}
+
+#[tokio::test]
+async fn avisa_recusa_e_corte() {
+    for (parada, trecho) in [("refusal", "recusou"), ("max_tokens", "cortada")] {
+        let (url, _recebido) = servidor(200, resposta(parada, ""));
+        let erro = chamar(&url, "chave-falsa", &pedido()).await.unwrap_err();
+        assert!(erro.contains(trecho), "{parada}: {erro}");
+    }
+}
+
+#[tokio::test]
+async fn recusa_entrada_invalida_antes_de_chamar() {
+    let mut invalido = pedido();
+    invalido.prompt = "a".repeat(LIMITE_PROMPT + 1);
+    assert!(chamar("http://127.0.0.1:9", "x", &invalido).await.is_err());
+}
+
+#[test]
+fn a_chave_vai_e_volta_no_gerenciador_de_credenciais() {
+    let entrada = keyring::Entry::new("Eazyp-teste", USUARIO).unwrap();
+    entrada.set_password("valor-de-teste").unwrap();
+    // Uma entrada nova precisa enxergar o mesmo valor: prova que não é só memória.
+    let outra = keyring::Entry::new("Eazyp-teste", USUARIO).unwrap();
+    assert_eq!(outra.get_password().unwrap(), "valor-de-teste");
+    outra.delete_credential().unwrap();
+}
