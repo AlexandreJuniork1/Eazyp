@@ -1,8 +1,9 @@
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useRef, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent, type WheelEvent } from "react";
 import { ESTADOS } from "./estados";
 import { useEstadoMascote } from "./useEstadoMascote";
+import { usePiscar } from "./usePiscar";
 
 /** Movimento mínimo para virar arraste; abaixo disso fica livre para o clique (Fase 3). */
 const LIMIAR_ARRASTE_PX = 4;
@@ -11,6 +12,8 @@ const LIMIAR_ARRASTE_PX = 4;
 export function Mascote() {
   const { estado, acordar } = useEstadoMascote();
   const inicio = useRef<{ x: number; y: number } | null>(null);
+  const piscando = usePiscar(estado === "neutro" || estado === "focado");
+  const [pulando, setPulando] = useState(false);
   const { imagem, descricao } = ESTADOS[estado];
 
   function mover(evento: PointerEvent) {
@@ -21,25 +24,46 @@ export function Mascote() {
     if (isTauri()) getCurrentWindow().startDragging().catch(console.error);
   }
 
+  /** Clique sem arrastar: a raposa reage. O painel abrirá aqui na Fase 3. */
+  function soltar() {
+    if (inicio.current) setPulando(true);
+    inicio.current = null;
+  }
+
+  /** A roda do mouse aumenta (para cima) ou diminui a raposa. */
+  function girar(evento: WheelEvent) {
+    acordar();
+    if (!evento.deltaY || !isTauri()) return;
+    invoke("ajustar_tamanho", { passos: evento.deltaY < 0 ? 1 : -1 }).catch(console.error);
+  }
+
   return (
     <div
-      className="h-screen w-screen cursor-grab select-none"
+      className="raposa h-screen w-screen cursor-grab select-none p-[6%]"
       onPointerEnter={acordar}
       onPointerDown={(e) => {
         acordar();
         inicio.current = { x: e.clientX, y: e.clientY };
       }}
       onPointerMove={mover}
-      onPointerUp={() => (inicio.current = null)}
+      onPointerUp={soltar}
+      onWheel={girar}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <img
-        key={estado}
-        src={imagem}
-        alt={`Raposa do Eazyp: ${descricao}`}
-        draggable={false}
-        className="surgir h-full w-full object-contain"
-      />
+      <div className={estado === "dormindo" ? "roncar h-full" : "respirar h-full"}>
+        <div
+          className={pulando ? "pular h-full" : "espiar h-full"}
+          onAnimationEnd={() => setPulando(false)}
+        >
+          <img
+            key={estado}
+            src={piscando ? ESTADOS.concluido.imagem : imagem}
+            alt={`Raposa do Eazyp: ${descricao}`}
+            draggable={false}
+            className="surgir h-full w-full object-contain"
+          />
+        </div>
+      </div>
     </div>
   );
 }
