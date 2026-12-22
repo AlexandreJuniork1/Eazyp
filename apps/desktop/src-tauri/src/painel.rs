@@ -76,11 +76,6 @@ pub fn ajustar_painel(app: AppHandle, altura: f64) -> Result<(), String> {
     if !altura.is_finite() {
         return Ok(());
     }
-    // Crescendo, o painel pode passar por baixo de um balão aberto. Escondido ele também
-    // muda de altura (resposta chegando), e aí o aviso de "pronto" precisa ficar.
-    if painel.is_visible().unwrap_or(false) {
-        crate::balao::calar(&app);
-    }
     redimensionar(&painel, altura).map_err(|e| e.to_string())
 }
 
