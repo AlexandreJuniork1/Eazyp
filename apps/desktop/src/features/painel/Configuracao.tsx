@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { abrirSite, mensagemDeErro, PROVEDORES, removerChave, salvarChave, type Provedor } from "./ia";
 
 type Props = {
@@ -42,15 +42,20 @@ export function Configuracao(props: Props) {
   // Quem já usa outro provedor vê a lista aberta, para saber onde está e como voltar.
   const [outros, setOutros] = useState(provedor.id !== "gemini");
   const gemini = provedor.id === "gemini";
+  // Se o provedor mudar enquanto a chave é salva, a resposta atrasada não vale para o novo.
+  const atual = useRef(provedor.id);
+  atual.current = provedor.id;
 
   async function aplicar(acao: () => Promise<void>, tem: boolean) {
     setErro(null);
+    const dono = provedor.id;
     try {
       await acao();
+      if (atual.current !== dono) return;
       setChave("");
       aoMudarChave(tem);
     } catch (falha) {
-      setErro(mensagemDeErro(falha));
+      if (atual.current === dono) setErro(mensagemDeErro(falha));
     }
   }
 
