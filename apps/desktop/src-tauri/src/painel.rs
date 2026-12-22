@@ -1,12 +1,27 @@
 //! Janela do painel de prompts: abre ao lado da raposa.
 
-use tauri::{AppHandle, Manager, PhysicalPosition};
+use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition};
 
 pub const JANELA_PAINEL: &str = "painel";
 const MARGEM: f64 = 8.0;
+const LARGURA: f64 = 340.0;
+/// Só o pedido, os estilos e o botão.
+const ALTURA_COMPACTA: f64 = 210.0;
+/// Com o resultado ou a configuração.
+const ALTURA_COMPLETA: f64 = 540.0;
 
 /// Mostra o painel ao lado do mascote, dentro da área útil do mesmo monitor.
 pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
+    let Some(painel) = app.get_webview_window(JANELA_PAINEL) else {
+        return Ok(());
+    };
+    posicionar(app)?;
+    painel.show()?;
+    painel.set_focus()
+}
+
+/// Coloca o painel ao lado da raposa.
+fn posicionar(app: &AppHandle) -> tauri::Result<()> {
     let (Some(mascote), Some(painel)) = (
         app.get_webview_window(crate::JANELA),
         app.get_webview_window(JANELA_PAINEL),
@@ -28,8 +43,24 @@ pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
         );
         painel.set_position(PhysicalPosition::new(x, y))?;
     }
-    painel.show()?;
-    painel.set_focus()
+    Ok(())
+}
+
+/// Cresce ou encolhe o painel e o reposiciona, para não sair da tela.
+#[tauri::command]
+pub fn ajustar_painel(app: AppHandle, alto: bool) -> Result<(), String> {
+    let Some(painel) = app.get_webview_window(JANELA_PAINEL) else {
+        return Ok(());
+    };
+    let altura = if alto {
+        ALTURA_COMPLETA
+    } else {
+        ALTURA_COMPACTA
+    };
+    painel
+        .set_size(LogicalSize::new(LARGURA, altura))
+        .and_then(|_| posicionar(&app))
+        .map_err(|e| e.to_string())
 }
 
 /// Chamado pelo clique na raposa: abre o painel, ou fecha se já estiver aberto.
