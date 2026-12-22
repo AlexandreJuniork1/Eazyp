@@ -1,0 +1,34 @@
+name: Publicar instalador
+
+# Ao enviar uma tag como v0.1.0, gera o instalador e o publica na página de downloads.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build
+      - name: Criar a versão com o instalador
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $pasta = "src-tauri/target/release/bundle/nsis"
+          Copy-Item (Get-ChildItem "$pasta/*-setup.exe").FullName "Eazyp-Instalador.exe"
+          gh release create $env:TAG Eazyp-Instalador.exe --title "Eazyp $env:TAG" --notes-file ../../docs/notas-da-versao.md
