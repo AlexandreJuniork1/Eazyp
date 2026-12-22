@@ -1,1 +1,27 @@
 @import "tailwindcss";
+
+/* A janela do mascote é transparente: nada pode pintar o fundo. */
+html,
+body,
+#root {
+  background: transparent;
+  overflow: hidden;
+}
+
+/* Transição suave na troca de expressão. */
+.surgir {
+  animation: surgir 180ms ease-out;
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surgir {
+    animation: none;
+  }
+}
