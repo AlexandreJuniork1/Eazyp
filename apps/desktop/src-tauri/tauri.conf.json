@@ -12,9 +12,18 @@
   "app": {
     "windows": [
       {
+        "label": "mascote",
         "title": "Eazyp",
-        "width": 420,
-        "height": 560
+        "width": 144,
+        "height": 144,
+        "transparent": true,
+        "decorations": false,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "maximizable": false,
+        "focus": false
       }
     ],
     "security": {
