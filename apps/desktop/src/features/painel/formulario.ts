@@ -2,15 +2,9 @@ import { z } from "zod";
 
 /** Opções de personalização oferecidas no painel. */
 export const OPCOES = [
-  "Mais detalhado",
   "Mais objetivo",
+  "Mais detalhado",
   "Mais técnico",
-  "Mais profissional",
-  "Mais criativo",
-  "Mais simples",
-  "Programação",
-  "Geração de imagens",
-  "Pesquisa e análise",
 ] as const;
 
 export const LIMITE_OBJETIVO = 1_000;
