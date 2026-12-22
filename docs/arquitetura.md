@@ -35,7 +35,7 @@ cadastrada, ela abre sozinha.
 ## Chamada ao Gemini
 
 O Rust usa a Interactions API com `store: false` e resposta em JSON. Em erro de sobrecarga (5xx) ou
-de limite (429) ele tenta mais uma vez com o modelo leve. Cada tentativa espera no máximo 45 segundos.
+de limite (429) ele tenta de novo, até três vezes, com pausas e o modelo leve. Cada tentativa espera no máximo 45 segundos.
 
 ## Planejado, fora do aplicativo instalado
 
