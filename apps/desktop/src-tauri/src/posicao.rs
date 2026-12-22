@@ -31,6 +31,27 @@ pub fn no_canto(
     }
 }
 
+/// Posiciona uma janela à esquerda do mascote (ou à direita, se não couber),
+/// alinhada pela base e sempre dentro da área útil.
+pub fn ao_lado(
+    mascote: (i32, i32),
+    tamanho_mascote: (u32, u32),
+    janela: (u32, u32),
+    origem: (i32, i32),
+    area: (u32, u32),
+    margem: i32,
+) -> (i32, i32) {
+    let (largura, altura) = (janela.0 as i32, janela.1 as i32);
+    let mut x = mascote.0 - largura - margem;
+    if x < origem.0 {
+        x = mascote.0 + tamanho_mascote.0 as i32 + margem;
+    }
+    let y = mascote.1 + tamanho_mascote.1 as i32 - altura;
+    let maximo_x = (origem.0 + area.0 as i32 - largura).max(origem.0);
+    let maximo_y = (origem.1 + area.1 as i32 - altura).max(origem.1);
+    (x.clamp(origem.0, maximo_x), y.clamp(origem.1, maximo_y))
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;
@@ -48,5 +69,17 @@ mod testes {
     fn funciona_em_monitor_com_origem_negativa_e_escala_de_150() {
         let p = no_canto(Canto::InferiorDireito, (-2560, -200), (2560, 1380), (192, 192), 24);
         assert_eq!(p, (-216, 964));
+    }
+
+    #[test]
+    fn abre_o_painel_a_esquerda_quando_cabe() {
+        let p = ao_lado((1262, 664), (88, 88), (380, 600), (0, 0), (1366, 768), 8);
+        assert_eq!(p, (874, 152));
+    }
+
+    #[test]
+    fn abre_a_direita_e_nao_sai_da_tela() {
+        let p = ao_lado((16, 16), (88, 88), (380, 600), (0, 0), (1366, 768), 8);
+        assert_eq!(p, (112, 0));
     }
 }
