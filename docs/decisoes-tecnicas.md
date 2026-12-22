@@ -36,3 +36,6 @@ dados de 30 dias na Anthropic.
 
 **OpenAI:** não há SDK oficial para Rust, então a Responses API é chamada por HTTP (`reqwest`), com
 `store: false` para a OpenAI não guardar o pedido.
+
+**Gemini:** incluído por ter plano gratuito, chamado pela Interactions API com `store: false`. No
+plano gratuito o Google usa o conteúdo enviado, por isso o painel avisa.
