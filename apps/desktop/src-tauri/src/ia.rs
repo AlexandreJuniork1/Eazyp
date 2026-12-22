@@ -17,17 +17,16 @@ mod openai;
 const URL_DA_API: &str = "https://api.anthropic.com";
 const SERVICO: &str = "Eazyp";
 /// Provedores e modelos oferecidos.
-const PROVEDORES: [(&str, [&str; 3]); 3] = [
-    (
-        "gemini",
-        ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"],
-    ),
-    ("openai", ["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6-luna"]),
+const PROVEDORES: [(&str, &[&str]); 3] = [
+    ("gemini", &["gemini-3.5-flash-lite", "gemini-3.8-flash"]),
+    ("openai", &["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6-luna"]),
     (
         "anthropic",
-        ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
+        &["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
     ),
 ];
+/// Espera máxima da OpenAI e da Anthropic; o Gemini tem o próprio limite, por tentativa.
+const LIMITE_ESPERA: Duration = Duration::from_secs(90);
 const LIMITE_PROMPT: usize = 8_000;
 const LIMITE_AJUSTE: usize = 1_000;
 
@@ -58,11 +57,11 @@ pub struct Resposta {
     pub prompt_melhorado: String,
 }
 
-fn modelos(provedor: &str) -> Result<&'static [&'static str; 3], String> {
+fn modelos(provedor: &str) -> Result<&'static [&'static str], String> {
     PROVEDORES
         .iter()
         .find(|(nome, _)| *nome == provedor)
-        .map(|(_, modelos)| modelos)
+        .map(|(_, modelos)| *modelos)
         .ok_or_else(|| "Provedor desconhecido.".into())
 }
 
@@ -214,7 +213,7 @@ async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, Str
     let cliente = ClientBuilder::new()
         .api_key(chave)
         .base_url(url)
-        .timeout(Duration::from_secs(180))
+        .timeout(LIMITE_ESPERA)
         .max_retries(1)
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
@@ -267,6 +266,15 @@ fn interpretar(resposta: &BetaMessage) -> Result<Resposta, String> {
         })
         .ok_or("A IA não devolveu texto.")?;
     ler_resultado(texto)
+}
+
+/// Falha ao ler o corpo de uma resposta que deu certo: diz o que houve, em vez de um erro genérico.
+fn falha_de_leitura(erro: reqwest::Error) -> String {
+    if erro.is_timeout() {
+        "A resposta demorou demais. Tente novamente.".into()
+    } else {
+        "Não consegui ler a resposta. Tente novamente.".into()
+    }
 }
 
 /// Os dois provedores devolvem o mesmo JSON, definido por `esquema`.
