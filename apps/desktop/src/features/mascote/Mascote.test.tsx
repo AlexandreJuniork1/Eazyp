@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ehEstado, ESTADOS } from "./estados";
 import { Mascote } from "./Mascote";
+import { REACOES } from "./reacoes";
 import { TEMPO_PARA_DORMIR_MS } from "./useEstadoMascote";
 import { DURACAO_PISCADA_MS, INTERVALO_MAXIMO_MS } from "./usePiscar";
 
@@ -67,5 +68,24 @@ describe("Mascote", () => {
     act(() => vi.advanceTimersByTime(TEMPO_PARA_DORMIR_MS - 1000));
 
     expect(screen.getByRole("img").getAttribute("alt")).toContain("aguardando você");
+  });
+
+  it("cinco cliques seguidos deixam a raposa tonta, e passa sozinho", () => {
+    const { container } = render(<Mascote />);
+    const area = screen.getByRole("img").parentElement!;
+    for (let i = 0; i < 5; i++) {
+      fireEvent.pointerDown(area, { button: 0 });
+      fireEvent.pointerUp(area, { button: 0 });
+    }
+    expect(container.querySelector('[data-cara="tonta"]')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(REACOES.tonta.ms));
+    expect(container.querySelector("[data-cara]")).toBeNull();
+  });
+
+  it("espreguiça ao acordar", () => {
+    const { container } = render(<Mascote />);
+    act(() => vi.advanceTimersByTime(TEMPO_PARA_DORMIR_MS));
+    fireEvent.pointerEnter(screen.getByRole("img").parentElement!);
+    expect(container.querySelector('[data-cara="bocejo"]')).not.toBeNull();
   });
 });
