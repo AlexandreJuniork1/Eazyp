@@ -2,24 +2,10 @@
 
 | Decisão | Motivo |
 |---|---|
-| Uso pessoal e portfólio, serviços via Docker | O instalador leva só o desktop. Distribuir a terceiros exigiria outra arquitetura. |
-| A chave de IA sai do Windows pela camada Rust e vai à API a cada requisição (Fase 4) | Um contêiner não lê o Gerenciador de Credenciais; assim a chave não vai para banco nem log. Ela é digitada no painel, mas o React não consegue lê-la de volta. |
-| Sem Redis, LangChain, LangGraph ou pgvector por enquanto | Só entram quando houver uso real. |
-| Sem npm workspaces nem pacote de contratos | Ainda não há código compartilhado. |
-| ESLint no TypeScript e Ruff no Python | Um analisador por linguagem. |
-| Repositório dentro do OneDrive | Escolha do autor. `node_modules`, `target` e `.venv` podem deixar a sincronização lenta. |
-
-## Alternativas consideradas para os serviços
-
-- **Docker local (escolhida):** fiel à pilha planejada, mas exige Docker na máquina.
-- **Serviços embutidos no instalador:** app independente, porém exigiria SQLite e empacotar Node e Python.
-- **Backend hospedado:** app leve, com custo mensal e chaves trafegando pela internet.
-
-## Pendências de segurança antes da Fase 4
-
-A API não autentica chamadas. Antes de ela receber a chave de IA, a camada Rust deve gerar um token
-de sessão exigido em todas as rotas, e a API deve validar os cabeçalhos `Origin` e `Host`.
-Sem isso, uma página aberta no navegador poderia usar a API local.
+| Só o aplicativo desktop, sem servidor nem banco | Quem baixa não precisa instalar Docker, Node ou Python. A API, o motor em Python e o PostgreSQL planejados nunca foram usados e saíram do repositório. |
+| Sem npm workspaces nem pacote de contratos | Há um único aplicativo. |
+| ESLint no TypeScript e Clippy no Rust | Um analisador por linguagem. |
+| Repositório dentro do OneDrive | Escolha do autor. `node_modules` e `target` podem deixar a sincronização lenta. |
 
 ## IA chamada direto pelo aplicativo
 
@@ -27,7 +13,7 @@ Sem isso, uma página aberta no navegador poderia usar a API local.
 de cada usuário.
 
 **Motivo:** quem baixa o Eazyp não precisa instalar Docker, Node ou Python, e não há servidor para
-pagar. Substitui, no aplicativo instalado, o caminho pela API local descrito acima.
+pagar.
 
 **Consequências:** a chave fica no Gerenciador de Credenciais e a interface só sabe se ela existe.
 Os modelos são uma lista fixa, porque os parâmetros aceitos mudam de um modelo para outro. Opus e
