@@ -1,14 +1,19 @@
 //! Janela do painel de prompts: abre ao lado da raposa.
 
-use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition};
+use std::sync::{Mutex, PoisonError};
+
+use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 
 pub const JANELA_PAINEL: &str = "painel";
 const MARGEM: f64 = 8.0;
 const LARGURA: f64 = 360.0;
-/// Só o campo, os estilos e o aviso.
-const ALTURA_COMPACTA: f64 = 150.0;
-/// Com o resultado ou a configuração.
-const ALTURA_COMPLETA: f64 = 520.0;
+/// Só o campo. A interface informa a altura real do conteúdo.
+const ALTURA_MINIMA: f64 = 48.0;
+/// Daqui para cima o conteúdo rola dentro do painel.
+const ALTURA_MAXIMA: f64 = 520.0;
+/// (posição desejada, posição aplicada) da última mudança de altura.
+static LUGAR: Mutex<Option<(Ponto, Ponto)>> = Mutex::new(None);
+type Ponto = (i32, i32);
 
 /// Mostra o painel ao lado do mascote, dentro da área útil do mesmo monitor.
 pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
@@ -42,25 +47,45 @@ fn posicionar(app: &AppHandle) -> tauri::Result<()> {
             (MARGEM * monitor.scale_factor()).round() as i32,
         );
         painel.set_position(PhysicalPosition::new(x, y))?;
+        // Reposicionado ao lado da raposa: o lugar lembrado deixa de valer.
+        *LUGAR.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
     Ok(())
 }
 
-/// Cresce ou encolhe o painel e o reposiciona, para não sair da tela.
+/// Dá ao painel a altura do conteúdo, sem tirá-lo do lugar nem deixá-lo sair da tela.
 #[tauri::command]
-pub fn ajustar_painel(app: AppHandle, alto: bool) -> Result<(), String> {
+pub fn ajustar_painel(app: AppHandle, altura: f64) -> Result<(), String> {
     let Some(painel) = app.get_webview_window(JANELA_PAINEL) else {
         return Ok(());
     };
-    let altura = if alto {
-        ALTURA_COMPLETA
-    } else {
-        ALTURA_COMPACTA
+    if !altura.is_finite() {
+        return Ok(());
+    }
+    redimensionar(&painel, altura).map_err(|e| e.to_string())
+}
+
+fn redimensionar(painel: &WebviewWindow, altura: f64) -> tauri::Result<()> {
+    let mut altura = altura.clamp(ALTURA_MINIMA, ALTURA_MAXIMA);
+    let Some(monitor) = painel.current_monitor()?.or(painel.primary_monitor()?) else {
+        return painel.set_size(LogicalSize::new(LARGURA, altura));
     };
-    painel
-        .set_size(LogicalSize::new(LARGURA, altura))
-        .and_then(|_| posicionar(&app))
-        .map_err(|e| e.to_string())
+    let escala = monitor.scale_factor();
+    let area = monitor.work_area();
+    altura = altura.min(f64::from(area.size.height) / escala);
+    let posicao = painel.outer_position()?;
+    let atual = painel.outer_size()?;
+    painel.set_size(LogicalSize::new(LARGURA, altura))?;
+    let mut lugar = LUGAR.lock().unwrap_or_else(PoisonError::into_inner);
+    let queria = crate::posicao::desejada((posicao.x, posicao.y), *lugar);
+    let (x, y) = crate::posicao::dentro(
+        queria,
+        (atual.width, (altura * escala).round() as u32),
+        (area.position.x, area.position.y),
+        (area.size.width, area.size.height),
+    );
+    *lugar = Some((queria, (x, y)));
+    painel.set_position(PhysicalPosition::new(x, y))
 }
 
 /// Chamado pelo clique na raposa: abre o painel, ou fecha se já estiver aberto.
