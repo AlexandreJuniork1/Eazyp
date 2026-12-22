@@ -21,6 +21,12 @@ da posição (`posicao.rs`, `bandeja.rs`). O React desenha a expressão e recebe
 pelo evento `mascote:estado`. Hoje só `neutro` e `dormindo` têm gatilho real; um submenu presente
 apenas em desenvolvimento permite testar os demais.
 
+## Painel
+
+A janela `painel` começa oculta e abre ao lado do mascote (`painel.rs`). As duas janelas carregam a
+mesma página React, que escolhe o conteúdo pelo rótulo da janela. O envio do pedido será ligado à
+API na Fase 4.
+
 | Componente | Responsabilidade |
 |---|---|
 | React | Telas e estados do mascote |
