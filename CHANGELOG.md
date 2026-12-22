@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Painel redesenhado, com explicação dos campos, exemplo pronto e passo a passo da chave gratuita.
+- Painel abre sozinho no primeiro uso; nova tentativa automática quando o Gemini falha.
 - Gemini com raciocínio curto, Flash-Lite como padrão e contador de segundos na espera.
 - Painel enxuto, com configuração na engrenagem, e instruções à IA baseadas em pesquisa com fontes.
 - Provedor Google Gemini, que tem plano gratuito.
