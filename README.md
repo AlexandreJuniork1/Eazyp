@@ -7,154 +7,59 @@
 <p align="center">Assistente de otimização de prompts para Windows 10 e 11.</p>
 
 <p align="center">
-  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-111111">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-111111">
-  <img alt="NestJS 12" src="https://img.shields.io/badge/NestJS-12-111111">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12-111111">
+  <a href="https://github.com/AlexandreJuniork1/Eazyp/releases/latest"><b>⬇ Baixar o Eazyp para Windows</b></a>
 </p>
 
-> **Estado atual:** painel de prompts (Fase 3). O aplicativo ainda não otimiza prompts: a IA chega na Fase 4.
+> Versão de teste: a raposa e o painel já funcionam, mas **a melhoria do prompt com inteligência
+> artificial ainda não**. Ela é o próximo passo.
 
-## Apresentação
+## O que é
 
-Prompts curtos e vagos geram respostas genéricas. O Eazyp vai receber o seu objetivo e o seu prompt
-e devolver instruções mais claras e completas, preservando a intenção original.
+Uma raposinha que fica na sua tela. Você clica nela, conta o que quer e cola o seu pedido para a
+inteligência artificial. Em breve ela devolverá um pedido mais claro e completo.
 
-## Identidade visual
+## Como instalar
 
-Uma raposa arqueira minimalista e monocromática, com detalhes discretos de tecnologia. Ela
-flutua sobre a área de trabalho e tem uma expressão para cada estado da operação.
+1. Clique em **Baixar o Eazyp** acima e baixe o arquivo `Eazyp-Instalador.exe`.
+2. Abra o arquivo baixado.
+3. Se aparecer um aviso azul do Windows, clique em **Mais informações** e em **Executar assim mesmo**.
+   O aviso aparece porque o programa ainda não tem assinatura digital.
+4. Siga o instalador. A raposa aparece no canto inferior direito da tela.
 
-## Demonstração
+Funciona no Windows 10 e 11.
 
-Expressões do mascote (arte usada pelo aplicativo, não são capturas de tela):
+## Como usar
+
+| Para | Faça |
+|---|---|
+| Abrir ou fechar o painel | Clique na raposa |
+| Mover a raposa | Arraste com o mouse |
+| Mudar o tamanho | Gire a roda do mouse em cima dela |
+| Esconder, mostrar ou sair | Use o ícone perto do relógio |
+
+## As caras da raposa
 
 | Neutro | Focado | Pensando | Processando | Concluído | Alerta | Erro | Dormindo |
 |---|---|---|---|---|---|---|---|
 | <img src="apps/desktop/src/assets/mascote/neutra.png" alt="Neutro" width="80"> | <img src="apps/desktop/src/assets/mascote/focada.png" alt="Focado" width="80"> | <img src="apps/desktop/src/assets/mascote/pensando.png" alt="Pensando" width="80"> | <img src="apps/desktop/src/assets/mascote/processando.png" alt="Processando" width="80"> | <img src="apps/desktop/src/assets/mascote/concluida.png" alt="Concluído" width="80"> | <img src="apps/desktop/src/assets/mascote/alerta.png" alt="Alerta" width="80"> | <img src="apps/desktop/src/assets/mascote/erro.png" alt="Erro" width="80"> | <img src="apps/desktop/src/assets/mascote/dormindo.png" alt="Dormindo" width="80"> |
 
-As capturas de tela ainda serão adicionadas.
+## O que vem por aí
 
-## Funcionalidades
+- Melhoria do prompt com inteligência artificial.
+- Histórico dos seus prompts.
+- Atalho no teclado e iniciar junto com o Windows.
+- Mais animações.
 
-**Concluídas**
+## Seus dados
 
-- Estrutura do aplicativo desktop, da API e do motor de IA.
-- Verificação de disponibilidade (`/saude`) na API e no motor.
-- Mascote flutuante, transparente, sempre visível e arrastável.
-- Ícone na bandeja para mostrar, ocultar, mover para os cantos e sair.
-- Mascote dorme após 5 minutos parado e acorda com o mouse.
-- Tamanho ajustável pela roda do mouse ou pela bandeja, lembrado entre execuções.
-- Painel aberto pelo clique na raposa, com objetivo, prompt original e opções de personalização.
-- Animações: respiração, piscada, espiada de lado, pulo no clique e reação ao mouse.
+Nesta versão nada do que você digita sai do seu computador.
 
-**Planejadas**
+## Para desenvolvedores
 
-- Atalhos globais, lembrar a posição e iniciar com o Windows.
-- Ligar as demais expressões às operações de IA.
-- Resultado melhorado, ajustar, melhorar novamente, substituir o original e salvar no histórico.
-- Integração com OpenAI e Anthropic.
-- Histórico e configurações.
-- Instalador para Windows.
-
-## Tecnologias
-
-| Camada | Tecnologias |
-|---|---|
-| Desktop | Tauri 2, Rust |
-| Interface | React, TypeScript, Vite, Tailwind CSS |
-| Backend | Node.js, NestJS, Swagger |
-| IA | Python, FastAPI, Pydantic |
-| Banco de dados | PostgreSQL (ainda sem uso pela API) |
-| Infraestrutura | Docker Compose, GitHub Actions |
-| Testes | Vitest, React Testing Library, Pytest, ESLint, Ruff |
-
-## Arquitetura
-
-Diagrama e responsabilidades em [docs/arquitetura.md](docs/arquitetura.md).
-
-## Estrutura do projeto
-
-| Pasta | Responsabilidade |
-|---|---|
-| `apps/desktop` | Interface React e aplicativo Tauri |
-| `apps/api` | API NestJS com as regras de negócio |
-| `services/motor-ia` | Serviço Python de inteligência artificial |
-| `assets` | Imagens usadas pelo projeto |
-| `docs` | Documentação técnica |
-
-## Pré-requisitos, instalação e configuração
-
-Passo a passo em [docs/instalacao.md](docs/instalacao.md).
-
-## Execução em desenvolvimento
-
-Execute os comandos na raiz do projeto. Na primeira vez, instale as dependências conforme
-[docs/instalacao.md](docs/instalacao.md) e crie o arquivo `.env`:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-```powershell
-docker compose up -d --build
-```
-
-```powershell
-npm --prefix apps/desktop run tauri dev
-```
-
-Com o aplicativo aberto, clique no ícone da bandeja para ocultar ou mostrar a raposa; o botão
-direito abre o menu. `Alt+F4` apenas oculta: para encerrar, use **Sair**. Gire a roda do mouse sobre a raposa para
-aumentar ou diminuir. Clique na raposa para abrir o painel; `Esc` ou o `X` o escondem.
-
-## Testes
-
-```powershell
-npm --prefix apps/desktop test
-```
-
-```powershell
-npm --prefix apps/api test; npm --prefix apps/api run test:e2e
-```
-
-```powershell
-cd services/motor-ia; .\.venv\Scripts\python.exe -m pytest
-```
-
-## Build e instalação
-
-```powershell
-npm --prefix apps/desktop run tauri build
-```
-
-O instalador NSIS sai em `apps/desktop/src-tauri/target/release/bundle/nsis`.
-
-## Roadmap
-
-| Fase | Entrega | Situação |
-|---|---|---|
-| 1 | Fundação | Concluída |
-| 2 | Mascote flutuante | Concluída |
-| 3 | Painel de prompts | Concluída |
-| 4 | Inteligência artificial | Planejada |
-| 5 | Persistência e histórico | Planejada |
-| 6 | Recursos avançados | Planejada |
-| 7 | Instalador e versão 1.0 | Planejada |
-
-## Histórico de versões
-
-Ver [CHANGELOG.md](CHANGELOG.md).
-
-## Contribuição
-
-Ver [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Segurança
-
-- As chaves de IA serão guardadas no Gerenciador de Credenciais do Windows.
-- Os serviços locais aceitam conexões somente do próprio computador.
-- Arquivos `.env` não vão para o repositório.
+[Como rodar e compilar](docs/desenvolvimento.md) ·
+[Arquitetura](docs/arquitetura.md) ·
+[Como contribuir](CONTRIBUTING.md) ·
+[Histórico de versões](CHANGELOG.md)
 
 ## Licença
 
