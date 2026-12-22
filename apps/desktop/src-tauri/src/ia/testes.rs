@@ -8,7 +8,8 @@ use super::*;
 
 fn pedido() -> Pedido {
     Pedido {
-        modelo: MODELOS[0].into(),
+        provedor: "anthropic".into(),
+        modelo: "claude-opus-5-6".into(),
         objetivo: "Vender bolos".into(),
         prompt: "Crie um site".into(),
         opcoes: vec!["Mais técnico".into()],
@@ -59,7 +60,7 @@ fn servidor(status: u16, corpo: String) -> (String, mpsc::Receiver<String>) {
 
 fn resposta(parada: &str, texto: &str) -> String {
     json!({
-        "id": "msg_teste", "type": "message", "role": "assistant", "model": MODELOS[0],
+        "id": "msg_teste", "type": "message", "role": "assistant", "model": "claude-opus-5-6",
         "content": [{ "type": "text", "text": texto }],
         "stop_reason": parada, "stop_sequence": null,
         "usage": { "input_tokens": 1, "output_tokens": 1 }
@@ -109,10 +110,59 @@ async fn recusa_entrada_invalida_antes_de_chamar() {
 
 #[test]
 fn a_chave_vai_e_volta_no_gerenciador_de_credenciais() {
-    let entrada = keyring::Entry::new("Eazyp-teste", USUARIO).unwrap();
+    let entrada = keyring::Entry::new("Eazyp-teste", "openai").unwrap();
     entrada.set_password("valor-de-teste").unwrap();
     // Uma entrada nova precisa enxergar o mesmo valor: prova que não é só memória.
-    let outra = keyring::Entry::new("Eazyp-teste", USUARIO).unwrap();
+    let outra = keyring::Entry::new("Eazyp-teste", "openai").unwrap();
     assert_eq!(outra.get_password().unwrap(), "valor-de-teste");
     outra.delete_credential().unwrap();
+}
+
+fn pedido_openai() -> Pedido {
+    Pedido {
+        provedor: "openai".into(),
+        modelo: "gpt-6.2-sol".into(),
+        ..pedido()
+    }
+}
+
+fn resposta_openai(status: &str, parte: Value) -> String {
+    json!({
+        "status": status,
+        "incomplete_details": null,
+        "output": [{ "type": "reasoning" }, { "type": "message", "content": [parte] }]
+    })
+    .to_string()
+}
+
+#[tokio::test]
+async fn openai_envia_sem_armazenar_e_le_o_resultado() {
+    let texto = json!({ "prompt_melhorado": "Desenvolva...", "perguntas": [] }).to_string();
+    let parte = json!({ "type": "output_text", "text": texto });
+    let (url, recebido) = servidor(200, resposta_openai("completed", parte));
+    let resultado = chamar(&url, "chave-falsa", &pedido_openai()).await.unwrap();
+    assert_eq!(resultado.prompt_melhorado, "Desenvolva...");
+    let requisicao = recebido.recv().unwrap();
+    assert!(requisicao.starts_with("POST /v1/responses"));
+    assert!(requisicao.contains("\"store\":false"));
+    assert!(requisicao.contains("json_schema"));
+}
+
+#[tokio::test]
+async fn openai_traduz_erros_e_recusa() {
+    let erro = |codigo: &str| json!({ "error": { "code": codigo, "message": "segredo" } }).to_string();
+    for (status, codigo, trecho) in [
+        (401, "invalid_api_key", "recusou a chave"),
+        (429, "credit_balance_exhausted", "sem créditos"),
+        (429, "rate_limit_exceeded", "Espere um pouco"),
+    ] {
+        let (url, _recebido) = servidor(status, erro(codigo));
+        let texto = chamar(&url, "x", &pedido_openai()).await.unwrap_err();
+        assert!(texto.contains(trecho), "{codigo}: {texto}");
+        assert!(!texto.contains("segredo"));
+    }
+    let parte = json!({ "type": "refusal", "refusal": "não" });
+    let (url, _recebido) = servidor(200, resposta_openai("completed", parte));
+    let texto = chamar(&url, "x", &pedido_openai()).await.unwrap_err();
+    assert!(texto.contains("recusou"));
 }
