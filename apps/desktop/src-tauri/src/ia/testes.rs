@@ -83,7 +83,11 @@ async fn envia_o_pedido_e_le_o_resultado() {
 
 #[tokio::test]
 async fn traduz_os_erros_sem_repetir_o_corpo_do_provedor() {
-    for (status, trecho) in [(401, "recusou a chave"), (429, "Limite de uso"), (500, "instável")] {
+    for (status, trecho) in [
+        (401, "recusou a chave"),
+        (429, "Limite de uso"),
+        (500, "instável"),
+    ] {
         let corpo = r#"{"type":"error","error":{"type":"x","message":"segredo-do-corpo"}}"#;
         let (url, _recebido) = servidor(status, corpo.into());
         let erro = chamar(&url, "chave-falsa", &pedido()).await.unwrap_err();
@@ -150,7 +154,8 @@ async fn openai_envia_sem_armazenar_e_le_o_resultado() {
 
 #[tokio::test]
 async fn openai_traduz_erros_e_recusa() {
-    let erro = |codigo: &str| json!({ "error": { "code": codigo, "message": "segredo" } }).to_string();
+    let erro =
+        |codigo: &str| json!({ "error": { "code": codigo, "message": "segredo" } }).to_string();
     for (status, codigo, trecho) in [
         (401, "invalid_api_key", "recusou a chave"),
         (429, "credit_balance_exhausted", "sem créditos"),
@@ -199,4 +204,18 @@ async fn gemini_envia_le_e_traduz() {
         assert!(erro.contains(trecho), "{status}: {erro}");
         assert!(!erro.contains("segredo"));
     }
+}
+
+#[tokio::test]
+async fn gemini_tenta_de_novo_quando_o_servidor_falha() {
+    let gemini = Pedido {
+        provedor: "gemini".into(),
+        modelo: "gemini-3.8-flash".into(),
+        ..pedido()
+    };
+    let (url, recebido) = servidor(503, "[]".into());
+    let erro = chamar(&url, "x", &gemini).await.unwrap_err();
+    assert!(erro.contains("503"), "{erro}");
+    assert!(recebido.recv().unwrap().contains("gemini-3.8-flash"));
+    assert!(recebido.recv().unwrap().contains("gemini-3.5-flash-lite"));
 }
