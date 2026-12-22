@@ -30,16 +30,18 @@
       {
         "label": "painel",
         "title": "Eazyp",
-        "width": 340,
-        "height": 210,
-        "minWidth": 300,
-        "minHeight": 180,
+        "width": 360,
+        "height": 150,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
         "visible": false,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "maximizable": false,
         "minimizable": false,
-        "theme": "Dark"
+        "theme": "Light"
       }
     ],
     "security": {
