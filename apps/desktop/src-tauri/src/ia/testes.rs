@@ -192,7 +192,8 @@ async fn gemini_envia_le_e_traduz() {
         (400, "API key not valid", "recusou a chave"),
         (429, "segredo", "Limite gratuito"),
     ] {
-        let corpo = json!({ "error": { "message": mensagem } }).to_string();
+        // Formato em lista, como o Google devolveu num teste com chave falsa.
+        let corpo = json!([{ "error": { "message": mensagem } }]).to_string();
         let (url, _recebido) = servidor(status, corpo);
         let erro = chamar(&url, "x", &gemini).await.unwrap_err();
         assert!(erro.contains(trecho), "{status}: {erro}");
