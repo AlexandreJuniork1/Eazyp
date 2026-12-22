@@ -67,6 +67,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             tamanho::ajustar_tamanho,
             painel::alternar_painel,
+            painel::ajustar_painel,
             ia::salvar_chave,
             ia::remover_chave,
             ia::tem_chave,
