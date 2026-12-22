@@ -20,8 +20,17 @@ jobs:
         with:
           node-version: 24
       - uses: dtolnay/rust-toolchain@stable
+      - name: Conferir se a tag bate com a versão do app
+        shell: pwsh
+        run: |
+          $versao = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ("v$versao" -ne "${{ github.ref_name }}") { throw "A tag ${{ github.ref_name }} não é v$versao" }
       - run: npm ci
+      - run: npm run lint
       - run: npm test
+      - run: npm run build
+      - run: cargo test
+        working-directory: apps/desktop/src-tauri
       - run: npm run tauri build
       - name: Criar a versão com o instalador
         shell: pwsh
