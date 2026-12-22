@@ -1,5 +1,7 @@
+mod atalho;
 mod bandeja;
 mod ia;
+mod lugar;
 mod painel;
 mod posicao;
 mod tamanho;
@@ -76,12 +78,20 @@ pub fn run() {
             ia::remover_chave,
             ia::tem_chave,
             ia::melhorar,
-            ia::abrir_site
+            ia::abrir_site,
+            ia::cancelar
         ])
         .setup(|app| {
             bandeja::criar(app)?;
+            // Lido antes de redimensionar, que já move a janela.
+            let salvo = lugar::carregar(app.handle());
             tamanho::aplicar(app.handle(), tamanho::carregar(app.handle()))?;
-            mover_para(app.handle(), Canto::InferiorDireito);
+            let restaurada = salvo
+                .is_some_and(|posicao| lugar::restaurar(app.handle(), posicao).unwrap_or(false));
+            if !restaurada {
+                mover_para(app.handle(), Canto::InferiorDireito);
+            }
+            atalho::registrar(app.handle());
             // No primeiro uso o painel já abre, com o passo a passo da chave.
             if ia::primeiro_uso() {
                 // Uma falha aqui não pode impedir o app de abrir.
@@ -94,9 +104,10 @@ pub fn run() {
         // Alt+F4 oculta o mascote; para encerrar, use "Sair" na bandeja.
         .on_window_event(|janela, evento| {
             // O campo segue a raposa para onde ela for arrastada.
-            if let WindowEvent::Moved(_) = evento
+            if let WindowEvent::Moved(posicao) = evento
                 && janela.label() == JANELA
             {
+                lugar::lembrar(janela.app_handle(), posicao.x, posicao.y);
                 painel::acompanhar(janela.app_handle());
             }
             if let WindowEvent::CloseRequested { api, .. } = evento {
