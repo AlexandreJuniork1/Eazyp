@@ -36,8 +36,8 @@ Três testes reais no aplicativo, com o Gemini gratuito (modelo Flash-Lite), sem
 | Passar na prova de matemática de sexta | me explica fração | Explique o conceito de frações de forma simples e clara, com exemplos práticos do dia a dia, para ajudar um aluno do ensino fundamental a estudar para uma prova de matemática. [preencher: Quais são os tópicos específicos de frações que cairão na prova, como simplificação, soma ou multiplicação?] |
 | Conseguir meu primeiro emprego numa loja | faz um curriculo pra mim | Crie um currículo profissional voltado para o primeiro emprego em uma loja (vaga de Atendente ou Operador de Caixa). O currículo deve ser simples, direto e destacar habilidades transferíveis, educação e disposição para aprender. [preencher: Nome completo, telefone, e-mail, escolaridade atual e eventuais cursos ou trabalhos voluntários]. |
 
-Onde falta informação, ele deixa **[preencher: ...]** e pergunta, em vez de inventar. Ainda assim,
-revise: no segundo exemplo ele supôs que o aluno é do ensino fundamental.
+Onde falta informação, ele costuma deixar **[preencher: ...]** e perguntar. Ainda assim, revise: ele
+supôs que o aluno é do ensino fundamental e que a vaga é de atendente ou operador de caixa.
 
 <p align="center">
   <img src="docs/imagens/1-voce-escreve.png" alt="Painel preenchido" width="260">
