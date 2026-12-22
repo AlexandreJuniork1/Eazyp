@@ -56,6 +56,16 @@ export const temChave = (provedor: string) => invoke<boolean>("tem_chave", { pro
 export const salvarChave = (provedor: string, chave: string) =>
   invoke<void>("salvar_chave", { provedor, chave });
 export const removerChave = (provedor: string) => invoke<void>("remover_chave", { provedor });
+/** Abre no navegador a página onde se cria a chave do provedor. */
+export const abrirSite = (provedor: string) => invoke<void>("abrir_site", { provedor });
+
+/** Texto do erro; chave recém-criada costuma demorar a valer, então avisa. */
+export function mensagemDeErro(falha: unknown): string {
+  const texto = String(falha);
+  return texto.includes("recusou a chave")
+    ? `${texto} Se a chave acabou de ser criada, espere um minuto e tente de novo.`
+    : texto;
+}
 
 /** Muda a cara da raposa conforme o andamento real da operação. */
 export function avisarMascote(estado: Estado) {
