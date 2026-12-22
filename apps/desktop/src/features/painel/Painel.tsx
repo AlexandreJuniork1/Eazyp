@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
@@ -24,13 +25,13 @@ export function Painel() {
   const [resposta, setResposta] = useState<Resposta | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [ajuste, setAjuste] = useState("");
+  const [configurando, setConfigurando] = useState(false);
   const [chaveSalva, setChaveSalva] = useState(false);
   const [provedor, setProvedor] = useState(() => acharProvedor(localStorage.getItem("provedor")));
   const [modelo, setModelo] = useState(() => acharModelo(provedor, localStorage.getItem("modelo")));
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<Pedido>({
     resolver: zodResolver(esquema),
@@ -47,7 +48,13 @@ export function Painel() {
   }, []);
 
   useEffect(() => {
-    if (isTauri()) temChave(provedor.id).then(setChaveSalva).catch(console.error);
+    if (!isTauri()) return;
+    temChave(provedor.id)
+      .then((tem) => {
+        setChaveSalva(tem);
+        if (!tem) setConfigurando(true); // sem chave não há o que fazer: já mostra onde pôr
+      })
+      .catch(console.error);
   }, [provedor]);
 
   function mudarProvedor(id: string) {
@@ -88,30 +95,66 @@ export function Painel() {
 
   return (
     <main className="h-screen overflow-y-auto bg-neutral-950 p-4 text-sm text-neutral-100">
-      <form onSubmit={handleSubmit((pedido) => pedir(pedido))} onChange={() => setSituacao(null)} noValidate className="space-y-3">
-        <label className="block space-y-1">
-          <span>O que você deseja alcançar?</span>
-          <textarea rows={3} maxLength={LIMITE_OBJETIVO} autoFocus className={CAMPO} {...register("objetivo")} />
-        </label>
+      <div className="mb-2 flex justify-end">
+        <button
+          type="button"
+          aria-label="Configuração da IA"
+          aria-expanded={configurando}
+          title="Configuração da IA"
+          onClick={() => setConfigurando((aberta) => !aberta)}
+          className="text-neutral-400 hover:text-neutral-100"
+        >
+          <Settings size={18} />
+        </button>
+      </div>
+
+      {configurando && (
+        <Configuracao
+          temChave={chaveSalva}
+          provedor={provedor}
+          modelo={modelo}
+          aoMudarProvedor={mudarProvedor}
+          aoMudarModelo={mudarModelo}
+          aoMudarChave={(tem) => {
+            setChaveSalva(tem);
+            if (tem) setConfigurando(false);
+          }}
+        />
+      )}
+
+      <div hidden={configurando}>
+      <form onSubmit={handleSubmit((pedido) => pedir(pedido))} onChange={() => setSituacao(null)} noValidate className="space-y-2">
+        <textarea
+          rows={2}
+          maxLength={LIMITE_OBJETIVO}
+          autoFocus
+          aria-label="O que você quer?"
+          placeholder="O que você quer?"
+          className={CAMPO}
+          {...register("objetivo")}
+        />
         {errors.objetivo && <p role="alert">{errors.objetivo.message}</p>}
 
-        <label className="block space-y-1">
-          <span>Cole ou escreva seu prompt.</span>
-          <textarea rows={6} maxLength={LIMITE_PROMPT} className={CAMPO} {...register("prompt")} />
-        </label>
+        <textarea
+          rows={5}
+          maxLength={LIMITE_PROMPT}
+          aria-label="Seu rascunho"
+          placeholder="Seu rascunho de prompt"
+          className={CAMPO}
+          {...register("prompt")}
+        />
         {errors.prompt && <p role="alert">{errors.prompt.message}</p>}
 
-        <fieldset className="flex flex-wrap gap-2">
-          <legend className="mb-1">Personalização</legend>
+        <div role="group" aria-label="Estilo" className="flex flex-wrap gap-2">
           {OPCOES.map((opcao) => (
             <label key={opcao} className="cursor-pointer">
               <input type="checkbox" value={opcao} className="peer sr-only" {...register("opcoes")} />
-              <span className="block rounded-full border border-neutral-700 px-3 py-1 peer-checked:bg-neutral-100 peer-checked:text-neutral-950 peer-focus-visible:outline-2">
+              <span className="block rounded-full border border-neutral-700 px-3 py-1 text-neutral-400 peer-checked:bg-neutral-100 peer-checked:text-neutral-950 peer-focus-visible:outline-2">
                 {opcao}
               </span>
             </label>
           ))}
-        </fieldset>
+        </div>
 
         <button
           type="submit"
@@ -121,43 +164,41 @@ export function Painel() {
           {ocupado ? "Melhorando..." : "Melhorar prompt"}
         </button>
       </form>
-      <p role="status" className="mt-3 text-neutral-400">
+      <p role="status" className="mt-2 text-neutral-400">
         {situacao}
       </p>
 
       {resposta && (
-        <div className="mt-3 space-y-3">
+        <div className="mt-2 space-y-3">
           <Resultado key={resposta.prompt_melhorado} texto={resposta.prompt_melhorado} />
           {resposta.perguntas.length > 0 && (
-            <section>
-              <h2 className="font-semibold">Para melhorar ainda mais, responda no ajuste:</h2>
-              <ul className="list-disc pl-5">
-                {resposta.perguntas.map((pergunta) => (
-                  <li key={pergunta}>{pergunta}</li>
-                ))}
-              </ul>
-            </section>
+            <ul aria-label="Perguntas" className="list-disc pl-5 text-neutral-400">
+              {resposta.perguntas.map((pergunta) => (
+                <li key={pergunta}>{pergunta}</li>
+              ))}
+            </ul>
           )}
-          <label className="block space-y-1">
-            <span>Ajustar resultado</span>
-            <textarea rows={2} maxLength={1000} value={ajuste} onChange={(e) => setAjuste(e.target.value)} className={CAMPO} />
-          </label>
-          <div className="flex flex-wrap gap-3">
-            <button type="button" disabled={ocupado || !ajuste.trim()} onClick={() => refazer(ajuste)} className="underline disabled:opacity-50">
-              Ajustar
-            </button>
-            <button type="button" disabled={ocupado} onClick={() => refazer()} className="underline disabled:opacity-50">
-              Melhorar novamente
-            </button>
-            <button type="button" onClick={() => setValue("prompt", resposta.prompt_melhorado)} className="underline">
-              Substituir o original
+          {/* Um campo e um botão: vazio pede outra versão, preenchido aplica o ajuste. */}
+          <div className="flex gap-2">
+            <input
+              aria-label="Ajuste"
+              placeholder="Quer mudar algo?"
+              maxLength={1000}
+              value={ajuste}
+              onChange={(e) => setAjuste(e.target.value)}
+              className={CAMPO}
+            />
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => refazer(ajuste)}
+              className="rounded-md border border-neutral-700 px-3 disabled:opacity-50"
+            >
+              {ajuste.trim() ? "Ajustar" : "Refazer"}
             </button>
           </div>
         </div>
       )}
-
-      <div className="mt-4">
-        <Configuracao temChave={chaveSalva} provedor={provedor} modelo={modelo} aoMudarProvedor={mudarProvedor} aoMudarModelo={mudarModelo} aoMudarChave={setChaveSalva} />
       </div>
     </main>
   );
