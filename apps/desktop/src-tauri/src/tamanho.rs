@@ -61,10 +61,21 @@ pub fn aplicar(app: &AppHandle, lado: f64) -> tauri::Result<()> {
     let posicao = janela.outer_position()?;
     let atual = janela.outer_size()?;
     janela.set_size(PhysicalSize::new(novo, novo))?;
-    janela.set_position(PhysicalPosition::new(
+    let mut destino = (
         posicao.x + atual.width as i32 - novo,
         posicao.y + atual.height as i32 - novo,
-    ))?;
+    );
+    // Perto do topo ou da esquerda, crescer empurraria a raposa para fora: segura na área útil.
+    if let Some(monitor) = janela.current_monitor()?.or(janela.primary_monitor()?) {
+        let area = monitor.work_area();
+        destino = crate::posicao::dentro(
+            destino,
+            (novo as u32, novo as u32),
+            (area.position.x, area.position.y),
+            (area.size.width, area.size.height),
+        );
+    }
+    janela.set_position(PhysicalPosition::new(destino.0, destino.1))?;
     gravar(app, lado);
     Ok(())
 }
