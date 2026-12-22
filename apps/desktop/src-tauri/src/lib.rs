@@ -93,6 +93,12 @@ pub fn run() {
         })
         // Alt+F4 oculta o mascote; para encerrar, use "Sair" na bandeja.
         .on_window_event(|janela, evento| {
+            // O campo segue a raposa para onde ela for arrastada.
+            if let WindowEvent::Moved(_) = evento
+                && janela.label() == JANELA
+            {
+                painel::acompanhar(janela.app_handle());
+            }
             if let WindowEvent::CloseRequested { api, .. } = evento {
                 api.prevent_close();
                 let _ = janela.hide();
