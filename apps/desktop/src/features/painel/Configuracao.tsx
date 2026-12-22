@@ -158,6 +158,7 @@ export function Configuracao(props: Props) {
         </p>
       )}
       <p className="text-xs text-white/80">{provedor.aviso}</p>
+      <p className="text-xs text-white/80">Prefere falar em vez de digitar? No campo, aperte Win+H.</p>
 
       <div className="flex justify-between gap-3 text-xs text-white/80">
         <button
