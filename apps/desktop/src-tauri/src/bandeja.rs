@@ -5,6 +5,7 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::{App, AppHandle};
 
 use crate::posicao::Canto;
+use crate::tamanho;
 
 /// Cria o ícone da bandeja. É por ele que o mascote volta depois de oculto.
 pub fn criar(app: &App) -> tauri::Result<()> {
@@ -22,9 +23,20 @@ pub fn criar(app: &App) -> tauri::Result<()> {
             &item("canto-id", "Inferior direito")?,
         ],
     )?;
+    let tamanhos = Submenu::with_items(
+        app,
+        "Tamanho",
+        true,
+        &[
+            &item("tam-p", "Pequeno")?,
+            &item("tam-m", "Médio")?,
+            &item("tam-g", "Grande")?,
+            &item("tam-e", "Enorme")?,
+        ],
+    )?;
     let separador = PredefinedMenuItem::separator(app)?;
     let sair = item("sair", "Sair")?;
-    let menu = Menu::with_items(app, &[&alternar, &posicao, &separador, &sair])?;
+    let menu = Menu::with_items(app, &[&alternar, &posicao, &tamanhos, &separador, &sair])?;
 
     // Só em desenvolvimento: permite ver cada expressão antes de existir a IA.
     #[cfg(debug_assertions)]
@@ -36,7 +48,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         ] {
             estados.append(&item(&format!("estado-{nome}"), nome)?)?;
         }
-        menu.insert(&estados, 2)?;
+        menu.insert(&estados, 3)?;
     }
 
     let mut bandeja = TrayIconBuilder::new()
@@ -61,6 +73,12 @@ pub fn criar(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
+fn redimensionar(app: &AppHandle, lado: f64) {
+    if let Err(erro) = tamanho::aplicar(app, lado) {
+        eprintln!("não foi possível redimensionar o mascote: {erro}");
+    }
+}
+
 fn tratar_menu(app: &AppHandle, id: &str) {
     match id {
         "alternar" => crate::alternar_mascote(app),
@@ -68,6 +86,10 @@ fn tratar_menu(app: &AppHandle, id: &str) {
         "canto-sd" => crate::mover_para(app, Canto::SuperiorDireito),
         "canto-ie" => crate::mover_para(app, Canto::InferiorEsquerdo),
         "canto-id" => crate::mover_para(app, Canto::InferiorDireito),
+        "tam-p" => redimensionar(app, tamanho::PEQUENO),
+        "tam-m" => redimensionar(app, tamanho::PADRAO),
+        "tam-g" => redimensionar(app, tamanho::GRANDE),
+        "tam-e" => redimensionar(app, tamanho::ENORME),
         "sair" => app.exit(0),
         #[cfg(debug_assertions)]
         outro => {
