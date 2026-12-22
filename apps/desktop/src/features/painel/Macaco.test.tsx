@@ -16,7 +16,9 @@ vi.mock("./ia", async (original) => ({
   salvarChave: vi.fn(),
   removerChave: vi.fn(),
   abrirSite: vi.fn(),
+  cancelar: vi.fn(),
 }));
+vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}), emit: vi.fn() }));
 
 const RESPOSTA = { prompt_melhorado: "Desenvolva..." };
 
@@ -50,7 +52,8 @@ describe("Macaco no painel", () => {
     render(<Painel />);
     preencher();
     await enviar();
-    for (let i = 0; i < 5; i++) await clicar(/Gerando/);
+    // Cliques seguidos na seta caem no X, que os ignora no primeiro meio segundo.
+    for (let i = 0; i < 5; i++) await clicar(/Cancelar/);
     expect(melhorar).toHaveBeenCalledTimes(1);
   });
 
