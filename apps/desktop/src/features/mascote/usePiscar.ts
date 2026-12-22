@@ -9,7 +9,7 @@ export function usePiscar(ativo: boolean) {
   const [piscando, setPiscando] = useState(false);
 
   useEffect(() => {
-    if (!ativo) return;
+    if (!ativo || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let espera: ReturnType<typeof setTimeout>;
     function agendar() {
       const intervalo =
