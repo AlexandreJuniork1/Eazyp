@@ -24,8 +24,7 @@ apenas em desenvolvimento permite testar os demais.
 ## Painel
 
 A janela `painel` começa oculta e abre ao lado do mascote (`painel.rs`). As duas janelas carregam a
-mesma página React, que escolhe o conteúdo pelo rótulo da janela. O envio do pedido será ligado à
-API na Fase 4.
+mesma página React, que escolhe o conteúdo pelo rótulo da janela. O envio do pedido é feito pelo Rust (abaixo).
 
 | Componente | Responsabilidade |
 |---|---|
@@ -34,3 +33,15 @@ API na Fase 4.
 | NestJS | Regras de negócio, histórico e provedores |
 | FastAPI | Operações de inteligência artificial |
 | PostgreSQL | Histórico e configurações |
+
+## Inteligência artificial
+
+O aplicativo instalado chama a Anthropic diretamente; ele não usa a API NestJS, o motor Python nem
+o Docker, que continuam no repositório para desenvolvimento e evolução futura.
+
+```mermaid
+flowchart LR
+  Painel[Painel React] -->|comando melhorar| Rust[Rust / Tauri]
+  Rust -->|lê a chave| Cofre[(Credenciais do Windows)]
+  Rust -->|HTTPS| Anthropic[API da Anthropic]
+```
