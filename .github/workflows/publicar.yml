@@ -20,6 +20,11 @@ jobs:
         with:
           node-version: 24
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+          shared-key: windows-release
+          save-if: false
       - name: Conferir se a tag bate com a versão do app
         shell: pwsh
         run: |
@@ -29,7 +34,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: cargo test
+      - run: cargo test --release
         working-directory: apps/desktop/src-tauri
       - run: npm run tauri build
       - name: Criar a versão com o instalador
