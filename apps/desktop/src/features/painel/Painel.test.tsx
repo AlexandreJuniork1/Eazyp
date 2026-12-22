@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Configuracao } from "./Configuracao";
 import { abrirSite, avisarMascote, melhorar, PROVEDORES, salvarChave } from "./ia";
@@ -49,6 +49,43 @@ describe("Painel", () => {
         expect.objectContaining({ anterior: "Desenvolva...", ajuste: "mais curto" }),
       ),
     );
+  });
+
+  it("Enter repetido durante a geração faz uma só chamada paga", async () => {
+    vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
+    render(<Painel />);
+    escrever(/Seu pedido/, "Crie um site");
+    for (let i = 0; i < 3; i++) {
+      await act(async () => {
+        fireEvent.keyDown(screen.getByLabelText("Seu pedido"), { key: "Enter" });
+      });
+    }
+    expect(melhorar).toHaveBeenCalledTimes(1);
+  });
+
+  it("pedido novo que falha devolve o resultado anterior, e Refazer usa o pedido dele", async () => {
+    vi.mocked(melhorar)
+      .mockResolvedValueOnce({ prompt_melhorado: "Desenvolva..." })
+      .mockRejectedValue("Sem conexão.");
+    await preencherEEnviar();
+    await screen.findByLabelText("Prompt melhorado");
+    escrever(/Seu pedido/, "outro assunto");
+    enviar();
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Sem conexão"));
+    expect(screen.getByLabelText("Prompt melhorado").textContent).toContain("Desenvolva...");
+    fireEvent.click(screen.getByRole("button", { name: "Refazer" }));
+    await waitFor(() => expect(melhorar).toHaveBeenCalledTimes(3));
+    expect(vi.mocked(melhorar)).toHaveBeenLastCalledWith(
+      expect.objectContaining({ prompt: "Crie um site bonito", anterior: "Desenvolva..." }),
+    );
+  });
+
+  it("o X fecha o resultado e limpa o campo", async () => {
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva..." });
+    await preencherEEnviar();
+    fireEvent.click(await screen.findByRole("button", { name: "Fechar resultado" }));
+    expect(screen.queryByLabelText("Prompt melhorado")).toBeNull();
+    expect((screen.getByLabelText("Seu pedido") as HTMLTextAreaElement).value).toBe("");
   });
 
   it("desabilita o botão enquanto roda", async () => {
