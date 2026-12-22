@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.1.0 (2026-12-22)
+
 ### Adicionado
 
 - Painel redesenhado, com explicação dos campos, exemplo pronto e passo a passo da chave gratuita.
