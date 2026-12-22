@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.4.0 (2026-12-22)
+
 - A raposa ganhou expressões, reações e falas curtas (desligáveis na bandeja).
 - A chave é testada ao salvar, e o erro oferece "Tentar de novo".
 - Dica de ditado (Win+H) na configuração.
