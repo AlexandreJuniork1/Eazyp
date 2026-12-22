@@ -115,6 +115,25 @@ pub fn abrir_site(provedor: String) -> Result<(), String> {
         .map_err(|_| "Não foi possível abrir o navegador.".into())
 }
 
+/// Só estes endereços podem ser abertos para colar o prompt.
+fn pagina_da_ia(ia: &str) -> Result<&'static str, String> {
+    match ia {
+        "chatgpt" => Ok("https://chatgpt.com/"),
+        "gemini" => Ok("https://gemini.google.com/app"),
+        "claude" => Ok("https://claude.ai/new"),
+        _ => Err("IA desconhecida.".into()),
+    }
+}
+
+#[tauri::command]
+pub fn abrir_ia(ia: String) -> Result<(), String> {
+    std::process::Command::new("explorer")
+        .arg(pagina_da_ia(&ia)?)
+        .spawn()
+        .map(|_| ())
+        .map_err(|_| "Não foi possível abrir o navegador.".into())
+}
+
 /// Verdadeiro enquanto nenhuma chave foi cadastrada: é o primeiro uso.
 pub fn primeiro_uso() -> bool {
     !PROVEDORES
