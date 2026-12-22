@@ -6,9 +6,22 @@ import type { Pedido } from "./formulario";
 /** Provedores oferecidos; o primeiro modelo de cada um é o padrão. */
 export const PROVEDORES = [
   {
+    id: "gemini",
+    nome: "Google Gemini",
+    site: "aistudio.google.com",
+    aviso:
+      "Tem plano gratuito. Nele, o Google pode usar e ler o que você enviar: não mande dados pessoais ou sigilosos.",
+    modelos: [
+      { id: "gemini-3.8-flash", nome: "Gemini 3.8 Flash" },
+      { id: "gemini-helium", nome: "Gemini Helium" },
+      { id: "gemini-4-hydrogen", nome: "Gemini 4 Hydrogen" },
+    ],
+  },
+  {
     id: "openai",
     nome: "OpenAI",
     site: "platform.openai.com",
+    aviso: "O uso é pago e exige créditos na sua conta da OpenAI.",
     modelos: [
       { id: "gpt-6.2-sol", nome: "GPT-6.2 Sol (equilibrado)" },
       { id: "gpt-6.3-astra", nome: "GPT-6.3 Astra (melhor qualidade)" },
@@ -19,6 +32,7 @@ export const PROVEDORES = [
     id: "anthropic",
     nome: "Anthropic",
     site: "platform.claude.com",
+    aviso: "O uso é pago e exige créditos na sua conta da Anthropic.",
     modelos: [
       { id: "claude-opus-5-6", nome: "Claude Opus 5.6 (melhor qualidade)" },
       { id: "claude-sonnet-5-6", nome: "Claude Sonnet 5.6 (equilibrado)" },
