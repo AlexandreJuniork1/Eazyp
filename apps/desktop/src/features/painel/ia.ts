@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
 import type { Estado } from "../mascote/estados";
 import type { Pedido } from "./formulario";
@@ -70,4 +70,9 @@ export function mensagemDeErro(falha: unknown): string {
 /** Muda a cara da raposa conforme o andamento real da operação. */
 export function avisarMascote(estado: Estado) {
   emit("mascote:estado", estado).catch(console.error);
+}
+
+/** Conta à raposa o que a pessoa está fazendo, sem mudar o estado da operação. */
+export function reagirMascote(reacao: "digitando" | "copiado") {
+  if (isTauri()) emit("mascote:reacao", reacao)?.catch(console.error);
 }
