@@ -42,7 +42,7 @@ export function Balao() {
       key={fala.texto}
       role="status"
       style={estilo}
-      className={`vidro balao ${fala.acima ? "balao-acima" : "balao-abaixo"} select-none rounded-2xl px-3 py-1.5 text-center text-[13px] leading-snug text-white`}
+      className={`vidro-leitura balao ${fala.acima ? "balao-acima" : "balao-abaixo"} select-none rounded-2xl px-3 py-1.5 text-center text-[13px] leading-snug text-white`}
     >
       {fala.texto}
     </p>
