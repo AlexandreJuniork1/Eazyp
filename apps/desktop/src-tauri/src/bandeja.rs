@@ -1,6 +1,6 @@
 //! Ícone na bandeja do sistema e seu menu.
 
-use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle};
 
@@ -35,6 +35,14 @@ pub fn criar(app: &App) -> tauri::Result<()> {
             &item("tam-e", "Enorme")?,
         ],
     )?;
+    let falas = CheckMenuItem::with_id(
+        app,
+        "falas",
+        "Falas da raposa",
+        true,
+        crate::balao::ligado(),
+        None::<&str>,
+    )?;
     let separador = PredefinedMenuItem::separator(app)?;
     let sair = item("sair", "Sair")?;
     let menu = Menu::with_items(
@@ -44,6 +52,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
             &alternar,
             &posicao,
             &tamanhos,
+            &falas,
             &separador,
             &sair,
         ],
@@ -65,7 +74,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         ] {
             estados.append(&item(&format!("estado-{nome}"), nome)?)?;
         }
-        menu.insert(&estados, 4)?;
+        menu.insert(&estados, 5)?;
     }
 
     let mut bandeja = TrayIconBuilder::new()
@@ -104,6 +113,7 @@ fn tratar_menu(app: &AppHandle, id: &str) {
             }
         }
         "alternar" => crate::alternar_mascote(app),
+        "falas" => crate::balao::alternar(app),
         "canto-se" => crate::mover_para(app, Canto::SuperiorEsquerdo),
         "canto-sd" => crate::mover_para(app, Canto::SuperiorDireito),
         "canto-ie" => crate::mover_para(app, Canto::InferiorEsquerdo),
