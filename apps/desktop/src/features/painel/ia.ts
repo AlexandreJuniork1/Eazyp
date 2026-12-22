@@ -51,6 +51,7 @@ export type Resposta = { prompt_melhorado: string };
 export type PedidoCompleto = Pedido & { provedor: string; modelo: string; anterior?: string; ajuste?: string };
 
 export const melhorar = (pedido: PedidoCompleto) => invoke<Resposta>("melhorar", { pedido });
+export const cancelar = () => invoke<void>("cancelar");
 export const temChave = (provedor: string) => invoke<boolean>("tem_chave", { provedor });
 export const salvarChave = (provedor: string, chave: string) =>
   invoke<void>("salvar_chave", { provedor, chave });
