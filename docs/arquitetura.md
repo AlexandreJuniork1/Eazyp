@@ -36,12 +36,13 @@ mesma página React, que escolhe o conteúdo pelo rótulo da janela. O envio do 
 
 ## Inteligência artificial
 
-O aplicativo instalado chama a Anthropic diretamente; ele não usa a API NestJS, o motor Python nem
+O aplicativo instalado chama a OpenAI ou a Anthropic diretamente; ele não usa a API NestJS, o motor Python nem
 o Docker, que continuam no repositório para desenvolvimento e evolução futura.
 
 ```mermaid
 flowchart LR
   Painel[Painel React] -->|comando melhorar| Rust[Rust / Tauri]
   Rust -->|lê a chave| Cofre[(Credenciais do Windows)]
+  Rust -->|HTTPS| OpenAI[API da OpenAI]
   Rust -->|HTTPS| Anthropic[API da Anthropic]
 ```
