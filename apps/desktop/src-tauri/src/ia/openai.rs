@@ -1,10 +1,10 @@
 //! Chamada à OpenAI (Responses API), sem guardar o pedido no servidor deles.
 
-use std::time::Duration;
-
 use serde_json::{Value, json};
 
-use super::{INSTRUCOES, Pedido, Resposta, ler_resultado, mensagem};
+use super::{
+    INSTRUCOES, LIMITE_ESPERA, Pedido, Resposta, falha_de_leitura, ler_resultado, mensagem,
+};
 
 pub const URL_DA_API: &str = "https://api.openai.com";
 
@@ -28,7 +28,7 @@ fn corpo(pedido: &Pedido) -> Value {
 
 pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     let cliente = reqwest::Client::builder()
-        .timeout(Duration::from_secs(180))
+        .timeout(LIMITE_ESPERA)
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
     let resposta = cliente
@@ -45,11 +45,12 @@ pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta,
             }
         })?;
     let status = resposta.status().as_u16();
-    let dados: Value = resposta.json().await.unwrap_or(Value::Null);
     if status != 200 {
+        // Num erro, o código já basta: corpo ilegível não muda a mensagem.
+        let dados: Value = resposta.json().await.unwrap_or(Value::Null);
         return Err(traduzir(status, &dados));
     }
-    interpretar(&dados)
+    interpretar(&resposta.json().await.map_err(falha_de_leitura)?)
 }
 
 /// Mensagens próprias: o corpo devolvido pelo provedor não é mostrado nem registrado.
