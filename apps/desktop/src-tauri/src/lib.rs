@@ -1,4 +1,5 @@
 mod atalho;
+mod balao;
 mod bandeja;
 mod ia;
 mod lugar;
@@ -23,6 +24,7 @@ pub(crate) fn alternar_mascote(app: &AppHandle) {
         if let Some(painel) = app.get_webview_window(painel::JANELA_PAINEL) {
             let _ = painel.hide();
         }
+        balao::calar(app);
         janela.hide()
     } else {
         janela.show()
@@ -72,6 +74,7 @@ pub fn run() {
         }))
         .invoke_handler(tauri::generate_handler![
             tamanho::ajustar_tamanho,
+            balao::falar,
             painel::alternar_painel,
             painel::ajustar_painel,
             ia::salvar_chave,
@@ -82,6 +85,8 @@ pub fn run() {
             ia::cancelar
         ])
         .setup(|app| {
+            // Antes do painel do primeiro uso, para o balão nunca tomar o lugar dele.
+            balao::preparar(app.handle());
             bandeja::criar(app)?;
             // Lido antes de redimensionar, que já move a janela.
             let salvo = lugar::carregar(app.handle());
@@ -108,10 +113,14 @@ pub fn run() {
                 && janela.label() == JANELA
             {
                 lugar::lembrar(janela.app_handle(), posicao.x, posicao.y);
+                balao::calar(janela.app_handle());
                 painel::acompanhar(janela.app_handle());
             }
             if let WindowEvent::CloseRequested { api, .. } = evento {
                 api.prevent_close();
+                if janela.label() == JANELA {
+                    balao::calar(janela.app_handle());
+                }
                 let _ = janela.hide();
             }
         })
