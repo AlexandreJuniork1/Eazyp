@@ -4,7 +4,7 @@
 
 - A raposa ganhou expressões, reações e falas curtas (desligáveis na bandeja).
 - A chave é testada ao salvar, e o erro oferece "Tentar de novo".
-- Exemplos prontos e dica de ditado (Win+H) para quem está começando.
+- Dica de ditado (Win+H) na configuração.
 - "Mais ajustes": mais curto, mais formal, mais simples, com exemplos, em tópicos.
 - Voltar à versão anterior do prompt.
 - Depois de copiar, atalhos para ChatGPT, Gemini e Claude.
