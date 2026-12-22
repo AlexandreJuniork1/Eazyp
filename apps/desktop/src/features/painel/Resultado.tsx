@@ -15,8 +15,8 @@ export function Resultado({ texto }: { texto: string }) {
   }
 
   return (
-    <section aria-label="Prompt melhorado" className="space-y-2">
-      <h2 className="font-semibold">Seu prompt</h2>
+    <section aria-label="Prompt melhorado" data-tauri-drag-region className="space-y-2">
+      <h2 data-tauri-drag-region className="font-semibold">Seu prompt</h2>
       {/* Altura limitada para o botão de copiar ficar sempre à vista. */}
       <p
         tabIndex={0}
