@@ -8,6 +8,8 @@ use super::{INSTRUCOES, Pedido, Resposta, ler_resultado, mensagem};
 
 pub const URL_DA_API: &str = "https://generativelanguage.googleapis.com";
 const MODELO_RESERVA: &str = "gemini-3.5-flash-lite";
+const TENTATIVAS: u32 = 3;
+const PAUSA_MS: u64 = if cfg!(test) { 1 } else { 2_000 };
 
 fn corpo(pedido: &Pedido) -> Value {
     json!({
@@ -31,7 +33,7 @@ pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta,
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
     // Sobrecarga (5xx) e limite (429, contado por modelo) são comuns no plano gratuito:
-    // tenta mais uma vez no modelo leve.
+    // tenta de novo, até três vezes, no modelo leve.
     let mut corpo = corpo(pedido);
     let mut tentativas = 1;
     loop {
@@ -56,9 +58,11 @@ pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta,
         }
         let limite_de_outro_modelo = status == 429 && corpo["model"] != MODELO_RESERVA;
         let passageiro = (500..=599).contains(&status) || limite_de_outro_modelo;
-        if tentativas > 1 || !passageiro {
+        if tentativas >= TENTATIVAS || !passageiro {
             return Err(traduzir(status, &dados));
         }
+        // Espera crescente (2 s, 4 s): repetir na hora costuma cair na mesma sobrecarga.
+        tokio::time::sleep(Duration::from_millis(PAUSA_MS * tentativas as u64)).await;
         tentativas += 1;
         corpo["model"] = json!(MODELO_RESERVA);
     }
