@@ -74,6 +74,8 @@ engrenagem.
 | Desistir de uma geração | Clique no **X** (o provedor ainda pode contar o uso) |
 | Lugar da raposa | Ela volta onde você deixou |
 | Mudar o tamanho | Gire a roda do mouse em cima dela |
+| Mais ajustes (curto, formal, tópicos) | Botão **Mais ajustes** |
+| Desligar as falas da raposa | Ícone perto do relógio > **Falas da raposa** |
 | Fechar o painel | Clique na raposa ou aperte `Esc` |
 | Esconder ou sair | Ícone perto do relógio |
 
