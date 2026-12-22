@@ -8,7 +8,7 @@ body,
   overflow: hidden;
 }
 
-/* Vida própria: respiração, espiada de lado, pulo no clique e reação ao mouse. */
+/* Vida própria: respiração, gestos, reações ao clique e movimentos de cada estado. */
 .respirar {
   animation: respirar 3.2s ease-in-out infinite;
 }
@@ -18,13 +18,56 @@ body,
 }
 
 .espiar {
-  animation: espiar 9s ease-in-out infinite;
+  animation: espiar 1.4s ease-in-out;
   transform-origin: 50% 85%;
 }
 
 .pular {
   animation: pular 420ms ease-out;
   transform-origin: 50% 100%;
+}
+
+.sacudir {
+  animation: sacudir 350ms ease-in-out 2;
+  transform-origin: 50% 90%;
+}
+
+.focar {
+  transform: scale(1.04);
+  transition: transform 200ms ease-out;
+}
+
+.pensar {
+  animation: pensar 2.4s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.trabalhar {
+  animation: pensar 700ms ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.encolher {
+  transform: translateY(4%) scale(0.92);
+  transition: transform 250ms ease-out;
+}
+
+.selo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36%;
+  height: 36%;
+  animation: surgir 180ms ease-out;
+}
+
+.selo-duvida,
+.selo-sono {
+  animation: flutuar 2.2s ease-in-out infinite;
+}
+
+.selo-pontos {
+  animation: pulsar 900ms ease-in-out infinite;
 }
 
 .raposa img {
@@ -42,16 +85,41 @@ body,
 }
 
 @keyframes espiar {
-  0%,
-  72%,
-  100% {
-    transform: rotate(0);
+  30% {
+    transform: rotate(-8deg);
   }
-  78% {
-    transform: rotate(-7deg);
+  65% {
+    transform: rotate(7deg);
   }
-  86% {
+}
+
+@keyframes sacudir {
+  25% {
+    transform: translateX(-4%) rotate(-4deg);
+  }
+  75% {
+    transform: translateX(4%) rotate(4deg);
+  }
+}
+
+@keyframes pensar {
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
     transform: rotate(6deg);
+  }
+}
+
+@keyframes flutuar {
+  50% {
+    transform: translateY(-14%);
+  }
+}
+
+@keyframes pulsar {
+  50% {
+    transform: scale(1.18);
   }
 }
 
@@ -76,12 +144,17 @@ body,
   }
 }
 
+/* Quem desligou as animações no Windows vê só a troca de cabeça e de selo. */
 @media (prefers-reduced-motion: reduce) {
-  .surgir,
-  .respirar,
-  .roncar,
-  .espiar,
-  .pular {
-    animation: none;
+  .raposa,
+  .raposa * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .raposa:hover img,
+  .focar,
+  .encolher {
+    transform: none;
   }
 }
