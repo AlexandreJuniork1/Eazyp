@@ -1,29 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
+import { REACOES, type Reacao } from "./reacoes";
 
 export const GESTO_MINIMO_MS = 20_000;
 export const GESTO_MAXIMO_MS = 60_000;
-const GESTOS = ["espiar", "sacudir", "pular"];
+const GESTOS: Reacao[] = [REACOES.olhar, REACOES.espreguicar, REACOES.feliz, REACOES.sacudida];
 
 /** Enquanto a raposa está à toa, faz um gesto em intervalos irregulares. */
-export function useGestos(ativo: boolean) {
-  const [gesto, setGesto] = useState("");
+export function useGestos(ativo: boolean, reagir: (reacao: Reacao) => void) {
+  const anterior = useRef(-1);
 
   useEffect(() => {
-    if (!ativo) return;
+    // Quem desligou as animações no Windows não recebe gestos por conta própria.
+    if (!ativo || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     let espera: ReturnType<typeof setTimeout>;
     function agendar() {
       const intervalo = GESTO_MINIMO_MS + Math.random() * (GESTO_MAXIMO_MS - GESTO_MINIMO_MS);
       espera = setTimeout(() => {
-        setGesto(GESTOS[Math.floor(Math.random() * GESTOS.length)] ?? "espiar");
+        let indice = Math.floor(Math.random() * GESTOS.length) % GESTOS.length;
+        if (indice === anterior.current) indice = (indice + 1) % GESTOS.length;
+        anterior.current = indice;
+        reagir(GESTOS[indice]!);
         agendar();
       }, intervalo);
     }
     agendar();
-    return () => {
-      clearTimeout(espera);
-      setGesto("");
-    };
-  }, [ativo]);
-
-  return { gesto, encerrarGesto: () => setGesto("") };
+    return () => clearTimeout(espera);
+  }, [ativo, reagir]);
 }
