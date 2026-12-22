@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use super::{INSTRUCOES, Pedido, Resposta, ler_resultado, mensagem};
 
 pub const URL_DA_API: &str = "https://generativelanguage.googleapis.com";
+const MODELO_RESERVA: &str = "gemini-3.5-flash-lite";
 
 fn corpo(pedido: &Pedido) -> Value {
     json!({
@@ -26,29 +27,41 @@ fn corpo(pedido: &Pedido) -> Value {
 
 pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     let cliente = reqwest::Client::builder()
-        .timeout(Duration::from_secs(90))
+        .timeout(Duration::from_secs(45))
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
-    let resposta = cliente
-        .post(format!("{url}/v1beta/interactions"))
-        .header("x-goog-api-key", chave)
-        .header("Api-Revision", "2026-05-20")
-        .json(&corpo(pedido))
-        .send()
-        .await
-        .map_err(|erro| {
-            if erro.is_timeout() {
-                "A resposta demorou demais. Tente novamente.".to_string()
-            } else {
-                "Sem conexão com o Google. Confira a internet.".to_string()
-            }
-        })?;
-    let status = resposta.status().as_u16();
-    let dados: Value = resposta.json().await.unwrap_or(Value::Null);
-    if status != 200 {
-        return Err(traduzir(status, &dados));
+    // Sobrecarga (5xx) e limite (429, contado por modelo) são comuns no plano gratuito:
+    // tenta mais uma vez no modelo leve.
+    let mut corpo = corpo(pedido);
+    let mut tentativas = 1;
+    loop {
+        let resposta = cliente
+            .post(format!("{url}/v1beta/interactions"))
+            .header("x-goog-api-key", chave)
+            .header("Api-Revision", "2026-05-20")
+            .json(&corpo)
+            .send()
+            .await
+            .map_err(|erro| {
+                if erro.is_timeout() {
+                    "A resposta demorou demais. Tente novamente.".to_string()
+                } else {
+                    "Sem conexão com o Google. Confira a internet.".to_string()
+                }
+            })?;
+        let status = resposta.status().as_u16();
+        let dados: Value = resposta.json().await.unwrap_or(Value::Null);
+        if status == 200 {
+            return interpretar(&dados);
+        }
+        let limite_de_outro_modelo = status == 429 && corpo["model"] != MODELO_RESERVA;
+        let passageiro = (500..=599).contains(&status) || limite_de_outro_modelo;
+        if tentativas > 1 || !passageiro {
+            return Err(traduzir(status, &dados));
+        }
+        tentativas += 1;
+        corpo["model"] = json!(MODELO_RESERVA);
     }
-    interpretar(&dados)
 }
 
 /// Mensagens próprias: o corpo devolvido pelo provedor não é mostrado nem registrado.
