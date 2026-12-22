@@ -8,6 +8,11 @@ body,
   overflow: hidden;
 }
 
+/* Barras de rolagem e listas no tom escuro do painel. */
+html {
+  color-scheme: dark;
+}
+
 /* Vida própria: respiração, gestos, reações ao clique e movimentos de cada estado. */
 .respirar {
   animation: respirar 3.2s ease-in-out infinite;
