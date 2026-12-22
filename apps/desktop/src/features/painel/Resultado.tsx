@@ -1,6 +1,12 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { reagirMascote } from "./ia";
+import { abrirIa, reagirMascote } from "./ia";
+
+const DESTINOS = [
+  ["chatgpt", "ChatGPT"],
+  ["gemini", "Gemini"],
+  ["claude", "Claude"],
+] as const;
 
 /** Mostra o prompt melhorado e permite copiá-lo. */
 export function Resultado({ texto }: { texto: string }) {
@@ -34,6 +40,24 @@ export function Resultado({ texto }: { texto: string }) {
         {aviso === "copiado" ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
         {aviso === "copiado" ? "Copiado" : "Copiar"}
       </button>
+      {/* Quem nunca usou não sabe onde colar: o próximo passo aparece depois de copiar. */}
+      {aviso === "copiado" && (
+        <div className="space-y-1.5 text-center text-xs">
+          <p>Agora abra a sua IA e aperte Ctrl+V.</p>
+          <div className="flex justify-center gap-1.5">
+            {DESTINOS.map(([id, nome]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => abrirIa(id)?.catch(console.error)}
+                className="botao-vidro rounded-full px-3 py-1"
+              >
+                {nome}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {aviso === "falhou" && (
         <p role="alert" className="font-semibold">
           Não foi possível copiar. Selecione o texto e use Ctrl+C.
