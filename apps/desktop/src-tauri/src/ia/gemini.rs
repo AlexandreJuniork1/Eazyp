@@ -1,0 +1,92 @@
+//! Chamada ao Google Gemini (Interactions API), sem guardar o pedido para consulta posterior.
+
+use std::time::Duration;
+
+use serde_json::{Value, json};
+
+use super::{INSTRUCOES, Pedido, Resposta, ler_resultado, mensagem};
+
+pub const URL_DA_API: &str = "https://generativelanguage.googleapis.com";
+
+fn corpo(pedido: &Pedido) -> Value {
+    json!({
+        "model": pedido.modelo,
+        "store": false,
+        "system_instruction": INSTRUCOES,
+        "input": mensagem(pedido),
+        "generation_config": { "max_output_tokens": 16_000 },
+        "response_format": {
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": super::esquema()
+        }
+    })
+}
+
+pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
+    let cliente = reqwest::Client::builder()
+        .timeout(Duration::from_secs(180))
+        .build()
+        .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
+    let resposta = cliente
+        .post(format!("{url}/v1beta/interactions"))
+        .header("x-goog-api-key", chave)
+        .header("Api-Revision", "2026-05-20")
+        .json(&corpo(pedido))
+        .send()
+        .await
+        .map_err(|erro| {
+            if erro.is_timeout() {
+                "A resposta demorou demais. Tente novamente.".to_string()
+            } else {
+                "Sem conexão com o Google. Confira a internet.".to_string()
+            }
+        })?;
+    let status = resposta.status().as_u16();
+    let dados: Value = resposta.json().await.unwrap_or(Value::Null);
+    if status != 200 {
+        return Err(traduzir(status, &dados));
+    }
+    interpretar(&dados)
+}
+
+/// Mensagens próprias: o corpo devolvido pelo provedor não é mostrado nem registrado.
+fn traduzir(status: u16, dados: &Value) -> String {
+    // O Google também usa 400 para chave inválida.
+    let chave_invalida = dados["error"]["message"]
+        .as_str()
+        .is_some_and(|m| m.contains("API key"));
+    let texto = match status {
+        400 | 401 if chave_invalida => "O Google recusou a chave. Confira ou cadastre outra.",
+        401 => "O Google recusou a chave. Confira ou cadastre outra.",
+        402 => "A sua conta do Google está sem saldo.",
+        403 => "O Google não permitiu o acesso. Confira a chave no AI Studio.",
+        404 => "Modelo indisponível para a sua conta.",
+        429 => "Limite gratuito atingido. Espere um pouco ou tente amanhã.",
+        400 => "O Google não aceitou o pedido.",
+        500..=599 => "O Gemini está instável agora. Tente novamente.",
+        _ => "O Gemini devolveu um erro inesperado.",
+    };
+    texto.into()
+}
+
+fn interpretar(dados: &Value) -> Result<Resposta, String> {
+    match dados["status"].as_str() {
+        Some("completed") => {}
+        Some("incomplete") => return Err("A resposta ficou grande demais e foi cortada.".into()),
+        _ => return Err("A IA não concluiu a resposta. Tente novamente.".into()),
+    }
+    let texto: String = dados["steps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|passo| passo["type"] == "model_output")
+        .filter_map(|passo| passo["content"].as_array())
+        .flatten()
+        .filter_map(|parte| parte["text"].as_str())
+        .collect();
+    if texto.is_empty() {
+        return Err("A IA não devolveu texto.".into());
+    }
+    ler_resultado(&texto)
+}
