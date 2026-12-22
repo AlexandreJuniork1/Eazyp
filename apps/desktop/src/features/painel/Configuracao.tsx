@@ -1,6 +1,14 @@
 import { ExternalLink } from "lucide-react";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { abrirSite, mensagemDeErro, PROVEDORES, removerChave, salvarChave, type Provedor } from "./ia";
+import {
+  abrirSite,
+  melhorar,
+  mensagemDeErro,
+  PROVEDORES,
+  removerChave,
+  salvarChave,
+  type Provedor,
+} from "./ia";
 
 type Props = {
   temChave: boolean;
@@ -39,6 +47,7 @@ export function Configuracao(props: Props) {
   const { temChave, provedor, modelo, aoMudarProvedor, aoMudarModelo, aoMudarChave } = props;
   const [chave, setChave] = useState("");
   const [erro, setErro] = useState<string | null>(null);
+  const [testando, setTestando] = useState(false);
   // Quem já usa outro provedor vê a lista aberta, para saber onde está e como voltar.
   const [outros, setOutros] = useState(provedor.id !== "gemini");
   const gemini = provedor.id === "gemini";
@@ -59,6 +68,19 @@ export function Configuracao(props: Props) {
     }
   }
 
+  // Guarda e já faz uma geração pequena: o problema aparece aqui, não no primeiro pedido.
+  async function salvarETestar(limpa: string) {
+    await salvarChave(provedor.id, limpa);
+    setTestando(true);
+    try {
+      await melhorar({ prompt: "teste", opcoes: [], provedor: provedor.id, modelo });
+    } catch (falha) {
+      throw `A chave foi salva, mas o teste falhou. ${mensagemDeErro(falha)}`;
+    } finally {
+      setTestando(false);
+    }
+  }
+
   async function abrirPagina() {
     setErro(null);
     try {
@@ -71,7 +93,7 @@ export function Configuracao(props: Props) {
   function salvar(evento: FormEvent) {
     evento.preventDefault();
     const limpa = chave.trim(); // colar costuma trazer espaço ou quebra de linha junto
-    if (limpa) aplicar(() => salvarChave(provedor.id, limpa), true);
+    if (limpa) aplicar(() => salvarETestar(limpa), true);
   }
 
   return (
@@ -121,10 +143,10 @@ export function Configuracao(props: Props) {
             />
             <button
               type="submit"
-              disabled={!chave.trim()}
+              disabled={!chave.trim() || testando}
               className="botao-vidro w-full rounded-lg py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Salvar chave
+              {testando ? "Testando a chave..." : "Salvar chave"}
             </button>
           </Passo>
         </ol>
