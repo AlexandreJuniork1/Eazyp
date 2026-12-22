@@ -14,8 +14,8 @@
       {
         "label": "mascote",
         "title": "Eazyp",
-        "width": 144,
-        "height": 144,
+        "width": 88,
+        "height": 88,
         "transparent": true,
         "decorations": false,
         "shadow": false,
@@ -23,7 +23,9 @@
         "skipTaskbar": true,
         "resizable": false,
         "maximizable": false,
-        "focus": false
+        "focus": false,
+        "minWidth": 56,
+        "minHeight": 56
       }
     ],
     "security": {
