@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- Mascote flutuante com janela transparente, arraste e oito expressões.
+- Ícone na bandeja: mostrar, ocultar, posicionar nos cantos e sair.
 - Base do aplicativo desktop com Tauri 2, React, TypeScript, Vite e Tailwind CSS.
 - API NestJS com `/saude` e documentação Swagger.
 - Motor de IA em FastAPI com `/saude`.
