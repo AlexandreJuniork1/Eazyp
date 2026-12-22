@@ -1,5 +1,6 @@
 mod bandeja;
 mod posicao;
+mod tamanho;
 
 use tauri::{AppHandle, Manager, PhysicalPosition, WindowEvent};
 
@@ -59,8 +60,10 @@ pub fn run() {
                 let _ = janela.show();
             }
         }))
+        .invoke_handler(tauri::generate_handler![tamanho::ajustar_tamanho])
         .setup(|app| {
             bandeja::criar(app)?;
+            tamanho::aplicar(app.handle(), tamanho::carregar(app.handle()))?;
             mover_para(app.handle(), Canto::InferiorDireito);
             Ok(())
         })
