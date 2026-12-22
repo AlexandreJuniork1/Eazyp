@@ -104,7 +104,7 @@ export function Configuracao(props: Props) {
           <Passo numero={2}>
             <p>
               {gemini ? "Entre com sua conta Google, clique em " : "Entre na sua conta e clique em "}
-              <strong>{gemini ? "Create API key" : "criar chave"}</strong> e copie o código.
+              <strong>{gemini ? "Create API key (Criar chave de API)" : "criar chave"}</strong> e copie o código.
             </p>
           </Passo>
           <Passo numero={3}>
