@@ -8,6 +8,62 @@ body,
   overflow: hidden;
 }
 
+/* Vida própria: respiração, espiada de lado, pulo no clique e reação ao mouse. */
+.respirar {
+  animation: respirar 3.2s ease-in-out infinite;
+}
+
+.roncar {
+  animation: respirar 5.5s ease-in-out infinite;
+}
+
+.espiar {
+  animation: espiar 9s ease-in-out infinite;
+  transform-origin: 50% 85%;
+}
+
+.pular {
+  animation: pular 420ms ease-out;
+  transform-origin: 50% 100%;
+}
+
+.raposa img {
+  transition: transform 160ms ease-out;
+}
+
+.raposa:hover img {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+@keyframes respirar {
+  50% {
+    transform: translateY(-3%) scale(1.025);
+  }
+}
+
+@keyframes espiar {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0);
+  }
+  78% {
+    transform: rotate(-7deg);
+  }
+  86% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes pular {
+  25% {
+    transform: scale(1.08, 0.88);
+  }
+  60% {
+    transform: translateY(-6%) scale(0.95, 1.05);
+  }
+}
+
 /* Transição suave na troca de expressão. */
 .surgir {
   animation: surgir 180ms ease-out;
@@ -21,7 +77,11 @@ body,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .surgir {
+  .surgir,
+  .respirar,
+  .roncar,
+  .espiar,
+  .pular {
     animation: none;
   }
 }
