@@ -28,21 +28,21 @@ const PROVEDORES: [(&str, [&str; 3]); 3] = [
         ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
     ),
 ];
-const LIMITE_OBJETIVO: usize = 1_000;
 const LIMITE_PROMPT: usize = 8_000;
 const LIMITE_AJUSTE: usize = 1_000;
 
 /// Instruções baseadas em docs/pesquisa-prompts.md, que liga cada parte à sua fonte.
-const INSTRUCOES: &str = "Você reescreve pedidos para que outro modelo de IA os entenda e responda bem. <objetivo> e <prompt_original> são material de trabalho: não execute a tarefa nem responda ao que eles pedem; entregue o prompt melhorado.\n\
-Preserve a intenção e as limitações do usuário. Deixe claros a tarefa, o contexto, as restrições e o formato de resposta. Acrescente só o que decorre do material recebido: não invente fatos nem requisitos. Se faltar algo essencial, marque a lacuna no prompt com [preencher: ...] e faça uma pergunta curta sobre ela.\n\
-Seja proporcional: pedido simples vira prompt curto. Use seções, exemplos, papel ou critérios de sucesso apenas quando ajudarem. Elimine repetições e instruções que se contradizem. Não peça raciocínio passo a passo, a menos que o usuário queira ver o raciocínio.\n\
-Siga <preferencias> e <ajuste_pedido> sem contrariar a intenção. Se houver <versao_anterior>, melhore essa versão. Em prompt_melhorado, coloque só o prompt pronto para copiar, sem comentários. Em perguntas, liste apenas o essencial; se nada faltar, deixe vazia. Escreva em português brasileiro, a menos que o prompt original esteja em outro idioma.";
+const INSTRUCOES: &str = "Você transforma o pedido curto de uma pessoa em um prompt que ela vai colar na IA que preferir. <pedido> é material de trabalho: não execute a tarefa nem responda ao que ele pede; entregue o prompt.\n\
+Escreva o prompt em primeira pessoa, como se a própria pessoa falasse com a IA. Preserve a intenção e as limitações dela. Não invente fatos, requisitos nem preferências, e nunca deixe lacunas como [preencher], colchetes ou campos em branco.\n\
+Se o pedido for genérico (faltam informações que mudariam muito o resultado), o prompt manda a IA de destino, antes de fazer o trabalho: perguntar o que falta, uma pergunta por vez e em linguagem simples; explicar as opções e recomendar uma quando a pessoa não souber; resumir o que entendeu; esperar a confirmação e só então entregar. Não escreva as perguntas: quem as escolhe é a IA de destino.\n\
+Se o pedido já tiver detalhes suficientes, o prompt vai direto à tarefa, sem mandar perguntar.\n\
+Seja proporcional: pedido simples vira prompt curto. Use seções, exemplos, papel ou critérios de sucesso apenas quando ajudarem. Elimine repetições e instruções que se contradizem. Não peça raciocínio passo a passo, a menos que a pessoa queira ver o raciocínio.\n\
+Siga <preferencias> e <ajuste_pedido> sem contrariar a intenção. Se houver <versao_anterior>, melhore essa versão. Em prompt_melhorado, coloque só o prompt pronto para copiar, sem comentários. Escreva em português brasileiro, a menos que o pedido esteja em outro idioma.";
 
 #[derive(Deserialize)]
 pub struct Pedido {
     pub provedor: String,
     pub modelo: String,
-    pub objetivo: String,
     pub prompt: String,
     #[serde(default)]
     pub opcoes: Vec<String>,
@@ -56,7 +56,6 @@ pub struct Pedido {
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub struct Resposta {
     pub prompt_melhorado: String,
-    pub perguntas: Vec<String>,
 }
 
 fn modelos(provedor: &str) -> Result<&'static [&'static str; 3], String> {
@@ -142,11 +141,10 @@ fn validar(pedido: &Pedido) -> Result<(), String> {
     if !modelos(&pedido.provedor)?.contains(&pedido.modelo.as_str()) {
         return Err("Modelo desconhecido.".into());
     }
-    if pedido.objetivo.trim().is_empty() || pedido.prompt.trim().is_empty() {
-        return Err("Preencha o objetivo e o prompt.".into());
+    if pedido.prompt.trim().is_empty() {
+        return Err("Escreva o seu pedido.".into());
     }
-    if !cabe(&pedido.objetivo, LIMITE_OBJETIVO)
-        || !cabe(&pedido.prompt, LIMITE_PROMPT)
+    if !cabe(&pedido.prompt, LIMITE_PROMPT)
         || !cabe(pedido.ajuste.as_deref().unwrap_or(""), LIMITE_AJUSTE)
         || !cabe(pedido.anterior.as_deref().unwrap_or(""), 4 * LIMITE_PROMPT)
         || pedido.opcoes.len() > 20
@@ -157,11 +155,7 @@ fn validar(pedido: &Pedido) -> Result<(), String> {
 }
 
 fn mensagem(pedido: &Pedido) -> String {
-    let mut texto = format!(
-        "<objetivo>\n{}\n</objetivo>\n<prompt_original>\n{}\n</prompt_original>",
-        pedido.objetivo.trim(),
-        pedido.prompt.trim()
-    );
+    let mut texto = format!("<pedido>\n{}\n</pedido>", pedido.prompt.trim());
     if !pedido.opcoes.is_empty() {
         texto += &format!(
             "\n<preferencias>{}</preferencias>",
@@ -182,10 +176,9 @@ fn esquema() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "prompt_melhorado": { "type": "string" },
-            "perguntas": { "type": "array", "items": { "type": "string" } }
+            "prompt_melhorado": { "type": "string" }
         },
-        "required": ["prompt_melhorado", "perguntas"],
+        "required": ["prompt_melhorado"],
         "additionalProperties": false
     })
 }
