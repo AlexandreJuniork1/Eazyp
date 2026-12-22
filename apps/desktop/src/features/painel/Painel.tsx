@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ArrowUp, Settings, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import {
   acharModelo,
   acharProvedor,
   avisarMascote,
+  cancelar,
   melhorar,
   mensagemDeErro,
   temChave,
@@ -30,6 +32,7 @@ export function Painel() {
   const [resultado, setResultado] = useState<Resultante | null>(null);
   // Trava imediata: o estado `ocupado` só vale na próxima renderização, e cada chamada é paga.
   const emAndamento = useRef(false);
+  const inicio = useRef(0);
   const conteudo = useRef<HTMLDivElement>(null);
   const [ocupado, setOcupado] = useState(false);
   const [segundos, setSegundos] = useState(0);
@@ -86,6 +89,15 @@ export function Painel() {
       .catch(console.error);
   }, [provedor]);
 
+  // Aberto pelo atalho ou pela raposa: o cursor já fica no campo.
+  useEffect(() => {
+    if (!isTauri()) return;
+    const ouvindo = listen("painel:aberto", () => setFocus("prompt"));
+    return () => {
+      ouvindo.then((parar) => parar()).catch(console.error);
+    };
+  }, [setFocus]);
+
   useEffect(() => {
     if (!ocupado) return;
     setSegundos(0);
@@ -109,9 +121,10 @@ export function Painel() {
   async function pedir(pedido: Pedido, extra: { anterior?: string; ajuste?: string } = {}) {
     if (emAndamento.current) return;
     emAndamento.current = true;
+    inicio.current = Date.now();
     const guardado = resultado;
     setOcupado(true);
-    setSituacao({ texto: "Gerando o seu prompt." });
+    setSituacao({ texto: "Gerando o seu prompt..." });
     avisarMascote("processando");
     // Pedido novo não mostra o resultado do anterior; num ajuste, a versão atual continua na tela.
     if (!extra.anterior) setResultado(null);
@@ -123,12 +136,21 @@ export function Painel() {
       avisarMascote("concluido");
     } catch (falha) {
       setResultado(guardado); // o que já foi pago não se perde por causa de um erro
-      setSituacao({ texto: mensagemDeErro(falha), erro: true });
-      avisarMascote("erro");
+      // Desistir não é erro: volta ao que estava antes, sem alarme.
+      const desistiu = String(falha) === "cancelado";
+      setSituacao(desistiu ? null : { texto: mensagemDeErro(falha), erro: true });
+      avisarMascote(desistiu ? "neutro" : "erro");
     } finally {
       emAndamento.current = false;
       setOcupado(false);
     }
+  }
+
+  function desistir() {
+    // Um clique duplo na seta cairia aqui e jogaria fora o pedido recém-enviado.
+    if (Date.now() - inicio.current < 500) return;
+    cancelar()?.catch(console.error);
+    setFocus("prompt"); // o X some: o cursor volta ao campo
   }
 
   // Usa o texto que gerou o resultado; os botões de estilo valem como estão agora.
@@ -197,15 +219,29 @@ export function Painel() {
           >
             <Settings size={16} aria-hidden />
           </button>
-          <button
-            type="submit"
-            disabled={ocupado}
-            aria-label={ocupado ? `Gerando... ${segundos}s` : "Gerar"}
-            title="Gerar (Enter)"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/20 text-xs hover:bg-white/35 disabled:cursor-wait disabled:opacity-60"
-          >
-            {ocupado ? `${segundos}s` : <ArrowUp size={18} aria-hidden />}
-          </button>
+          {/* Botões separados: trocar o tipo no mesmo elemento reenviaria o pedido no clique. */}
+          {ocupado ? (
+            <button
+              key="cancelar"
+              type="button"
+              onClick={desistir}
+              aria-label={`Cancelar (${segundos}s)`}
+              title={`Cancelar (${segundos}s)`}
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/20 hover:bg-white/35"
+            >
+              <X size={18} aria-hidden />
+            </button>
+          ) : (
+            <button
+              key="gerar"
+              type="submit"
+              aria-label="Gerar"
+              title="Gerar (Enter)"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/20 hover:bg-white/35"
+            >
+              <ArrowUp size={18} aria-hidden />
+            </button>
+          )}
         </div>
         {errors.prompt && (
           <p id="prompt-erro" role="alert" className="vidro w-fit rounded-full px-3 py-1">
