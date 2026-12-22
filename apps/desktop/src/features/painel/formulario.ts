@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-/** Opções de personalização oferecidas no painel. */
-export const OPCOES = [
-  "Mais objetivo",
-  "Mais detalhado",
-  "Mais técnico",
-] as const;
+/** Estilos sempre à mão. */
+export const OPCOES = ["Mais objetivo", "Mais detalhado", "Mais técnico"] as const;
+/** Ajustes prontos, atrás do botão "Mais ajustes". */
+export const EXTRAS = ["Mais curto", "Mais formal", "Mais simples", "Com exemplos", "Em tópicos"] as const;
+/** Pedidos de exemplo para quem ainda não sabe o que escrever. */
+export const EXEMPLOS = ["um app para barbearia", "um post para minha loja", "um e-mail pedindo aumento"] as const;
 
 export const LIMITE_PROMPT = 8_000;
 
@@ -15,7 +15,18 @@ function campo(vazio: string, limite: number) {
 
 export const esquema = z.object({
   prompt: campo("Escreva o seu pedido.", LIMITE_PROMPT),
-  opcoes: z.array(z.enum(OPCOES)),
+  opcoes: z.array(z.enum([...OPCOES, ...EXTRAS])),
 });
 
 export type Pedido = z.infer<typeof esquema>;
+
+const SENSIVEIS: [string, RegExp][] = [
+  ["número de cartão", /\b(?:\d[ -]?){15,16}\b/],
+  ["CPF", /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/],
+  ["telefone", /(?:\(\d{2}\)\s?|\b\d{2}\s)9?\d{4}[- ]?\d{4}\b/],
+];
+
+/** Nome do dado pessoal que o texto parece conter. É um palpite para avisar, não uma garantia. */
+export function dadoSensivel(texto: string): string | null {
+  return SENSIVEIS.find(([, padrao]) => padrao.test(texto))?.[0] ?? null;
+}
