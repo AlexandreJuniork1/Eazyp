@@ -26,6 +26,20 @@
         "focus": false,
         "minWidth": 56,
         "minHeight": 56
+      },
+      {
+        "label": "painel",
+        "title": "Eazyp",
+        "width": 380,
+        "height": 600,
+        "minWidth": 320,
+        "minHeight": 420,
+        "visible": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "minimizable": false,
+        "theme": "Dark"
       }
     ],
     "security": {
