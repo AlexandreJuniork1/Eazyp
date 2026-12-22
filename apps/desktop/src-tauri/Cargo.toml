@@ -1,6 +1,6 @@
 [package]
 name = "eazyp"
-version = "0.3.0"
+version = "0.4.0"
 description = "Assistente de otimização de prompts"
 authors = ["Alexandre"]
 edition = "2024"
