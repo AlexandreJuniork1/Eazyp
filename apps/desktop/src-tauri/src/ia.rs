@@ -1,4 +1,4 @@
-//! Melhoria de prompts com a API da Anthropic. A chave fica no Gerenciador de Credenciais do
+//! Melhoria de prompts com a OpenAI ou a Anthropic. Cada chave fica no Gerenciador de Credenciais do
 //! Windows e nunca volta para a interface.
 
 use std::time::Duration;
@@ -11,11 +11,15 @@ use anthropic::types::beta::messages::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+mod openai;
+
 const URL_DA_API: &str = "https://api.anthropic.com";
 const SERVICO: &str = "Eazyp";
-const USUARIO: &str = "anthropic";
-/// Modelos oferecidos; o primeiro é o padrão.
-const MODELOS: [&str; 3] = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"];
+/// Provedores e modelos oferecidos.
+const PROVEDORES: [(&str, [&str; 3]); 2] = [
+    ("openai", ["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6-luna"]),
+    ("anthropic", ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]),
+];
 const LIMITE_OBJETIVO: usize = 1_000;
 const LIMITE_PROMPT: usize = 8_000;
 const LIMITE_AJUSTE: usize = 1_000;
@@ -30,6 +34,7 @@ prompt original esteja em outro idioma.";
 
 #[derive(Deserialize)]
 pub struct Pedido {
+    pub provedor: String,
     pub modelo: String,
     pub objetivo: String,
     pub prompt: String,
@@ -48,46 +53,60 @@ pub struct Resposta {
     pub perguntas: Vec<String>,
 }
 
-fn entrada() -> Result<keyring::Entry, String> {
-    keyring::Entry::new(SERVICO, USUARIO)
+fn modelos(provedor: &str) -> Result<&'static [&'static str; 3], String> {
+    PROVEDORES
+        .iter()
+        .find(|(nome, _)| *nome == provedor)
+        .map(|(_, modelos)| modelos)
+        .ok_or_else(|| "Provedor desconhecido.".into())
+}
+
+/// Entrada do cofre: uma por provedor.
+fn entrada(provedor: &str) -> Result<keyring::Entry, String> {
+    modelos(provedor)?;
+    keyring::Entry::new(SERVICO, provedor)
         .map_err(|_| "Não foi possível acessar o Gerenciador de Credenciais.".into())
 }
 
 #[tauri::command]
-pub fn salvar_chave(chave: String) -> Result<(), String> {
+pub fn salvar_chave(provedor: String, chave: String) -> Result<(), String> {
     let chave = chave.trim();
     if chave.is_empty() || chave.len() > 500 || !chave.is_ascii() {
         return Err("Essa chave não parece válida.".into());
     }
-    entrada()?
+    entrada(&provedor)?
         .set_password(chave)
         .map_err(|_| "Não foi possível guardar a chave.".into())
 }
 
 #[tauri::command]
-pub fn remover_chave() -> Result<(), String> {
-    match entrada()?.delete_credential() {
+pub fn remover_chave(provedor: String) -> Result<(), String> {
+    match entrada(&provedor)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(_) => Err("Não foi possível remover a chave.".into()),
     }
 }
 
 #[tauri::command]
-pub fn tem_chave() -> bool {
-    entrada().is_ok_and(|e| e.get_password().is_ok())
+pub fn tem_chave(provedor: String) -> bool {
+    entrada(&provedor).is_ok_and(|e| e.get_password().is_ok())
 }
 
 #[tauri::command]
 pub async fn melhorar(pedido: Pedido) -> Result<Resposta, String> {
-    let chave = entrada()?
+    let chave = entrada(&pedido.provedor)?
         .get_password()
-        .map_err(|_| "Cadastre a sua chave da Anthropic antes de melhorar.".to_string())?;
-    chamar(URL_DA_API, &chave, &pedido).await
+        .map_err(|_| "Cadastre a sua chave antes de melhorar.".to_string())?;
+    let url = match pedido.provedor.as_str() {
+        "openai" => openai::URL_DA_API,
+        _ => URL_DA_API,
+    };
+    chamar(url, &chave, &pedido).await
 }
 
 fn validar(pedido: &Pedido) -> Result<(), String> {
     let cabe = |texto: &str, limite: usize| texto.chars().count() <= limite;
-    if !MODELOS.contains(&pedido.modelo.as_str()) {
+    if !modelos(&pedido.provedor)?.contains(&pedido.modelo.as_str()) {
         return Err("Modelo desconhecido.".into());
     }
     if pedido.objetivo.trim().is_empty() || pedido.prompt.trim().is_empty() {
@@ -157,6 +176,9 @@ fn parametros(pedido: &Pedido) -> MessageCreateParams {
 
 async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     validar(pedido)?;
+    if pedido.provedor == "openai" {
+        return openai::chamar(url, chave, pedido).await;
+    }
     let cliente = ClientBuilder::new()
         .api_key(chave)
         .base_url(url)
@@ -212,6 +234,11 @@ fn interpretar(resposta: &BetaMessage) -> Result<Resposta, String> {
             _ => None,
         })
         .ok_or("A IA não devolveu texto.")?;
+    ler_resultado(texto)
+}
+
+/// Os dois provedores devolvem o mesmo JSON, definido por `esquema`.
+fn ler_resultado(texto: &str) -> Result<Resposta, String> {
     let resultado: Resposta = serde_json::from_str(texto)
         .map_err(|_| "A IA devolveu um formato inesperado.".to_string())?;
     if resultado.prompt_melhorado.trim().is_empty() {
