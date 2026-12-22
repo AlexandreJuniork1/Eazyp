@@ -67,7 +67,13 @@ mod testes {
 
     #[test]
     fn funciona_em_monitor_com_origem_negativa_e_escala_de_150() {
-        let p = no_canto(Canto::InferiorDireito, (-2560, -200), (2560, 1380), (192, 192), 24);
+        let p = no_canto(
+            Canto::InferiorDireito,
+            (-2560, -200),
+            (2560, 1380),
+            (192, 192),
+            24,
+        );
         assert_eq!(p, (-216, 964));
     }
 
