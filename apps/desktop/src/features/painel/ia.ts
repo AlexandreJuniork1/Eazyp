@@ -12,9 +12,9 @@ export const PROVEDORES = [
     aviso:
       "Tem plano gratuito. Nele, o Google pode usar e ler o que você enviar: não mande dados pessoais ou sigilosos.",
     modelos: [
-      { id: "gemini-3.8-flash", nome: "Gemini 3.8 Flash" },
+      { id: "gemini-3.5-flash-lite", nome: "Gemini 3.5 Flash-Lite (mais rápido)" },
+      { id: "gemini-3.8-flash", nome: "Gemini 3.8 Flash (mais caprichado)" },
       { id: "gemini-helium", nome: "Gemini Helium" },
-      { id: "gemini-4-hydrogen", nome: "Gemini 4 Hydrogen" },
     ],
   },
   {
