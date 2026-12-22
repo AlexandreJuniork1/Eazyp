@@ -122,6 +122,10 @@ pub fn primeiro_uso() -> bool {
         .any(|(nome, _)| tem_chave((*nome).to_string()))
 }
 
+static CANCELAR: tokio::sync::Notify = tokio::sync::Notify::const_new();
+/// A interface reconhece este texto e não o mostra como erro.
+const CANCELADO: &str = "cancelado";
+
 #[tauri::command]
 pub async fn melhorar(pedido: Pedido) -> Result<Resposta, String> {
     let chave = entrada(&pedido.provedor)?
@@ -132,7 +136,18 @@ pub async fn melhorar(pedido: Pedido) -> Result<Resposta, String> {
         "openai" => openai::URL_DA_API,
         _ => URL_DA_API,
     };
-    chamar(url, &chave, &pedido).await
+    // Cancelar solta a chamada em andamento; o provedor ainda pode contá-la.
+    tokio::select! {
+        resposta = chamar(url, &chave, &pedido) => resposta,
+        () = CANCELAR.notified() => Err(CANCELADO.into()),
+    }
+}
+
+/// Desiste da geração em andamento.
+#[tauri::command]
+pub fn cancelar() {
+    // Só acorda quem está esperando agora: não sobra aviso para o próximo pedido.
+    CANCELAR.notify_waiters();
 }
 
 fn validar(pedido: &Pedido) -> Result<(), String> {
