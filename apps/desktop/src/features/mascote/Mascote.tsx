@@ -147,6 +147,8 @@ export function Mascote() {
     assunto.current = "arrastar";
     setArraste(true);
     setInclinacao(0);
+    // Se a janela nem sair do lugar, o prazo encerra a pose do mesmo jeito.
+    aoParar();
     getCurrentWindow().startDragging().catch(console.error);
   }
 
@@ -160,9 +162,13 @@ export function Mascote() {
     if (cliques.current.length >= 5) {
       cliques.current = [];
       reagir(REACOES.tonta);
-      void falar("muitosCliques");
     } else reagir(CLIQUES[vez.current++ % CLIQUES.length]!);
-    if (isTauri()) invoke("alternar_painel").catch(console.error);
+    if (!isTauri()) return;
+    const tonta = cliques.current.length === 0;
+    // A fala vem depois de o painel abrir ou fechar: aberto, ela é recusada.
+    invoke("alternar_painel")
+      .then(() => (tonta ? falar("muitosCliques") : undefined))
+      .catch(console.error);
   }
 
   /** A roda do mouse aumenta (para cima) ou diminui a raposa. */
@@ -193,7 +199,7 @@ export function Mascote() {
       onWheel={girar}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className={estado === "dormindo" ? "roncar h-full" : "respirar h-full"}>
+      <div className={`relative h-full ${estado === "dormindo" ? "roncar" : "respirar"}`}>
         <div className="olhar-mouse h-full" style={{ rotate: `${inclinacao}deg` }}>
           <div className={`relative h-full ${movimento}`}>
             <img
@@ -205,9 +211,10 @@ export function Mascote() {
             />
             {cara && <Cara nome={cara} />}
             {enfeite && <Enfeite key={enfeite} nome={enfeite} />}
-            {definicao.selo && <Selo nome={definicao.selo} />}
           </div>
         </div>
+        {/* O selo fica fora do que gira e inclina, para não ser cortado na borda da janela. */}
+        {definicao.selo && <Selo nome={definicao.selo} />}
       </div>
     </div>
   );
