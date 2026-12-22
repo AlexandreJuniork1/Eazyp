@@ -53,6 +53,16 @@ fn posicionar(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Leva o painel aberto junto quando a raposa é arrastada ou muda de tamanho.
+pub fn acompanhar(app: &AppHandle) {
+    let aberto = app
+        .get_webview_window(JANELA_PAINEL)
+        .is_some_and(|painel| painel.is_visible().unwrap_or(false));
+    if aberto && let Err(erro) = posicionar(app) {
+        eprintln!("não foi possível mover o painel: {erro}");
+    }
+}
+
 /// Dá ao painel a altura do conteúdo, sem tirá-lo do lugar nem deixá-lo sair da tela.
 #[tauri::command]
 pub fn ajustar_painel(app: AppHandle, altura: f64) -> Result<(), String> {
