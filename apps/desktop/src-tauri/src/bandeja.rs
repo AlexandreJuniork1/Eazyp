@@ -37,14 +37,30 @@ pub fn criar(app: &App) -> tauri::Result<()> {
     )?;
     let separador = PredefinedMenuItem::separator(app)?;
     let sair = item("sair", "Sair")?;
-    let menu = Menu::with_items(app, &[&abrir_painel, &alternar, &posicao, &tamanhos, &separador, &sair])?;
+    let menu = Menu::with_items(
+        app,
+        &[
+            &abrir_painel,
+            &alternar,
+            &posicao,
+            &tamanhos,
+            &separador,
+            &sair,
+        ],
+    )?;
 
     // Só em desenvolvimento: permite ver cada expressão antes de existir a IA.
     #[cfg(debug_assertions)]
     {
         let estados = Submenu::new(app, "Testar estado", true)?;
         for nome in [
-            "neutro", "focado", "pensando", "processando", "concluido", "alerta", "erro",
+            "neutro",
+            "focado",
+            "pensando",
+            "processando",
+            "concluido",
+            "alerta",
+            "erro",
             "dormindo",
         ] {
             estados.append(&item(&format!("estado-{nome}"), nome)?)?;
