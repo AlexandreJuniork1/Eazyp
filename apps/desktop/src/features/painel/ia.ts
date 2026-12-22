@@ -14,7 +14,6 @@ export const PROVEDORES = [
     modelos: [
       { id: "gemini-3.5-flash-lite", nome: "Gemini 3.5 Flash-Lite (mais rápido)" },
       { id: "gemini-3.8-flash", nome: "Gemini 3.8 Flash (mais caprichado)" },
-      { id: "gemini-helium", nome: "Gemini Helium" },
     ],
   },
   {
