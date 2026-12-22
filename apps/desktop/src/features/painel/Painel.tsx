@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ArrowUp, Settings, X } from "lucide-react";
+import { ArrowUp, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
@@ -14,13 +14,15 @@ import {
   cancelar,
   melhorar,
   mensagemDeErro,
+  reagirMascote,
   temChave,
   type Resposta,
 } from "./ia";
 import { Resultado } from "./Resultado";
 
-const CAMPO =
-  "w-full rounded-lg border border-white/30 bg-black/20 p-2 placeholder:text-white/70 focus:border-white";
+const CAMPO = "campo-vidro w-full rounded-lg p-2 placeholder:text-white/70";
+/** A raposa é avisada da digitação no máximo uma vez neste intervalo. */
+const AVISO_DE_DIGITACAO_MS = 2_000;
 
 type Situacao = { texto: string; erro?: boolean };
 type Resultante = { resposta: Resposta; pedido: Pedido };
@@ -33,6 +35,7 @@ export function Painel() {
   // Trava imediata: o estado `ocupado` só vale na próxima renderização, e cada chamada é paga.
   const emAndamento = useRef(false);
   const inicio = useRef(0);
+  const digitouEm = useRef(0);
   const conteudo = useRef<HTMLDivElement>(null);
   const [ocupado, setOcupado] = useState(false);
   const [segundos, setSegundos] = useState(0);
@@ -181,6 +184,9 @@ export function Painel() {
         onChange={() => {
           // Digitar durante a geração não apaga o status da espera.
           if (!emAndamento.current) setSituacao(null);
+          if (Date.now() - digitouEm.current < AVISO_DE_DIGITACAO_MS) return;
+          digitouEm.current = Date.now();
+          reagirMascote("digitando");
         }}
         noValidate
         hidden={configurando}
@@ -189,7 +195,7 @@ export function Painel() {
       >
         <div
           data-tauri-drag-region
-          className="vidro barra flex items-end gap-1 rounded-3xl p-1.5 pl-4"
+          className="vidro barra group flex items-end gap-1 rounded-3xl p-1.5 pl-4"
         >
           <textarea
             id="prompt"
@@ -215,7 +221,8 @@ export function Painel() {
             aria-label="Configuração da IA"
             title="Configuração da IA"
             onClick={() => setConfigurando(true)}
-            className="rounded-full p-2 text-white/80 hover:bg-white/20 hover:text-white"
+            // Discreta até o mouse ou o teclado chegarem: em repouso ficam o campo e a seta.
+            className="rounded-full p-2 text-white opacity-30 transition-opacity hover:bg-white/20 focus-visible:opacity-100 group-hover:opacity-90"
           >
             <Settings size={16} aria-hidden />
           </button>
@@ -227,7 +234,7 @@ export function Painel() {
               onClick={desistir}
               aria-label={`Cancelar (${segundos}s)`}
               title={`Cancelar (${segundos}s)`}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/20 hover:bg-white/35"
+              className="botao-vidro flex size-8 shrink-0 items-center justify-center rounded-full"
             >
               <X size={18} aria-hidden />
             </button>
@@ -237,7 +244,7 @@ export function Painel() {
               type="submit"
               aria-label="Gerar"
               title="Gerar (Enter)"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/50 bg-white/20 hover:bg-white/35"
+              className="botao-vidro flex size-8 shrink-0 items-center justify-center rounded-full"
             >
               <ArrowUp size={18} aria-hidden />
             </button>
@@ -253,12 +260,12 @@ export function Painel() {
           aria-label="Estilo"
           hidden={!rascunho}
           data-tauri-drag-region
-          className="flex flex-wrap gap-1.5"
+          className="entrar flex flex-wrap gap-1.5"
         >
           {OPCOES.map((opcao) => (
             <label key={opcao} className="cursor-pointer">
               <input type="checkbox" value={opcao} className="peer sr-only" {...register("opcoes")} />
-              <span className="vidro block rounded-full px-2.5 py-1 text-xs peer-checked:!bg-white peer-checked:!text-neutral-900 peer-checked:[text-shadow:none] peer-focus-visible:outline-2 peer-focus-visible:outline-white">
+              <span className="vidro block rounded-full px-2.5 py-1 text-xs peer-checked:!border-white peer-checked:!bg-white/40 peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-white">
                 {opcao}
               </span>
             </label>
@@ -271,14 +278,15 @@ export function Painel() {
         className={
           !situacao || situacao.texto === "Pronto."
             ? "sr-only"
-            : `vidro break-words rounded-2xl px-3 py-1.5 ${situacao.erro ? "font-semibold" : ""}`
+            : `vidro entrar break-words rounded-2xl px-3 py-1.5 ${situacao.erro ? "font-semibold" : ""}`
         }
       >
+        {situacao?.erro && <TriangleAlert size={14} aria-hidden className="mr-1.5 inline align-[-2px]" />}
         {situacao?.texto}
       </p>
 
       {(configurando || resultado) && (
-        <div data-tauri-drag-region className="vidro-leitura relative rounded-2xl p-3">
+        <div data-tauri-drag-region className="vidro-leitura entrar relative rounded-2xl p-3">
           {configurando ? (
             <>
               <button type="button" onClick={() => setConfigurando(false)} className="mb-2 text-xs underline">
@@ -335,7 +343,7 @@ export function Painel() {
                 type="button"
                 disabled={ocupado}
                 onClick={() => refazer(ajuste)}
-                className="shrink-0 rounded-lg border border-white/40 px-3 hover:border-white disabled:cursor-wait disabled:opacity-50"
+                className="botao-vidro shrink-0 rounded-lg px-3 disabled:cursor-wait disabled:opacity-50"
               >
                 {ocupado ? `${segundos}s` : ajuste.trim() ? "Ajustar" : "Refazer"}
               </button>
