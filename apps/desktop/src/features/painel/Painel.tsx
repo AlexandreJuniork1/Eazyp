@@ -24,6 +24,7 @@ export function Painel() {
   const [situacao, setSituacao] = useState<string | null>(null);
   const [resposta, setResposta] = useState<Resposta | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [segundos, setSegundos] = useState(0);
   const [ajuste, setAjuste] = useState("");
   const [configurando, setConfigurando] = useState(false);
   const [chaveSalva, setChaveSalva] = useState(false);
@@ -57,6 +58,13 @@ export function Painel() {
       .catch(console.error);
   }, [provedor]);
 
+  useEffect(() => {
+    if (!ocupado) return;
+    setSegundos(0);
+    const relogio = setInterval(() => setSegundos((s) => s + 1), 1000);
+    return () => clearInterval(relogio);
+  }, [ocupado]);
+
   function mudarProvedor(id: string) {
     const novo = acharProvedor(id);
     setChaveSalva(false);
@@ -72,7 +80,7 @@ export function Painel() {
 
   async function pedir(pedido: Pedido, extra: { anterior?: string; ajuste?: string } = {}) {
     setOcupado(true);
-    setSituacao("Melhorando o seu prompt. Isso pode levar um minuto.");
+    setSituacao("Melhorando o seu prompt.");
     avisarMascote("processando");
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
@@ -161,7 +169,7 @@ export function Painel() {
           disabled={ocupado}
           className="w-full rounded-md bg-neutral-100 py-2 font-semibold text-neutral-950 disabled:opacity-50"
         >
-          {ocupado ? "Melhorando..." : "Melhorar prompt"}
+          {ocupado ? `Melhorando... ${segundos}s` : "Melhorar prompt"}
         </button>
       </form>
       <p role="status" className="mt-2 text-neutral-400">
