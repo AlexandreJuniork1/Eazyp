@@ -1,4 +1,4 @@
-//! Melhoria de prompts com a OpenAI ou a Anthropic. Cada chave fica no Gerenciador de Credenciais do
+//! Melhoria de prompts com Gemini, OpenAI ou Anthropic. Cada chave fica no Gerenciador de Credenciais do
 //! Windows e nunca volta para a interface.
 
 use std::time::Duration;
@@ -11,12 +11,14 @@ use anthropic::types::beta::messages::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+mod gemini;
 mod openai;
 
 const URL_DA_API: &str = "https://api.anthropic.com";
 const SERVICO: &str = "Eazyp";
 /// Provedores e modelos oferecidos.
-const PROVEDORES: [(&str, [&str; 3]); 2] = [
+const PROVEDORES: [(&str, [&str; 3]); 3] = [
+    ("gemini", ["gemini-3.8-flash", "gemini-helium", "gemini-4-hydrogen"]),
     ("openai", ["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6-luna"]),
     ("anthropic", ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]),
 ];
@@ -98,6 +100,7 @@ pub async fn melhorar(pedido: Pedido) -> Result<Resposta, String> {
         .get_password()
         .map_err(|_| "Cadastre a sua chave antes de melhorar.".to_string())?;
     let url = match pedido.provedor.as_str() {
+        "gemini" => gemini::URL_DA_API,
         "openai" => openai::URL_DA_API,
         _ => URL_DA_API,
     };
@@ -176,6 +179,9 @@ fn parametros(pedido: &Pedido) -> MessageCreateParams {
 
 async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     validar(pedido)?;
+    if pedido.provedor == "gemini" {
+        return gemini::chamar(url, chave, pedido).await;
+    }
     if pedido.provedor == "openai" {
         return openai::chamar(url, chave, pedido).await;
     }
