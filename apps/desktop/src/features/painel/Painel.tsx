@@ -5,7 +5,14 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
 import { esquema, LIMITE_OBJETIVO, LIMITE_PROMPT, OPCOES, type Pedido } from "./formulario";
-import { avisarMascote, melhorar, MODELOS, temChave, type Resposta } from "./ia";
+import {
+  acharModelo,
+  acharProvedor,
+  avisarMascote,
+  melhorar,
+  temChave,
+  type Resposta,
+} from "./ia";
 import { Resultado } from "./Resultado";
 
 const CAMPO =
@@ -18,7 +25,8 @@ export function Painel() {
   const [ocupado, setOcupado] = useState(false);
   const [ajuste, setAjuste] = useState("");
   const [chaveSalva, setChaveSalva] = useState(false);
-  const [modelo, setModelo] = useState(() => localStorage.getItem("modelo") ?? MODELOS[0].id);
+  const [provedor, setProvedor] = useState(() => acharProvedor(localStorage.getItem("provedor")));
+  const [modelo, setModelo] = useState(() => acharModelo(provedor, localStorage.getItem("modelo")));
   const {
     register,
     handleSubmit,
@@ -39,8 +47,16 @@ export function Painel() {
   }, []);
 
   useEffect(() => {
-    if (isTauri()) temChave().then(setChaveSalva).catch(console.error);
-  }, []);
+    if (isTauri()) temChave(provedor.id).then(setChaveSalva).catch(console.error);
+  }, [provedor]);
+
+  function mudarProvedor(id: string) {
+    const novo = acharProvedor(id);
+    setChaveSalva(false);
+    setProvedor(novo);
+    localStorage.setItem("provedor", novo.id);
+    mudarModelo(acharModelo(novo, null));
+  }
 
   function mudarModelo(novo: string) {
     setModelo(novo);
@@ -52,7 +68,7 @@ export function Painel() {
     setSituacao("Melhorando o seu prompt. Isso pode levar um minuto.");
     avisarMascote("processando");
     try {
-      const nova = await melhorar({ ...pedido, ...extra, modelo });
+      const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
       setResposta(nova);
       setAjuste("");
       setSituacao("Pronto.");
@@ -141,7 +157,7 @@ export function Painel() {
       )}
 
       <div className="mt-4">
-        <Configuracao temChave={chaveSalva} modelo={modelo} aoMudarModelo={mudarModelo} aoMudarChave={setChaveSalva} />
+        <Configuracao temChave={chaveSalva} provedor={provedor} modelo={modelo} aoMudarProvedor={mudarProvedor} aoMudarModelo={mudarModelo} aoMudarChave={setChaveSalva} />
       </div>
     </main>
   );
