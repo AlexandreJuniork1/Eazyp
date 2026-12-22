@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { ehEstado, type Estado } from "./estados";
 
 export const TEMPO_PARA_DORMIR_MS = 5 * 60_000;
+export const TEMPO_DO_AVISO_MS = 6_000;
+const PASSAGEIROS: Estado[] = ["concluido", "alerta", "erro"];
 
 /**
  * Controla o estado do mascote: dorme após um tempo parado e acorda com o mouse.
@@ -19,6 +21,13 @@ export function useEstadoMascote() {
     const espera = setTimeout(() => setEstado("dormindo"), TEMPO_PARA_DORMIR_MS);
     return () => clearTimeout(espera);
   }, [estado, atividade]);
+
+  // Concluído, alerta e erro são avisos: depois de um tempo a raposa volta ao normal.
+  useEffect(() => {
+    if (!PASSAGEIROS.includes(estado)) return;
+    const espera = setTimeout(() => setEstado("neutro"), TEMPO_DO_AVISO_MS);
+    return () => clearTimeout(espera);
+  }, [estado]);
 
   useEffect(() => {
     if (!isTauri()) return;
