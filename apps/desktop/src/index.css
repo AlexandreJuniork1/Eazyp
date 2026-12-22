@@ -142,6 +142,8 @@ main.painel {
 
 /* Inclina a cabeça na direção do mouse; `rotate` não briga com as animações em `transform`. */
 .olhar-mouse {
+  /* O desenho do PNG fica à esquerda do centro; sem isto a orelha é cortada ao balançar. */
+  translate: 6% 0;
   transform-origin: 50% 90%;
   transition: rotate 180ms ease-out, scale 160ms ease-out;
 }
@@ -274,6 +276,7 @@ main.painel {
 
 .balao-acima::after {
   bottom: -5px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
   border-right: 1px solid rgb(255 255 255 / 0.45);
   border-bottom: 1px solid rgb(255 255 255 / 0.45);
 }
@@ -284,6 +287,7 @@ main.painel {
 
 .balao-abaixo::after {
   top: -5px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
   border-left: 1px solid rgb(255 255 255 / 0.45);
   border-top: 1px solid rgb(255 255 255 / 0.45);
 }
