@@ -1,8 +1,8 @@
 **Novidades**
 
-- O campo acompanha a raposa quando você a arrasta.
-- Sem pedido cobrado em dobro e sem perder o resultado quando algo falha.
-- Botão X para fechar o resultado; a janela ocupa só o necessário.
+- Atalho `Ctrl+Shift+Espaço` abre o campo de qualquer lugar.
+- A raposa volta ao lugar onde você a deixou.
+- Botão X para desistir de uma geração.
 
 **Você precisa de:** uma chave própria (a do Gemini tem plano gratuito), cadastrada na engrenagem.
 
