@@ -12,6 +12,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
     let item = |id: &str, texto: &str| MenuItem::with_id(app, id, texto, true, None::<&str>);
 
     let alternar = item("alternar", "Mostrar ou ocultar")?;
+    let abrir_painel = item("painel", "Abrir painel")?;
     let posicao = Submenu::with_items(
         app,
         "Posição",
@@ -36,7 +37,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
     )?;
     let separador = PredefinedMenuItem::separator(app)?;
     let sair = item("sair", "Sair")?;
-    let menu = Menu::with_items(app, &[&alternar, &posicao, &tamanhos, &separador, &sair])?;
+    let menu = Menu::with_items(app, &[&abrir_painel, &alternar, &posicao, &tamanhos, &separador, &sair])?;
 
     // Só em desenvolvimento: permite ver cada expressão antes de existir a IA.
     #[cfg(debug_assertions)]
@@ -48,7 +49,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         ] {
             estados.append(&item(&format!("estado-{nome}"), nome)?)?;
         }
-        menu.insert(&estados, 3)?;
+        menu.insert(&estados, 4)?;
     }
 
     let mut bandeja = TrayIconBuilder::new()
@@ -81,6 +82,11 @@ fn redimensionar(app: &AppHandle, lado: f64) {
 
 fn tratar_menu(app: &AppHandle, id: &str) {
     match id {
+        "painel" => {
+            if let Err(erro) = crate::painel::abrir(app) {
+                eprintln!("não foi possível abrir o painel: {erro}");
+            }
+        }
         "alternar" => crate::alternar_mascote(app),
         "canto-se" => crate::mover_para(app, Canto::SuperiorEsquerdo),
         "canto-sd" => crate::mover_para(app, Canto::SuperiorDireito),
