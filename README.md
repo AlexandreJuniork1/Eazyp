@@ -24,28 +24,26 @@ Muita gente pede à IA "faz um post" e recebe um texto genérico. Faltou dizer p
 como. Os guias de quem faz as IAs recomendam pedidos claros e específicos
 ([pesquisa com as fontes](docs/pesquisa-prompts.md)), mas pouca gente sabe montar um.
 
-O Eazyp faz essa parte: você conta o que quer em poucas palavras e ele monta o pedido.
+O Eazyp faz essa parte: você escreve uma frase e ele monta o pedido completo, com contexto.
 
 ## ✨ Antes e depois
 
-Três testes reais no aplicativo, com o Gemini gratuito (modelo Flash-Lite), sem editar as respostas.
-
-| Seu objetivo | Você escreve | O Eazyp devolve |
-|---|---|---|
-| Vender mais cortes na minha barbearia | faz um post pro instagram | Crie um post para o Instagram focado em atrair clientes e vender mais cortes de cabelo em uma barbearia. O texto deve ser persuasivo, destacar os benefícios de um bom visual e incluir uma chamada para ação (CTA) clara para agendamento. [preencher: qual é o diferencial da barbearia ou promoção atual?] |
-| Passar na prova de matemática de sexta | me explica fração | Explique o conceito de frações de forma simples e clara, com exemplos práticos do dia a dia, para ajudar um aluno do ensino fundamental a estudar para uma prova de matemática. [preencher: Quais são os tópicos específicos de frações que cairão na prova, como simplificação, soma ou multiplicação?] |
-| Conseguir meu primeiro emprego numa loja | faz um curriculo pra mim | Crie um currículo profissional voltado para o primeiro emprego em uma loja (vaga de Atendente ou Operador de Caixa). O currículo deve ser simples, direto e destacar habilidades transferíveis, educação e disposição para aprender. [preencher: Nome completo, telefone, e-mail, escolaridade atual e eventuais cursos ou trabalhos voluntários]. |
-
-Onde falta informação, ele costuma deixar **[preencher: ...]** e perguntar. Ainda assim, revise: ele
-supôs que o aluno é do ensino fundamental e que a vaga é de atendente ou operador de caixa.
+Testes reais no aplicativo, com o Gemini gratuito (modelo Flash-Lite), sem editar as respostas.
 
 <p align="center">
-  <img src="docs/imagens/1-voce-escreve.png" alt="Painel preenchido" width="260">
-  &nbsp;
-  <img src="docs/imagens/2-resultado.png" alt="Pedido melhorado" width="260">
-  &nbsp;
-  <img src="docs/imagens/3-curriculo.png" alt="Exemplo do currículo" width="260">
+  <img src="docs/imagens/1-voce-escreve.png" alt="Só o campo, com o pedido quero um app para barbearia" width="270">
 </p>
+<p align="center">
+  <img src="docs/imagens/2-resultado.png" alt="Prompt completo para o app de barbearia" width="270">
+  &nbsp;
+  <img src="docs/imagens/3-email.png" alt="Pedido simples de e-mail continua curto" width="270">
+</p>
+
+- **Pedido genérico** ("quero um app para barbearia"): o prompt diz o que você quer, chama um
+  especialista, lista pontos a considerar e manda **a sua IA fazer as perguntas**, uma por vez.
+- **Pedido completo** (um e-mail com dia, hora e motivo): vai direto, curto.
+
+Revise antes de usar: o texto é gerado por IA.
 
 ## 🚀 Instale em 3 passos
 
@@ -59,20 +57,13 @@ Não precisa instalar mais nada. Problemas? Veja o [guia de instalação](docs/i
 
 ## 🦊 Como usar
 
-Clique na raposa e preencha dois campos:
-
-| Campo | O que colocar | Exemplo |
-|---|---|---|
-| **Seu objetivo** | O resultado que você quer na vida real. É o **porquê**. | Vender mais cortes na barbearia |
-| **Seu pedido para a IA** | O que você pediria à IA, do jeito que sair. É o **quê**. | faz um post pro instagram |
-
-Na dúvida, clique em **Ver exemplo**. Depois:
-
-1. Se quiser, marque **Mais objetivo**, **Mais detalhado** ou **Mais técnico**.
-2. Clique em **Melhorar meu pedido**.
+1. Clique na raposa. Abre só um campo, transparente, por cima da sua tela.
+2. Escreva o que você quer e aperte **Enter** (ou a seta). `Shift+Enter` pula linha.
 3. Clique em **Copiar** e cole no Gemini, no ChatGPT, no Claude ou onde preferir.
 
-Quer mudar algo? Escreva em **Quer mudar algo?** e clique em **Ajustar**.
+Se quiser, marque **Mais objetivo**, **Mais detalhado** ou **Mais técnico** (aparecem quando você
+começa a escrever). Para mudar o resultado, use **Quer mudar algo?**. A chave e o provedor ficam na
+engrenagem.
 
 | Para | Faça |
 |---|---|
