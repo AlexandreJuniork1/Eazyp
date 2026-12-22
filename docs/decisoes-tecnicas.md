@@ -20,3 +20,16 @@
 A API não autentica chamadas. Antes de ela receber a chave de IA, a camada Rust deve gerar um token
 de sessão exigido em todas as rotas, e a API deve validar os cabeçalhos `Origin` e `Host`.
 Sem isso, uma página aberta no navegador poderia usar a API local.
+
+## IA chamada direto pelo aplicativo
+
+**Decisão:** o Rust chama a Anthropic com o SDK oficial (`anthropic`, ainda em beta), usando a chave
+de cada usuário.
+
+**Motivo:** quem baixa o Eazyp não precisa instalar Docker, Node ou Python, e não há servidor para
+pagar. Substitui, no aplicativo instalado, o caminho pela API local descrito acima.
+
+**Consequências:** a chave fica no Gerenciador de Credenciais e a interface só sabe se ela existe.
+Os modelos são uma lista fixa, porque os parâmetros aceitos mudam de um modelo para outro. Opus e
+Sonnet usam o modelo reserva do servidor quando há recusa. O Claude Opus 5.6 exige retenção de
+dados de 30 dias na Anthropic.
