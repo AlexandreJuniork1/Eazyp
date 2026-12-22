@@ -108,8 +108,6 @@ Com o aplicativo aberto, clique no ícone da bandeja para ocultar ou mostrar a r
 direito abre o menu. `Alt+F4` apenas oculta: para encerrar, use **Sair**. Gire a roda do mouse sobre a raposa para
 aumentar ou diminuir. Clique na raposa para abrir o painel; `Esc` ou o `X` o escondem.
 
-Documentação da API: <http://127.0.0.1:3000/docs>.
-
 ## Testes
 
 ```powershell
