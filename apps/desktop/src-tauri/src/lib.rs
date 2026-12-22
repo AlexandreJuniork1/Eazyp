@@ -1,4 +1,5 @@
 mod bandeja;
+mod painel;
 mod posicao;
 mod tamanho;
 
@@ -60,7 +61,10 @@ pub fn run() {
                 let _ = janela.show();
             }
         }))
-        .invoke_handler(tauri::generate_handler![tamanho::ajustar_tamanho])
+        .invoke_handler(tauri::generate_handler![
+            tamanho::ajustar_tamanho,
+            painel::alternar_painel
+        ])
         .setup(|app| {
             bandeja::criar(app)?;
             tamanho::aplicar(app.handle(), tamanho::carregar(app.handle()))?;
