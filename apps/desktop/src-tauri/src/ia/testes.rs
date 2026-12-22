@@ -185,6 +185,7 @@ async fn gemini_envia_le_e_traduz() {
     let requisicao = recebido.recv().unwrap();
     assert!(requisicao.starts_with("POST /v1beta/interactions"));
     assert!(requisicao.contains("x-goog-api-key: chave-falsa"));
+    assert!(requisicao.contains("\"thinking_level\":\"low\""));
     assert!(requisicao.contains("\"store\":false"));
 
     for (status, mensagem, trecho) in [
