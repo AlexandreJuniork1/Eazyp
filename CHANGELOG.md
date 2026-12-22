@@ -4,6 +4,8 @@
 
 ## 0.2.1 (2026-12-22)
 
+- O campo acompanha a raposa quando você a arrasta.
+
 ### Corrigido
 
 - Apertar Enter várias vezes não faz mais de um pedido ao mesmo tempo (cada um é cobrado).
