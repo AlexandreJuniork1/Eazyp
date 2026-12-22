@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+### Mudado
+
+- Painel pequeno: um campo, os estilos, o botão **Gerar** e a engrenagem. Ele cresce só para mostrar o resultado ou a configuração.
+- Pedido genérico agora vira um prompt que manda a sua IA perguntar o que falta, uma coisa por vez.
+
+### Removido
+
+- Campo "Seu objetivo", marcas de [preencher] e a lista de perguntas dentro do Eazyp.
+
 ## 0.1.0 (2026-12-22)
 
 ### Adicionado
