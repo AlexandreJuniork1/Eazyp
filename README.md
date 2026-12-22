@@ -13,7 +13,7 @@
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12-111111">
 </p>
 
-> **Estado atual:** mascote flutuante (Fase 2). O aplicativo ainda não otimiza prompts.
+> **Estado atual:** painel de prompts (Fase 3). O aplicativo ainda não otimiza prompts: a IA chega na Fase 4.
 
 ## Apresentação
 
@@ -33,7 +33,7 @@ Expressões do mascote (arte usada pelo aplicativo, não são capturas de tela):
 |---|---|---|---|---|---|---|---|
 | <img src="apps/desktop/src/assets/mascote/neutra.png" alt="Neutro" width="80"> | <img src="apps/desktop/src/assets/mascote/focada.png" alt="Focado" width="80"> | <img src="apps/desktop/src/assets/mascote/pensando.png" alt="Pensando" width="80"> | <img src="apps/desktop/src/assets/mascote/processando.png" alt="Processando" width="80"> | <img src="apps/desktop/src/assets/mascote/concluida.png" alt="Concluído" width="80"> | <img src="apps/desktop/src/assets/mascote/alerta.png" alt="Alerta" width="80"> | <img src="apps/desktop/src/assets/mascote/erro.png" alt="Erro" width="80"> | <img src="apps/desktop/src/assets/mascote/dormindo.png" alt="Dormindo" width="80"> |
 
-As capturas de tela serão adicionadas junto com o painel.
+As capturas de tela ainda serão adicionadas.
 
 ## Funcionalidades
 
@@ -45,13 +45,14 @@ As capturas de tela serão adicionadas junto com o painel.
 - Ícone na bandeja para mostrar, ocultar, mover para os cantos e sair.
 - Mascote dorme após 5 minutos parado e acorda com o mouse.
 - Tamanho ajustável pela roda do mouse ou pela bandeja, lembrado entre execuções.
+- Painel aberto pelo clique na raposa, com objetivo, prompt original e opções de personalização.
 - Animações: respiração, piscada, espiada de lado, pulo no clique e reação ao mouse.
 
 **Planejadas**
 
 - Atalhos globais, lembrar a posição e iniciar com o Windows.
 - Ligar as demais expressões às operações de IA.
-- Painel de otimização de prompts.
+- Resultado melhorado, ajustar, melhorar novamente, substituir o original e salvar no histórico.
 - Integração com OpenAI e Anthropic.
 - Histórico e configurações.
 - Instalador para Windows.
@@ -105,7 +106,7 @@ npm --prefix apps/desktop run tauri dev
 
 Com o aplicativo aberto, clique no ícone da bandeja para ocultar ou mostrar a raposa; o botão
 direito abre o menu. `Alt+F4` apenas oculta: para encerrar, use **Sair**. Gire a roda do mouse sobre a raposa para
-aumentar ou diminuir.
+aumentar ou diminuir. Clique na raposa para abrir o painel; `Esc` ou o `X` o escondem.
 
 Documentação da API: <http://127.0.0.1:3000/docs>.
 
@@ -137,7 +138,7 @@ O instalador NSIS sai em `apps/desktop/src-tauri/target/release/bundle/nsis`.
 |---|---|---|
 | 1 | Fundação | Concluída |
 | 2 | Mascote flutuante | Concluída |
-| 3 | Painel de prompts | Planejada |
+| 3 | Painel de prompts | Concluída |
 | 4 | Inteligência artificial | Planejada |
 | 5 | Persistência e histórico | Planejada |
 | 6 | Recursos avançados | Planejada |
