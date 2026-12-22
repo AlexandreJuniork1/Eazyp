@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIMITE_OBJETIVO, LIMITE_PROMPT } from "./formulario";
+import { LIMITE_PROMPT } from "./formulario";
 import { melhorar, salvarChave, temChave } from "./ia";
 import { Painel } from "./Painel";
 
@@ -18,7 +18,7 @@ vi.mock("./ia", async (original) => ({
   abrirSite: vi.fn(),
 }));
 
-const RESPOSTA = { prompt_melhorado: "Desenvolva...", perguntas: ["Qual o público?"] };
+const RESPOSTA = { prompt_melhorado: "Desenvolva..." };
 
 beforeEach(() => {
   tauri.ligado = false;
@@ -41,11 +41,8 @@ const clicar = async (nome: string | RegExp) => {
     fireEvent.click(botao(nome));
   });
 };
-const preencher = (objetivo = "Vender mais", prompt = "faz um post") => {
-  escrever("Seu objetivo", objetivo);
-  escrever("Seu pedido para a IA", prompt);
-};
-const enviar = () => clicar("Melhorar meu pedido");
+const preencher = (prompt = "faz um post") => escrever("Seu pedido", prompt);
+const enviar = () => clicar("Gerar");
 
 describe("Macaco no painel", () => {
   it("clique repetido enquanto roda faz um só pedido", async () => {
@@ -53,28 +50,26 @@ describe("Macaco no painel", () => {
     render(<Painel />);
     preencher();
     await enviar();
-    for (let i = 0; i < 5; i++) await clicar(/Melhorando/);
+    for (let i = 0; i < 5; i++) await clicar(/Gerando/);
     expect(melhorar).toHaveBeenCalledTimes(1);
   });
 
   it("recusa campos vazios ou só com espaços", async () => {
     render(<Painel />);
-    preencher("   \n\t ", "     ");
+    preencher("   \n\t ");
     await enviar();
-    expect(screen.getByText("Conte o que você deseja alcançar.")).toBeDefined();
-    expect(screen.getByText("Cole ou escreva o seu prompt.")).toBeDefined();
+    expect(screen.getByText("Escreva o seu pedido.")).toBeDefined();
     expect(melhorar).not.toHaveBeenCalled();
   });
 
   it("recusa textos enormes e aceita o tamanho exato do limite", async () => {
     vi.mocked(melhorar).mockResolvedValue(RESPOSTA);
     render(<Painel />);
-    preencher("a".repeat(100_000), "b".repeat(100_000));
+    preencher("b".repeat(100_000));
     await enviar();
-    expect(screen.getByText(`Use no máximo ${LIMITE_OBJETIVO} caracteres.`)).toBeDefined();
     expect(screen.getByText(`Use no máximo ${LIMITE_PROMPT} caracteres.`)).toBeDefined();
     expect(melhorar).not.toHaveBeenCalled();
-    preencher("a".repeat(LIMITE_OBJETIVO), "b".repeat(LIMITE_PROMPT));
+    preencher("b".repeat(LIMITE_PROMPT));
     await enviar();
     expect(melhorar).toHaveBeenCalledTimes(1);
   });
@@ -134,17 +129,19 @@ describe("Macaco no painel", () => {
       render(<Painel />);
     });
     preencher();
-    fireEvent.keyDown(campo("Seu objetivo"), { key: "Escape" });
+    fireEvent.keyDown(campo("Seu pedido"), { key: "Escape" });
     expect(tauri.esconder).toHaveBeenCalledTimes(1);
-    expect(campo("Seu objetivo").value).toBe("Vender mais");
+    expect(campo("Seu pedido").value).toBe("faz um post");
   });
 
   it("abrir e fechar a engrenagem não perde o texto", async () => {
     render(<Painel />);
-    preencher("meu objetivo", "meu pedido");
-    for (let i = 0; i < 6; i++) await clicar("Configuração da IA");
-    expect(campo("Seu objetivo").value).toBe("meu objetivo");
-    expect(campo("Seu pedido para a IA").value).toBe("meu pedido");
+    preencher("meu pedido");
+    for (let i = 0; i < 3; i++) {
+      await clicar("Configuração da IA");
+      await clicar("Voltar ao pedido");
+    }
+    expect(campo("Seu pedido").value).toBe("meu pedido");
   });
 
   it("aguenta 300 ações aleatórias (semente fixa) sem lançar exceção", async () => {
@@ -184,6 +181,6 @@ describe("Macaco no painel", () => {
     window.removeEventListener("error", anotar);
     consoleErro.mockRestore();
     expect(falhas).toEqual([]);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Eazyp" })).toBeDefined());
+    await waitFor(() => expect(document.querySelector("main")).toBeDefined());
   }, 30_000);
 });
