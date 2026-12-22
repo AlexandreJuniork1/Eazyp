@@ -6,12 +6,6 @@ coverage/
 *.tsbuildinfo
 apps/desktop/src-tauri/gen/
 
-# Python
-.venv/
-__pycache__/
-.pytest_cache/
-.ruff_cache/
-
 # Segredos e dados locais
 .env
 .env.*
