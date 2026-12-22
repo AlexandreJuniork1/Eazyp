@@ -265,7 +265,7 @@ export function Painel() {
           {OPCOES.map((opcao) => (
             <label key={opcao} className="cursor-pointer">
               <input type="checkbox" value={opcao} className="peer sr-only" {...register("opcoes")} />
-              <span className="vidro block rounded-full px-2.5 py-1 text-xs peer-checked:!border-white peer-checked:!bg-white/40 peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-white">
+              <span className="vidro block rounded-full px-2.5 py-1 text-xs peer-checked:!border-white peer-checked:!bg-neutral-900/80 peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-white">
                 {opcao}
               </span>
             </label>
