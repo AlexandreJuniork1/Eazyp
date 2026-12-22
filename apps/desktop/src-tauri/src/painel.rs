@@ -21,6 +21,8 @@ pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
         return Ok(());
     };
     posicionar(app)?;
+    // O painel tem prioridade: nada de balão por cima dele.
+    crate::balao::calar(app);
     painel.show()?;
     painel.set_focus()?;
     // Leva o cursor para o campo, para já sair digitando.
@@ -73,6 +75,11 @@ pub fn ajustar_painel(app: AppHandle, altura: f64) -> Result<(), String> {
     };
     if !altura.is_finite() {
         return Ok(());
+    }
+    // Crescendo, o painel pode passar por baixo de um balão aberto. Escondido ele também
+    // muda de altura (resposta chegando), e aí o aviso de "pronto" precisa ficar.
+    if painel.is_visible().unwrap_or(false) {
+        crate::balao::calar(&app);
     }
     redimensionar(&painel, altura).map_err(|e| e.to_string())
 }
