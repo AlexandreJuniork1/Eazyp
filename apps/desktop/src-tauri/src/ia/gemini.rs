@@ -14,7 +14,8 @@ fn corpo(pedido: &Pedido) -> Value {
         "store": false,
         "system_instruction": INSTRUCOES,
         "input": mensagem(pedido),
-        "generation_config": { "max_output_tokens": 16_000 },
+        // Raciocínio curto: reescrever um prompt não precisa de mais, e a espera cai.
+        "generation_config": { "max_output_tokens": 16_000, "thinking_level": "low" },
         "response_format": {
             "type": "text",
             "mime_type": "application/json",
@@ -25,7 +26,7 @@ fn corpo(pedido: &Pedido) -> Value {
 
 pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     let cliente = reqwest::Client::builder()
-        .timeout(Duration::from_secs(180))
+        .timeout(Duration::from_secs(90))
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
     let resposta = cliente
