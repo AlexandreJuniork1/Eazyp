@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- A raposa parada gasta bem menos processador.
+
 ## 0.4.0 (2026-12-22)
 
 - A raposa ganhou expressões, reações e falas curtas (desligáveis na bandeja).
