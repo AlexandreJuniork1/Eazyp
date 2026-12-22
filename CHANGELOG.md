@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Melhoria de prompts com o Claude, com chave própria guardada no Windows, ajuste e nova versão.
 - Painel de prompts aberto pelo clique no mascote, com validação dos campos e opções.
 - Tamanho do mascote ajustável e lembrado; tamanho padrão menor.
 - Animações de respiração, piscada, espiada, pulo e reação ao mouse.
