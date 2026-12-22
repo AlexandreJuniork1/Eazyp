@@ -43,6 +43,16 @@ html {
   outline-offset: 1px;
 }
 
+/* Foco do campo principal: borda neutra mais forte na barra, sem cor. */
+.barra:focus-within {
+  border-color: rgb(255 255 255 / 0.85);
+}
+
+/* A janela já tem o tamanho do conteúdo; sem barra, ela não pisca ao redimensionar. */
+main.painel {
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .painel {
     scroll-behavior: smooth;
