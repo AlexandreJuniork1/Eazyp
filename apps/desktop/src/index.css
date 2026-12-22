@@ -20,16 +20,16 @@ html {
   scrollbar-color: rgb(255 255 255 / 0.4) transparent;
 }
 
-/* Vidro sem cor: deixa ver a tela por trás. O sombreado no texto mantém a leitura sobre fundo claro. */
+/* Cinza sem cor, quase opaco: o texto de trás não pode se misturar com o do painel. */
 .vidro {
-  background: rgb(80 80 80 / 0.5);
+  background: rgb(48 48 48 / 0.93);
   border: 1px solid rgb(255 255 255 / 0.45);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.85);
 }
 
 /* Texto longo precisa de um pouco mais de fundo. */
 .vidro-leitura {
-  background: rgb(45 45 45 / 0.82);
+  background: rgb(36 36 36 / 0.97);
   border: 1px solid rgb(255 255 255 / 0.3);
 }
 
