@@ -4,11 +4,11 @@ use tauri::{AppHandle, LogicalSize, Manager, PhysicalPosition};
 
 pub const JANELA_PAINEL: &str = "painel";
 const MARGEM: f64 = 8.0;
-const LARGURA: f64 = 340.0;
-/// Só o pedido, os estilos e o botão.
-const ALTURA_COMPACTA: f64 = 210.0;
+const LARGURA: f64 = 360.0;
+/// Só o campo, os estilos e o aviso.
+const ALTURA_COMPACTA: f64 = 150.0;
 /// Com o resultado ou a configuração.
-const ALTURA_COMPLETA: f64 = 540.0;
+const ALTURA_COMPLETA: f64 = 520.0;
 
 /// Mostra o painel ao lado do mascote, dentro da área útil do mesmo monitor.
 pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
