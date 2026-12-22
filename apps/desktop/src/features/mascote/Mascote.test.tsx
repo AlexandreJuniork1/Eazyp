@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ehEstado, ESTADOS } from "./estados";
 import { Mascote } from "./Mascote";
 import { TEMPO_PARA_DORMIR_MS } from "./useEstadoMascote";
+import { DURACAO_PISCADA_MS, INTERVALO_MAXIMO_MS } from "./usePiscar";
 
 describe("estados do mascote", () => {
   it("tem os oito estados, cada um com imagem própria", () => {
@@ -35,6 +36,19 @@ describe("Mascote", () => {
 
     fireEvent.pointerEnter(screen.getByRole("img").parentElement!);
     expect(imagem()).toContain("aguardando você");
+  });
+
+  it("pisca de vez em quando e volta ao normal", () => {
+    vi.spyOn(Math, "random").mockReturnValue(1);
+    render(<Mascote />);
+    const fonte = () => screen.getByRole("img").getAttribute("src");
+
+    act(() => vi.advanceTimersByTime(INTERVALO_MAXIMO_MS));
+    expect(fonte()).toBe(ESTADOS.concluido.imagem);
+
+    act(() => vi.advanceTimersByTime(DURACAO_PISCADA_MS));
+    expect(fonte()).toBe(ESTADOS.neutro.imagem);
+    vi.restoreAllMocks();
   });
 
   it("não dorme enquanto houver atividade", () => {
