@@ -11,12 +11,12 @@
 </p>
 
 > Versão de teste. Para usar a inteligência artificial você precisa de uma chave própria da
-> Anthropic, que é paga.
+> OpenAI ou da Anthropic. O uso é pago.
 
 ## O que é
 
 Uma raposinha que fica na sua tela. Você clica nela, conta o que quer, cola o seu pedido e ela
-devolve um prompt mais claro e completo, feito com o Claude, da Anthropic.
+devolve um prompt mais claro e completo, feito com o GPT, da OpenAI, ou com o Claude, da Anthropic.
 
 ## Como instalar
 
@@ -25,8 +25,9 @@ devolve um prompt mais claro e completo, feito com o Claude, da Anthropic.
 3. Se aparecer um aviso azul do Windows, clique em **Mais informações** e em **Executar assim mesmo**.
    O aviso aparece porque o programa ainda não tem assinatura digital.
 4. Siga o instalador. A raposa aparece no canto inferior direito da tela.
-5. Clique na raposa, abra **Configuração da IA** e cole a sua chave, criada em
-   [platform.claude.com](https://platform.claude.com). O uso é cobrado de você pela Anthropic.
+5. Clique na raposa, abra **Configuração da IA**, escolha o provedor e cole a sua chave, criada em
+   [platform.openai.com](https://platform.openai.com) ou [platform.claude.com](https://platform.claude.com).
+   A assinatura do ChatGPT não vale como chave: a API é cobrada à parte.
 
 Funciona no Windows 10 e 11.
 
@@ -50,13 +51,12 @@ Funciona no Windows 10 e 11.
 ## O que vem por aí
 
 - Histórico dos seus prompts.
-- Outros provedores de inteligência artificial, como a OpenAI.
 - Atalho no teclado e iniciar junto com o Windows.
 - Mais animações.
 
 ## Seus dados
 
-- O objetivo, o prompt e os ajustes são enviados à Anthropic quando você pede a melhoria.
+- O objetivo, o prompt e os ajustes são enviados ao provedor escolhido (OpenAI ou Anthropic) quando você pede a melhoria.
 - A sua chave fica no Gerenciador de Credenciais do Windows.
 - O Eazyp não tem servidor próprio e não guarda histórico.
 
