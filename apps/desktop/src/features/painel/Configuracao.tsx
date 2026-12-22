@@ -28,9 +28,8 @@ export function Configuracao(props: Props) {
   }
 
   return (
-    <details open={!temChave} className="rounded-md border border-neutral-700 p-2">
-      <summary className="cursor-pointer">Configuração da IA</summary>
-      <div className="mt-2 space-y-2">
+    <section aria-label="Configuração da IA" className="mb-3 rounded-md border border-neutral-700 p-2">
+      <div className="space-y-2">
         <label className="block space-y-1">
           <span>Provedor</span>
           <select
@@ -64,7 +63,7 @@ export function Configuracao(props: Props) {
           </select>
         </label>
         <label className="block space-y-1">
-          <span>{`${temChave ? "Trocar a chave" : "Sua chave"} da ${provedor.nome}`}</span>
+          <span>{`${temChave ? "Trocar a chave" : "Sua chave"} (${provedor.nome})`}</span>
           <input
             type="password"
             autoComplete="off"
@@ -93,6 +92,6 @@ export function Configuracao(props: Props) {
         </div>
         {erro && <p role="alert">{erro}</p>}
       </div>
-    </details>
+    </section>
   );
 }
