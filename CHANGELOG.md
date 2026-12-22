@@ -2,9 +2,12 @@
 
 ## Não lançado
 
+## 0.2.0 (2026-12-22)
+
 ### Mudado
 
-- Painel pequeno: um campo, os estilos, o botão **Gerar** e a engrenagem. Ele cresce só para mostrar o resultado ou a configuração.
+- Painel virou só um campo transparente com uma seta, sem janela nem cor. O resultado abre num cartão.
+- Prompt de projeto agora traz especialista, pontos a considerar e o que entregar.
 - Pedido genérico agora vira um prompt que manda a sua IA perguntar o que falta, uma coisa por vez.
 
 ### Removido
