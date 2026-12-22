@@ -47,9 +47,32 @@ pub fn ao_lado(
         x = mascote.0 + tamanho_mascote.0 as i32 + margem;
     }
     let y = mascote.1 + tamanho_mascote.1 as i32 - altura;
-    let maximo_x = (origem.0 + area.0 as i32 - largura).max(origem.0);
-    let maximo_y = (origem.1 + area.1 as i32 - altura).max(origem.1);
-    (x.clamp(origem.0, maximo_x), y.clamp(origem.1, maximo_y))
+    dentro((x, y), janela, origem, area)
+}
+
+/// Traz a posição para dentro da área útil; janela maior que a área fica no início dela.
+pub fn dentro(
+    posicao: (i32, i32),
+    janela: (u32, u32),
+    origem: (i32, i32),
+    area: (u32, u32),
+) -> (i32, i32) {
+    let maximo_x = (origem.0 + area.0 as i32 - janela.0 as i32).max(origem.0);
+    let maximo_y = (origem.1 + area.1 as i32 - janela.1 as i32).max(origem.1);
+    (
+        posicao.0.clamp(origem.0, maximo_x),
+        posicao.1.clamp(origem.1, maximo_y),
+    )
+}
+
+/// Posição que a pessoa quer para o painel, antes de o limite da tela mexer nela.
+/// `ultima` é o par (desejada, aplicada) da mudança de altura anterior: se a janela ainda
+/// está onde foi posta, vale a desejada; se foi arrastada, vale onde está agora.
+pub fn desejada(atual: (i32, i32), ultima: Option<((i32, i32), (i32, i32))>) -> (i32, i32) {
+    match ultima {
+        Some((queria, aplicada)) if aplicada == atual => queria,
+        _ => atual,
+    }
 }
 
 #[cfg(test)]
@@ -87,5 +110,23 @@ mod testes {
     fn abre_a_direita_e_nao_sai_da_tela() {
         let p = ao_lado((16, 16), (88, 88), (380, 600), (0, 0), (1366, 768), 8);
         assert_eq!(p, (112, 0));
+    }
+
+    #[test]
+    fn encolher_devolve_o_painel_ao_lugar_de_antes() {
+        let tela = (1366, 728);
+        // Perto da base: sobe só o necessário ao crescer e volta ao encolher.
+        let queria = desejada((900, 640), None);
+        let alto = dentro(queria, (360, 500), (0, 0), tela);
+        assert_eq!(alto, (900, 228));
+        assert_eq!(desejada(alto, Some((queria, alto))), (900, 640));
+        // Arrastado depois de crescer: passa a valer o lugar novo.
+        assert_eq!(desejada((100, 50), Some((queria, alto))), (100, 50));
+    }
+
+    #[test]
+    fn traz_para_dentro_em_monitor_com_origem_negativa() {
+        let p = dentro((-2600, -300), (192, 192), (-2560, -200), (2560, 1380));
+        assert_eq!(p, (-2560, -200));
     }
 }
