@@ -4,8 +4,6 @@ import { z } from "zod";
 export const OPCOES = ["Mais objetivo", "Mais detalhado", "Mais técnico"] as const;
 /** Ajustes prontos, atrás do botão "Mais ajustes". */
 export const EXTRAS = ["Mais curto", "Mais formal", "Mais simples", "Com exemplos", "Em tópicos"] as const;
-/** Pedidos de exemplo para quem ainda não sabe o que escrever. */
-export const EXEMPLOS = ["um app para barbearia", "um post para minha loja", "um e-mail pedindo aumento"] as const;
 
 export const LIMITE_PROMPT = 8_000;
 
