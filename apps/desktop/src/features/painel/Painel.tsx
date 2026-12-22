@@ -6,7 +6,15 @@ import { ArrowUp, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
-import { esquema, LIMITE_PROMPT, OPCOES, type Pedido } from "./formulario";
+import {
+  dadoSensivel,
+  esquema,
+  EXEMPLOS,
+  EXTRAS,
+  LIMITE_PROMPT,
+  OPCOES,
+  type Pedido,
+} from "./formulario";
 import {
   acharModelo,
   acharProvedor,
@@ -25,7 +33,8 @@ const CAMPO = "campo-vidro w-full rounded-lg p-2 placeholder:text-white/70";
 const AVISO_DE_DIGITACAO_MS = 2_000;
 
 type Situacao = { texto: string; erro?: boolean };
-type Resultante = { resposta: Resposta; pedido: Pedido };
+type Resultante = { resposta: Resposta; pedido: Pedido; antes?: Resposta };
+type Extra = { anterior?: string; ajuste?: string };
 
 /** Painel de prompts: envia o pedido à IA e mostra o resultado. */
 export function Painel() {
@@ -40,6 +49,11 @@ export function Painel() {
   const [ocupado, setOcupado] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [ajuste, setAjuste] = useState("");
+  const ultimo = useRef<[Pedido, Extra] | null>(null);
+  const [maisAjustes, setMaisAjustes] = useState(false);
+  // Exemplos e dica de voz são para quem está começando: somem depois do primeiro prompt.
+  const [novato, setNovato] = useState(() => !localStorage.getItem("ja_gerou"));
+  const [alerta, setAlerta] = useState<{ dado: string; enviar: () => void } | null>(null);
   const [configurando, setConfigurando] = useState(false);
   const [chaveSalva, setChaveSalva] = useState(false);
   const [provedor, setProvedor] = useState(() => acharProvedor(localStorage.getItem("provedor")));
@@ -50,6 +64,7 @@ export function Painel() {
     control,
     reset,
     getValues,
+    setValue,
     setFocus,
     formState: { errors },
   } = useForm<Pedido>({
@@ -58,6 +73,8 @@ export function Painel() {
   });
 
   const rascunho = useWatch({ control, name: "prompt" });
+  const marcadas = useWatch({ control, name: "opcoes" });
+  const extrasMarcados = EXTRAS.filter((extra) => marcadas?.includes(extra)).length;
 
   // A janela acompanha a altura do conteúdo: nada cortado e nenhuma área vazia sobre a tela.
   useEffect(() => {
@@ -121,8 +138,17 @@ export function Painel() {
     localStorage.setItem("modelo", novo); // só a preferência; a chave nunca fica aqui
   }
 
-  async function pedir(pedido: Pedido, extra: { anterior?: string; ajuste?: string } = {}) {
+  // CPF, cartão ou telefone no texto: pergunta antes de mandar para o provedor.
+  function pedir(pedido: Pedido, extra: Extra = {}) {
+    const dado = dadoSensivel(`${pedido.prompt} ${extra.ajuste ?? ""}`);
+    if (!dado) return void enviar(pedido, extra);
+    setAlerta({ dado, enviar: () => void enviar(pedido, extra) });
+  }
+
+  async function enviar(pedido: Pedido, extra: Extra) {
     if (emAndamento.current) return;
+    setAlerta(null);
+    ultimo.current = [pedido, extra];
     emAndamento.current = true;
     inicio.current = Date.now();
     const guardado = resultado;
@@ -133,7 +159,9 @@ export function Painel() {
     if (!extra.anterior) setResultado(null);
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
-      setResultado({ resposta: nova, pedido });
+      setResultado({ resposta: nova, pedido, antes: extra.anterior ? guardado?.resposta : undefined });
+      localStorage.setItem("ja_gerou", "1");
+      setNovato(false);
       setAjuste("");
       setSituacao({ texto: "Pronto." });
       avisarMascote("concluido");
@@ -165,6 +193,25 @@ export function Painel() {
     );
   }
 
+  // Troca entre a versão atual e a anterior, sem gastar outra chamada.
+  function voltar() {
+    setResultado((r) => (r?.antes ? { ...r, resposta: r.antes, antes: r.resposta } : r));
+  }
+
+  function usarExemplo(exemplo: string) {
+    setValue("prompt", exemplo);
+    setFocus("prompt");
+  }
+
+  const chip = (opcao: string) => (
+    <label key={opcao} className="cursor-pointer">
+      <input type="checkbox" value={opcao} className="peer sr-only" {...register("opcoes")} />
+      <span className="vidro block rounded-full px-2.5 py-1 text-xs peer-checked:!border-white peer-checked:!bg-neutral-900/80 peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-white">
+        {opcao}
+      </span>
+    </label>
+  );
+
   // Fecha o resultado e volta ao campo limpo, sem apagar um texto novo já digitado.
   function fechar() {
     if (getValues("prompt").trim() === resultado?.pedido.prompt) reset();
@@ -184,6 +231,7 @@ export function Painel() {
         onChange={() => {
           // Digitar durante a geração não apaga o status da espera.
           if (!emAndamento.current) setSituacao(null);
+          setAlerta(null);
           if (Date.now() - digitouEm.current < AVISO_DE_DIGITACAO_MS) return;
           digitouEm.current = Date.now();
           reagirMascote("digitando");
@@ -262,15 +310,35 @@ export function Painel() {
           data-tauri-drag-region
           className="entrar flex flex-wrap gap-1.5"
         >
-          {OPCOES.map((opcao) => (
-            <label key={opcao} className="cursor-pointer">
-              <input type="checkbox" value={opcao} className="peer sr-only" {...register("opcoes")} />
-              <span className="vidro block rounded-full px-2.5 py-1 text-xs peer-checked:!border-white peer-checked:!bg-neutral-900/80 peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-white">
-                {opcao}
-              </span>
-            </label>
-          ))}
+          {OPCOES.map(chip)}
+          <button
+            type="button"
+            aria-expanded={maisAjustes}
+            onClick={() => setMaisAjustes((aberto) => !aberto)}
+            className="vidro rounded-full px-2.5 py-1 text-xs"
+          >
+            {maisAjustes ? "Menos ajustes" : extrasMarcados ? `Mais ajustes (${extrasMarcados})` : "Mais ajustes"}
+          </button>
+          {/* Fechados continuam na tela escondida, para não perder o que foi marcado. */}
+          <div hidden={!maisAjustes} className="flex w-full flex-wrap gap-1.5">
+            {EXTRAS.map(chip)}
+          </div>
         </div>
+        {novato && !rascunho && !resultado && (
+          <div data-tauri-drag-region className="entrar flex flex-wrap gap-1.5">
+            {EXEMPLOS.map((exemplo) => (
+              <button
+                key={exemplo}
+                type="button"
+                onClick={() => usarExemplo(exemplo)}
+                className="vidro rounded-full px-2.5 py-1 text-xs"
+              >
+                {exemplo}
+              </button>
+            ))}
+            <p className="vidro rounded-full px-2.5 py-1 text-xs">Prefere falar? Aperte Win+H.</p>
+          </div>
+        )}
       </form>
 
       <p
@@ -284,6 +352,44 @@ export function Painel() {
         {situacao?.erro && <TriangleAlert size={14} aria-hidden className="mr-1.5 inline align-[-2px]" />}
         {situacao?.texto}
       </p>
+
+      {situacao?.erro && !configurando && (
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => ultimo.current && enviar(...ultimo.current)}
+            className="vidro rounded-full px-3 py-1 text-xs"
+          >
+            Tentar de novo
+          </button>
+          {situacao.texto.includes("chave") && (
+            <button type="button" onClick={() => setConfigurando(true)} className="vidro rounded-full px-3 py-1 text-xs">
+              Ver a chave
+            </button>
+          )}
+        </div>
+      )}
+
+      {alerta && !configurando && (
+        <div role="alert" className="vidro-leitura entrar space-y-2 rounded-2xl p-3">
+          <p>O texto parece ter {alerta.dado}. Ele vai para o provedor de IA.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={alerta.enviar} className="botao-vidro rounded-lg px-3 py-1">
+              Enviar assim mesmo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAlerta(null);
+                setFocus("prompt");
+              }}
+              className="botao-vidro rounded-lg px-3 py-1"
+            >
+              Corrigir
+            </button>
+          </div>
+        </div>
+      )}
 
       {(configurando || resultado) && (
         <div data-tauri-drag-region className="vidro-leitura entrar relative rounded-2xl p-3">
@@ -322,6 +428,11 @@ export function Painel() {
                   key={resultado.resposta.prompt_melhorado}
                   texto={resultado.resposta.prompt_melhorado}
                 />
+                {resultado.antes && (
+                  <button type="button" disabled={ocupado} onClick={voltar} className="text-xs underline">
+                    Voltar à versão anterior
+                  </button>
+                )}
             {/* Um campo e um botão: vazio pede outra versão, preenchido aplica o ajuste. */}
             <div className="flex gap-2">
               <input
