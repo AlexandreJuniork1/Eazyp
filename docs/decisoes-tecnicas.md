@@ -23,7 +23,7 @@ Sem isso, uma página aberta no navegador poderia usar a API local.
 
 ## IA chamada direto pelo aplicativo
 
-**Decisão:** o Rust chama a Anthropic com o SDK oficial (`anthropic`, ainda em beta), usando a chave
+**Decisão:** o Rust chama a OpenAI ou a Anthropic. Para a Anthropic usa o SDK oficial (`anthropic`, ainda em beta), usando a chave
 de cada usuário.
 
 **Motivo:** quem baixa o Eazyp não precisa instalar Docker, Node ou Python, e não há servidor para
@@ -33,3 +33,6 @@ pagar. Substitui, no aplicativo instalado, o caminho pela API local descrito aci
 Os modelos são uma lista fixa, porque os parâmetros aceitos mudam de um modelo para outro. Opus e
 Sonnet usam o modelo reserva do servidor quando há recusa. O Claude Opus 5.6 exige retenção de
 dados de 30 dias na Anthropic.
+
+**OpenAI:** não há SDK oficial para Rust, então a Responses API é chamada por HTTP (`reqwest`), com
+`store: false` para a OpenAI não guardar o pedido.
