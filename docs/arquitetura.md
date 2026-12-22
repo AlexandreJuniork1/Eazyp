@@ -1,48 +1,43 @@
 # Arquitetura
 
+## O que o aplicativo instalado usa
+
 ```mermaid
 flowchart LR
-  subgraph Desktop["Aplicativo Windows (Tauri 2)"]
-    UI[Interface React] --> RS[Camada Rust]
+  subgraph App["Eazyp no Windows (Tauri 2)"]
+    UI[Telas em React] -->|comandos| Rust[Camada Rust]
   end
-  RS -->|HTTP local| API[API NestJS]
-  API --> IA[Motor de IA FastAPI]
-  API --> PG[(PostgreSQL)]
-  IA --> P[OpenAI e Anthropic]
+  Rust -->|guarda e lê a chave| Cofre[(Gerenciador de Credenciais)]
+  Rust -->|HTTPS| G[Google Gemini]
+  Rust -->|HTTPS| O[OpenAI]
+  Rust -->|HTTPS| A[Anthropic]
 ```
 
-As ligações do diagrama são o desenho planejado. Na Fase 1 os serviços sobem, mas ainda não
-se comunicam.
+Não há servidor próprio nem banco de dados. Cada pessoa usa a própria chave.
+
+| Parte | Responsabilidade |
+|---|---|
+| React | Painel, mascote e expressões |
+| Rust | Janelas, bandeja, posição, chave e chamadas à IA |
 
 ## Mascote
 
-A janela `mascote` é transparente, sem bordas e sempre visível. A camada Rust cuida da bandeja e
-da posição (`posicao.rs`, `bandeja.rs`). O React desenha a expressão e recebe mudanças de estado
-pelo evento `mascote:estado`. Hoje só `neutro` e `dormindo` têm gatilho real; um submenu presente
-apenas em desenvolvimento permite testar os demais.
+A janela `mascote` é transparente, sem bordas e sempre visível. O Rust cuida da bandeja e da posição
+(`bandeja.rs`, `posicao.rs`, `tamanho.rs`). O React desenha a cabeça, o selo e o movimento de cada
+estado, recebido pelo evento `mascote:estado`. No uso normal aparecem `neutro`, `processando`,
+`concluido`, `erro` e `dormindo`; os demais podem ser testados no menu de desenvolvimento.
 
 ## Painel
 
-A janela `painel` começa oculta e abre ao lado do mascote (`painel.rs`). As duas janelas carregam a
-mesma página React, que escolhe o conteúdo pelo rótulo da janela. O envio do pedido é feito pelo Rust (abaixo).
+A janela `painel` começa oculta e abre ao lado do mascote (`painel.rs`). No primeiro uso, sem chave
+cadastrada, ela abre sozinha.
 
-| Componente | Responsabilidade |
-|---|---|
-| React | Telas e estados do mascote |
-| Rust | Janelas, bandeja, atalhos e credenciais do Windows |
-| NestJS | Regras de negócio, histórico e provedores |
-| FastAPI | Operações de inteligência artificial |
-| PostgreSQL | Histórico e configurações |
+## Chamada ao Gemini
 
-## Inteligência artificial
+O Rust usa a Interactions API com `store: false` e resposta em JSON. Em erro de sobrecarga (5xx) ou
+de limite (429) ele tenta mais uma vez com o modelo leve. Cada tentativa espera no máximo 45 segundos.
 
-O aplicativo instalado chama a OpenAI ou a Anthropic diretamente; ele não usa a API NestJS, o motor Python nem
-o Docker, que continuam no repositório para desenvolvimento e evolução futura.
+## Planejado, fora do aplicativo instalado
 
-```mermaid
-flowchart LR
-  Painel[Painel React] -->|comando melhorar| Rust[Rust / Tauri]
-  Rust -->|lê a chave| Cofre[(Credenciais do Windows)]
-  Rust -->|HTTPS| OpenAI[API da OpenAI]
-  Rust -->|HTTPS| Anthropic[API da Anthropic]
-```
+`apps/api` (NestJS), `services/motor-ia` (FastAPI) e o `docker-compose.yml` são a base para recursos
+futuros, como histórico. Hoje o aplicativo não os chama.
