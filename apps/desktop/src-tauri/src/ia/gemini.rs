@@ -54,7 +54,9 @@ pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta,
 /// Mensagens próprias: o corpo devolvido pelo provedor não é mostrado nem registrado.
 fn traduzir(status: u16, dados: &Value) -> String {
     // O Google também usa 400 para chave inválida.
-    let chave_invalida = dados["error"]["message"]
+    // O erro pode vir solto ou dentro de uma lista.
+    let raiz = if dados.is_array() { &dados[0] } else { dados };
+    let chave_invalida = raiz["error"]["message"]
         .as_str()
         .is_some_and(|m| m.contains("API key"));
     let texto = match status {
@@ -68,7 +70,8 @@ fn traduzir(status: u16, dados: &Value) -> String {
         500..=599 => "O Gemini está instável agora. Tente novamente.",
         _ => "O Gemini devolveu um erro inesperado.",
     };
-    texto.into()
+    // O código ajuda a diagnosticar sem expor o corpo da resposta.
+    format!("{texto} (código {status})")
 }
 
 fn interpretar(dados: &Value) -> Result<Resposta, String> {
