@@ -13,6 +13,24 @@ html {
   color-scheme: dark;
 }
 
+/* Painel: barra de rolagem fina e escura, foco visível e rolagem suave. */
+.painel,
+.painel * {
+  scrollbar-width: thin;
+  scrollbar-color: #404040 transparent;
+}
+
+.painel :focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .painel {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Vida própria: respiração, gestos, reações ao clique e movimentos de cada estado. */
 .respirar {
   animation: respirar 3.2s ease-in-out infinite;
