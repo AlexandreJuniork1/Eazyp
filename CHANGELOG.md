@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Removidos a API, o motor de IA em Python, o PostgreSQL e o Docker, que o aplicativo não usava.
+
 ## 0.3.0 (2026-12-22)
 
 - Atalho `Ctrl+Shift+Espaço` abre o campo de qualquer lugar.
