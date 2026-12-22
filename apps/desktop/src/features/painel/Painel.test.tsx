@@ -30,20 +30,25 @@ describe("Painel", () => {
 
   async function preencherEEnviar() {
     render(<Painel />);
-    escrever(/deseja alcançar/, "Criar um site de vendas");
-    escrever(/Cole ou escreva/, "Crie um site bonito");
+    escrever(/O que você quer/, "Criar um site de vendas");
+    escrever(/Seu rascunho/, "Crie um site bonito");
     fireEvent.click(screen.getByLabelText("Mais técnico"));
     enviar();
   }
 
-  it("mostra o resultado, avisa o mascote e substitui o original", async () => {
+  it("mostra o resultado, avisa o mascote e refaz com o ajuste", async () => {
     vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva...", perguntas: ["Qual o público?"] });
     await preencherEEnviar();
     expect(await screen.findByLabelText("Prompt melhorado")).toBeDefined();
     expect(screen.getByText("Qual o público?")).toBeDefined();
     expect(vi.mocked(avisarMascote).mock.calls).toEqual([["processando"], ["concluido"]]);
-    fireEvent.click(screen.getByRole("button", { name: "Substituir o original" }));
-    expect((screen.getByLabelText(/Cole ou escreva/) as HTMLTextAreaElement).value).toBe("Desenvolva...");
+    escrever(/Ajuste/, "mais curto");
+    fireEvent.click(screen.getByRole("button", { name: "Ajustar" }));
+    await waitFor(() =>
+      expect(vi.mocked(melhorar)).toHaveBeenLastCalledWith(
+        expect.objectContaining({ anterior: "Desenvolva...", ajuste: "mais curto" }),
+      ),
+    );
   });
 
   it("mostra o erro sem inventar resultado", async () => {
