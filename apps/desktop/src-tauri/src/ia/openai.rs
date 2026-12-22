@@ -64,7 +64,9 @@ fn traduzir(status: u16, dados: &Value) -> String {
         401 => "A OpenAI recusou a chave. Confira ou cadastre outra.",
         403 => "A OpenAI não permitiu o acesso desta conta ou região.",
         404 => "Modelo indisponível para a sua conta.",
-        429 if sem_credito => "A sua conta da OpenAI está sem créditos ou atingiu o limite de gasto.",
+        429 if sem_credito => {
+            "A sua conta da OpenAI está sem créditos ou atingiu o limite de gasto."
+        }
         429 => "Limite de uso atingido. Espere um pouco e tente de novo.",
         400 => "A OpenAI não aceitou o pedido.",
         500..=599 => "A OpenAI está instável agora. Tente novamente.",
