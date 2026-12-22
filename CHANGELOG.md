@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.3.0 (2026-12-22)
+
 - Atalho `Ctrl+Shift+Espaço` abre o campo de qualquer lugar.
 - A raposa volta ao lugar onde você a deixou.
 - Botão X para desistir de uma geração.
