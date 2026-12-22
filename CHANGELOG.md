@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- Gemini mais rápido (raciocínio curto e Flash-Lite como padrão) e contador de segundos.
 - Painel enxuto, com configuração na engrenagem, e instruções à IA baseadas em pesquisa com fontes.
 - Provedor Google Gemini, que tem plano gratuito.
 - Selos animados por estado, gestos ocasionais e reações variadas ao clique.
