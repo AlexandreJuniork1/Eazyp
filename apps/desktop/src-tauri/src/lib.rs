@@ -17,6 +17,10 @@ pub(crate) fn alternar_mascote(app: &AppHandle) {
         return;
     };
     let resultado = if janela.is_visible().unwrap_or(false) {
+        // O painel não fica sozinho na tela quando a raposa é escondida.
+        if let Some(painel) = app.get_webview_window(painel::JANELA_PAINEL) {
+            let _ = painel.hide();
+        }
         janela.hide()
     } else {
         janela.show()
