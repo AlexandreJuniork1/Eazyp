@@ -10,7 +10,6 @@ fn pedido() -> Pedido {
     Pedido {
         provedor: "anthropic".into(),
         modelo: "claude-opus-5-6".into(),
-        objetivo: "Vender bolos".into(),
         prompt: "Crie um site".into(),
         opcoes: vec!["Mais técnico".into()],
         anterior: None,
@@ -70,7 +69,7 @@ fn resposta(parada: &str, texto: &str) -> String {
 
 #[tokio::test]
 async fn envia_o_pedido_e_le_o_resultado() {
-    let texto = json!({ "prompt_melhorado": "Desenvolva...", "perguntas": [] }).to_string();
+    let texto = json!({ "prompt_melhorado": "Desenvolva..." }).to_string();
     let (url, recebido) = servidor(200, resposta("end_turn", &texto));
     let resultado = chamar(&url, "chave-falsa", &pedido()).await.unwrap();
     assert_eq!(resultado.prompt_melhorado, "Desenvolva...");
@@ -78,7 +77,7 @@ async fn envia_o_pedido_e_le_o_resultado() {
     assert!(requisicao.contains("claude-opus-5-6"));
     assert!(requisicao.contains("json_schema"));
     assert!(requisicao.contains("server-side-fallback-2026-07-01"));
-    assert!(requisicao.contains("Vender bolos"));
+    assert!(requisicao.contains("<pedido>"));
 }
 
 #[tokio::test]
@@ -141,7 +140,7 @@ fn resposta_openai(status: &str, parte: Value) -> String {
 
 #[tokio::test]
 async fn openai_envia_sem_armazenar_e_le_o_resultado() {
-    let texto = json!({ "prompt_melhorado": "Desenvolva...", "perguntas": [] }).to_string();
+    let texto = json!({ "prompt_melhorado": "Desenvolva..." }).to_string();
     let parte = json!({ "type": "output_text", "text": texto });
     let (url, recebido) = servidor(200, resposta_openai("completed", parte));
     let resultado = chamar(&url, "chave-falsa", &pedido_openai()).await.unwrap();
@@ -179,7 +178,7 @@ async fn gemini_envia_le_e_traduz() {
         modelo: "gemini-3.8-flash".into(),
         ..pedido()
     };
-    let texto = json!({ "prompt_melhorado": "Desenvolva...", "perguntas": [] }).to_string();
+    let texto = json!({ "prompt_melhorado": "Desenvolva..." }).to_string();
     let corpo = json!({
         "status": "completed",
         "steps": [{ "type": "model_output", "content": [{ "type": "text", "text": texto }] }]
