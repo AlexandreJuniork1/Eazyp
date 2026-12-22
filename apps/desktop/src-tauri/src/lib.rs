@@ -61,6 +61,8 @@ pub fn run() {
             if let Some(janela) = app.get_webview_window(JANELA) {
                 let _ = janela.show();
             }
+            // Quem abre o programa de novo quer usar: mostra o painel.
+            let _ = painel::abrir(app);
         }))
         .invoke_handler(tauri::generate_handler![
             tamanho::ajustar_tamanho,
@@ -68,12 +70,20 @@ pub fn run() {
             ia::salvar_chave,
             ia::remover_chave,
             ia::tem_chave,
-            ia::melhorar
+            ia::melhorar,
+            ia::abrir_site
         ])
         .setup(|app| {
             bandeja::criar(app)?;
             tamanho::aplicar(app.handle(), tamanho::carregar(app.handle()))?;
             mover_para(app.handle(), Canto::InferiorDireito);
+            // No primeiro uso o painel já abre, com o passo a passo da chave.
+            if ia::primeiro_uso() {
+                // Uma falha aqui não pode impedir o app de abrir.
+                if let Err(erro) = painel::abrir(app.handle()) {
+                    eprintln!("não foi possível abrir o painel: {erro}");
+                }
+            }
             Ok(())
         })
         // Alt+F4 oculta o mascote; para encerrar, use "Sair" na bandeja.
