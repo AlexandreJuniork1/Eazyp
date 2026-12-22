@@ -42,6 +42,23 @@
         "maximizable": false,
         "minimizable": false,
         "theme": "Light"
+      },
+      {
+        "label": "balao",
+        "title": "Eazyp",
+        "width": 240,
+        "height": 84,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "visible": false,
+        "focus": false,
+        "focusable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "minimizable": false
       }
     ],
     "security": {
