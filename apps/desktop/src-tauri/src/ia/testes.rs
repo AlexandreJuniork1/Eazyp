@@ -218,3 +218,17 @@ async fn gemini_tenta_de_novo_quando_o_servidor_falha() {
     assert!(recebido.recv().unwrap().contains("gemini-3.8-flash"));
     assert!(recebido.recv().unwrap().contains("gemini-3.5-flash-lite"));
 }
+
+#[tokio::test]
+async fn avisa_quando_nao_consegue_ler_a_resposta() {
+    for (provedor, modelo) in [("openai", "gpt-6.2-sol"), ("gemini", "gemini-3.8-flash")] {
+        let pedido = Pedido {
+            provedor: provedor.into(),
+            modelo: modelo.into(),
+            ..pedido()
+        };
+        let (url, _recebido) = servidor(200, "não é json".into());
+        let erro = chamar(&url, "x", &pedido).await.unwrap_err();
+        assert!(erro.contains("ler a resposta"), "{provedor}: {erro}");
+    }
+}
