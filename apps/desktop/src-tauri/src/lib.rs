@@ -1,7 +1,76 @@
-/// Inicializa o aplicativo desktop. Os recursos nativos entram a partir da Fase 2.
+mod bandeja;
+mod posicao;
+
+use tauri::{AppHandle, Manager, PhysicalPosition, WindowEvent};
+
+use posicao::Canto;
+
+const JANELA: &str = "mascote";
+const MARGEM: f64 = 16.0;
+
+/// Mostra o mascote se estiver oculto, e o oculta se estiver visível.
+pub(crate) fn alternar_mascote(app: &AppHandle) {
+    let Some(janela) = app.get_webview_window(JANELA) else {
+        return;
+    };
+    let resultado = if janela.is_visible().unwrap_or(false) {
+        janela.hide()
+    } else {
+        janela.show()
+    };
+    if let Err(erro) = resultado {
+        eprintln!("não foi possível alternar o mascote: {erro}");
+    }
+}
+
+/// Move o mascote para um canto da área útil (sem a barra de tarefas) do monitor atual.
+pub(crate) fn mover_para(app: &AppHandle, canto: Canto) {
+    let Some(janela) = app.get_webview_window(JANELA) else {
+        return;
+    };
+    let mover = || -> tauri::Result<()> {
+        let Some(monitor) = janela.current_monitor()?.or(janela.primary_monitor()?) else {
+            return Ok(());
+        };
+        let area = monitor.work_area();
+        let tamanho = janela.outer_size()?;
+        let (x, y) = posicao::no_canto(
+            canto,
+            (area.position.x, area.position.y),
+            (area.size.width, area.size.height),
+            (tamanho.width, tamanho.height),
+            (MARGEM * monitor.scale_factor()).round() as i32,
+        );
+        janela.set_position(PhysicalPosition::new(x, y))?;
+        janela.show()
+    };
+    if let Err(erro) = mover() {
+        eprintln!("não foi possível posicionar o mascote: {erro}");
+    }
+}
+
+/// Inicializa o aplicativo desktop: mascote no canto inferior direito e ícone na bandeja.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Uma segunda execução apenas traz o mascote já aberto, sem duplicar.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _pasta| {
+            if let Some(janela) = app.get_webview_window(JANELA) {
+                let _ = janela.show();
+            }
+        }))
+        .setup(|app| {
+            bandeja::criar(app)?;
+            mover_para(app.handle(), Canto::InferiorDireito);
+            Ok(())
+        })
+        // Alt+F4 oculta o mascote; para encerrar, use "Sair" na bandeja.
+        .on_window_event(|janela, evento| {
+            if let WindowEvent::CloseRequested { api, .. } = evento {
+                api.prevent_close();
+                let _ = janela.hide();
+            }
+        })
         .run(tauri::generate_context!())
         .expect("falha ao iniciar o Eazyp");
 }
