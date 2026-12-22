@@ -9,7 +9,6 @@ import { Configuracao } from "./Configuracao";
 import {
   dadoSensivel,
   esquema,
-  EXEMPLOS,
   EXTRAS,
   LIMITE_PROMPT,
   OPCOES,
@@ -51,8 +50,6 @@ export function Painel() {
   const [ajuste, setAjuste] = useState("");
   const ultimo = useRef<[Pedido, Extra] | null>(null);
   const [maisAjustes, setMaisAjustes] = useState(false);
-  // Exemplos e dica de voz são para quem está começando: somem depois do primeiro prompt.
-  const [novato, setNovato] = useState(() => !localStorage.getItem("ja_gerou"));
   const [alerta, setAlerta] = useState<{ dado: string; enviar: () => void } | null>(null);
   const [configurando, setConfigurando] = useState(false);
   const [chaveSalva, setChaveSalva] = useState(false);
@@ -64,7 +61,6 @@ export function Painel() {
     control,
     reset,
     getValues,
-    setValue,
     setFocus,
     formState: { errors },
   } = useForm<Pedido>({
@@ -160,8 +156,6 @@ export function Painel() {
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
       setResultado({ resposta: nova, pedido, antes: extra.anterior ? guardado?.resposta : undefined });
-      localStorage.setItem("ja_gerou", "1");
-      setNovato(false);
       setAjuste("");
       setSituacao({ texto: "Pronto." });
       avisarMascote("concluido");
@@ -196,11 +190,6 @@ export function Painel() {
   // Troca entre a versão atual e a anterior, sem gastar outra chamada.
   function voltar() {
     setResultado((r) => (r?.antes ? { ...r, resposta: r.antes, antes: r.resposta } : r));
-  }
-
-  function usarExemplo(exemplo: string) {
-    setValue("prompt", exemplo);
-    setFocus("prompt");
   }
 
   const chip = (opcao: string) => (
@@ -253,7 +242,7 @@ export function Painel() {
             aria-label="Seu pedido"
             aria-describedby={errors.prompt ? "prompt-erro" : undefined}
             aria-invalid={!!errors.prompt}
-            placeholder="Ex.: um app para barbearia"
+            placeholder="O que você precisa?"
             onKeyDown={(evento) => {
               // Enter envia, como num chat; Shift+Enter pula linha.
               if (evento.key === "Enter" && !evento.shiftKey) {
@@ -324,21 +313,6 @@ export function Painel() {
             {EXTRAS.map(chip)}
           </div>
         </div>
-        {novato && !rascunho && !resultado && (
-          <div data-tauri-drag-region className="entrar flex flex-wrap gap-1.5">
-            {EXEMPLOS.map((exemplo) => (
-              <button
-                key={exemplo}
-                type="button"
-                onClick={() => usarExemplo(exemplo)}
-                className="vidro rounded-full px-2.5 py-1 text-xs"
-              >
-                {exemplo}
-              </button>
-            ))}
-            <p className="vidro rounded-full px-2.5 py-1 text-xs">Prefere falar? Aperte Win+H.</p>
-          </div>
-        )}
       </form>
 
       <p
