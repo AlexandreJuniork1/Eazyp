@@ -12,7 +12,7 @@ const LUGARES: Record<NomeDoEnfeite, [number, number][]> = {
   coracoes: [[22, 30], [60, 16], [100, 30]],
   brilhos: [[16, 36], [62, 18], [122, 62]],
   estrelas: [[30, 30], [62, 16], [94, 30]],
-  gota: [[126, 66]],
+  gota: [[116, 66]],
 };
 
 export function Enfeite({ nome }: { nome: NomeDoEnfeite }) {
