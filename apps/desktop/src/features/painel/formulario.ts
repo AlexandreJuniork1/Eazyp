@@ -7,7 +7,6 @@ export const OPCOES = [
   "Mais técnico",
 ] as const;
 
-export const LIMITE_OBJETIVO = 1_000;
 export const LIMITE_PROMPT = 8_000;
 
 function campo(vazio: string, limite: number) {
@@ -15,8 +14,7 @@ function campo(vazio: string, limite: number) {
 }
 
 export const esquema = z.object({
-  objetivo: campo("Conte o que você deseja alcançar.", LIMITE_OBJETIVO),
-  prompt: campo("Cole ou escreva o seu prompt.", LIMITE_PROMPT),
+  prompt: campo("Escreva o seu pedido.", LIMITE_PROMPT),
   opcoes: z.array(z.enum(OPCOES)),
 });
 
