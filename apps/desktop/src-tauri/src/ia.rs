@@ -18,7 +18,7 @@ const URL_DA_API: &str = "https://api.anthropic.com";
 const SERVICO: &str = "Eazyp";
 /// Provedores e modelos oferecidos.
 const PROVEDORES: [(&str, [&str; 3]); 3] = [
-    ("gemini", ["gemini-3.8-flash", "gemini-helium", "gemini-4-hydrogen"]),
+    ("gemini", ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"]),
     ("openai", ["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6-luna"]),
     ("anthropic", ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]),
 ];
