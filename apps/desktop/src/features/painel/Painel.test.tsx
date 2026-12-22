@@ -18,32 +18,29 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const enviar = () => fireEvent.click(screen.getByRole("button", { name: "Melhorar meu pedido" }));
+const enviar = () => fireEvent.click(screen.getByRole("button", { name: "Gerar" }));
 const escrever = (rotulo: RegExp, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } });
 
 describe("Painel", () => {
-  it("pede os dois campos antes de enviar", async () => {
+  it("pede o texto antes de enviar", async () => {
     render(<Painel />);
     enviar();
-    expect(await screen.findByText("Conte o que você deseja alcançar.")).toBeDefined();
-    expect(screen.getByText("Cole ou escreva o seu prompt.")).toBeDefined();
+    expect(await screen.findByText("Escreva o seu pedido.")).toBeDefined();
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
   async function preencherEEnviar() {
     render(<Painel />);
-    escrever(/Seu objetivo/, "Criar um site de vendas");
-    escrever(/Seu pedido para a IA/, "Crie um site bonito");
+    escrever(/Seu pedido/, "Crie um site bonito");
     fireEvent.click(screen.getByLabelText("Mais técnico"));
     enviar();
   }
 
   it("mostra o resultado, avisa o mascote e refaz com o ajuste", async () => {
-    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva...", perguntas: ["Qual o público?"] });
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva..." });
     await preencherEEnviar();
     expect(await screen.findByLabelText("Prompt melhorado")).toBeDefined();
-    expect(screen.getByText("Qual o público?")).toBeDefined();
     expect(vi.mocked(avisarMascote).mock.calls).toEqual([["processando"], ["concluido"]]);
     escrever(/Ajuste/, "mais curto");
     fireEvent.click(screen.getByRole("button", { name: "Ajustar" }));
@@ -54,18 +51,10 @@ describe("Painel", () => {
     );
   });
 
-  it("preenche os dois campos com o exemplo", () => {
-    render(<Painel />);
-    fireEvent.click(screen.getByRole("button", { name: "Ver exemplo" }));
-    expect((screen.getByLabelText("Seu objetivo") as HTMLTextAreaElement).value).toBe("Vender mais cortes na barbearia");
-    expect((screen.getByLabelText("Seu pedido para a IA") as HTMLTextAreaElement).value).toBe("faz um post pro instagram");
-    expect(screen.queryByRole("button", { name: "Ver exemplo" })).toBeNull();
-  });
-
   it("desabilita o botão enquanto roda", async () => {
     vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
     await preencherEEnviar();
-    const botao = await screen.findByRole("button", { name: /Melhorando/ });
+    const botao = await screen.findByRole("button", { name: /Gerando/ });
     expect((botao as HTMLButtonElement).disabled).toBe(true);
   });
 
