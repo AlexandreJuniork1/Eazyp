@@ -1,9 +1,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { avisarMascote, melhorar } from "./ia";
 import { Painel } from "./Painel";
 import { Resultado } from "./Resultado";
 
-afterEach(cleanup);
+vi.mock("./ia", async (original) => ({
+  ...(await original<typeof import("./ia")>()),
+  melhorar: vi.fn(),
+  avisarMascote: vi.fn(),
+}));
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
 
 const enviar = () => fireEvent.click(screen.getByRole("button", { name: "Melhorar prompt" }));
 const escrever = (rotulo: RegExp, valor: string) =>
@@ -18,16 +28,30 @@ describe("Painel", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
-  it("não finge resultado enquanto a IA não está conectada", async () => {
+  async function preencherEEnviar() {
     render(<Painel />);
     escrever(/deseja alcançar/, "Criar um site de vendas");
     escrever(/Cole ou escreva/, "Crie um site bonito");
     fireEvent.click(screen.getByLabelText("Mais técnico"));
     enviar();
-    await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain("ainda não está conectada"),
-    );
+  }
+
+  it("mostra o resultado, avisa o mascote e substitui o original", async () => {
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva...", perguntas: ["Qual o público?"] });
+    await preencherEEnviar();
+    expect(await screen.findByLabelText("Prompt melhorado")).toBeDefined();
+    expect(screen.getByText("Qual o público?")).toBeDefined();
+    expect(vi.mocked(avisarMascote).mock.calls).toEqual([["processando"], ["concluido"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Substituir o original" }));
+    expect((screen.getByLabelText(/Cole ou escreva/) as HTMLTextAreaElement).value).toBe("Desenvolva...");
+  });
+
+  it("mostra o erro sem inventar resultado", async () => {
+    vi.mocked(melhorar).mockRejectedValue("Sem conexão com a Anthropic.");
+    await preencherEEnviar();
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Sem conexão"));
     expect(screen.queryByLabelText("Prompt melhorado")).toBeNull();
+    expect(vi.mocked(avisarMascote)).toHaveBeenLastCalledWith("erro");
   });
 });
 
