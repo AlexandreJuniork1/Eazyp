@@ -24,10 +24,13 @@ export function Mascote() {
     if (isTauri()) getCurrentWindow().startDragging().catch(console.error);
   }
 
-  /** Clique sem arrastar: a raposa reage. O painel abrirá aqui na Fase 3. */
-  function soltar() {
-    if (inicio.current) setPulando(true);
+  /** Clique sem arrastar: a raposa pula e o painel abre (ou fecha). */
+  function soltar(evento: PointerEvent) {
+    const clicou = inicio.current !== null && evento.button === 0;
     inicio.current = null;
+    if (!clicou) return;
+    setPulando(true);
+    if (isTauri()) invoke("alternar_painel").catch(console.error);
   }
 
   /** A roda do mouse aumenta (para cima) ou diminui a raposa. */
