@@ -25,7 +25,7 @@ function Passo({ numero, children }: { numero: number; children: ReactNode }) {
     <li className="flex gap-2">
       <span
         aria-hidden
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-blue-500 text-xs font-bold text-neutral-950"
+        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-neutral-950"
       >
         {numero}
       </span>
@@ -94,7 +94,7 @@ export function Configuracao(props: Props) {
             <button
               type="button"
               onClick={abrirPagina}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-500 py-2 font-semibold text-blue-300 hover:bg-blue-500/10"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/60 py-2 font-semibold text-white hover:bg-white/10"
             >
               <ExternalLink size={16} aria-hidden />
               Abrir página da chave
@@ -122,7 +122,7 @@ export function Configuracao(props: Props) {
             <button
               type="submit"
               disabled={!chave.trim()}
-              className="w-full rounded-lg bg-blue-500 py-2 font-semibold text-neutral-950 hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-white py-2 font-semibold text-neutral-950 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Salvar chave
             </button>
