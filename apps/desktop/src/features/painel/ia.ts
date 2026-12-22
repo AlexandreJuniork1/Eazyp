@@ -3,20 +3,45 @@ import { emit } from "@tauri-apps/api/event";
 import type { Estado } from "../mascote/estados";
 import type { Pedido } from "./formulario";
 
-/** Modelos da Anthropic oferecidos; o primeiro é o padrão. */
-export const MODELOS = [
-  { id: "claude-opus-5-6", nome: "Claude Opus 5.6 (melhor qualidade)" },
-  { id: "claude-sonnet-5-6", nome: "Claude Sonnet 5.6 (equilibrado)" },
-  { id: "claude-haiku-5-5", nome: "Claude Haiku 5.5 (mais barato)" },
+/** Provedores oferecidos; o primeiro modelo de cada um é o padrão. */
+export const PROVEDORES = [
+  {
+    id: "openai",
+    nome: "OpenAI",
+    site: "platform.openai.com",
+    modelos: [
+      { id: "gpt-6.2-sol", nome: "GPT-6.2 Sol (equilibrado)" },
+      { id: "gpt-6.3-astra", nome: "GPT-6.3 Astra (melhor qualidade)" },
+      { id: "gpt-6-luna", nome: "GPT-6 Luna (mais barato)" },
+    ],
+  },
+  {
+    id: "anthropic",
+    nome: "Anthropic",
+    site: "platform.claude.com",
+    modelos: [
+      { id: "claude-opus-5-6", nome: "Claude Opus 5.6 (melhor qualidade)" },
+      { id: "claude-sonnet-5-6", nome: "Claude Sonnet 5.6 (equilibrado)" },
+      { id: "claude-haiku-5-5", nome: "Claude Haiku 5.5 (mais barato)" },
+    ],
+  },
 ] as const;
 
+export type Provedor = (typeof PROVEDORES)[number];
+/** Preferência salva; o que for desconhecido vira o padrão. */
+export const acharProvedor = (id: string | null): Provedor =>
+  PROVEDORES.find((p) => p.id === id) ?? PROVEDORES[0];
+export const acharModelo = (provedor: Provedor, id: string | null): string =>
+  provedor.modelos.find((m) => m.id === id)?.id ?? provedor.modelos[0].id;
+
 export type Resposta = { prompt_melhorado: string; perguntas: string[] };
-export type PedidoCompleto = Pedido & { modelo: string; anterior?: string; ajuste?: string };
+export type PedidoCompleto = Pedido & { provedor: string; modelo: string; anterior?: string; ajuste?: string };
 
 export const melhorar = (pedido: PedidoCompleto) => invoke<Resposta>("melhorar", { pedido });
-export const temChave = () => invoke<boolean>("tem_chave");
-export const salvarChave = (chave: string) => invoke<void>("salvar_chave", { chave });
-export const removerChave = () => invoke<void>("remover_chave");
+export const temChave = (provedor: string) => invoke<boolean>("tem_chave", { provedor });
+export const salvarChave = (provedor: string, chave: string) =>
+  invoke<void>("salvar_chave", { provedor, chave });
+export const removerChave = (provedor: string) => invoke<void>("remover_chave", { provedor });
 
 /** Muda a cara da raposa conforme o andamento real da operação. */
 export function avisarMascote(estado: Estado) {
