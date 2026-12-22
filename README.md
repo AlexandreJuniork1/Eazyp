@@ -13,7 +13,7 @@
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python%203.12-111111">
 </p>
 
-> **Estado atual:** fundação do projeto (Fase 1). O aplicativo ainda não otimiza prompts.
+> **Estado atual:** mascote flutuante (Fase 2). O aplicativo ainda não otimiza prompts.
 
 ## Apresentação
 
@@ -22,12 +22,18 @@ e devolver instruções mais claras e completas, preservando a intenção origin
 
 ## Identidade visual
 
-Uma raposa arqueira minimalista e monocromática, com detalhes discretos de tecnologia. Ela vai
-flutuar sobre a área de trabalho e mudar de expressão conforme o estado da operação.
+Uma raposa arqueira minimalista e monocromática, com detalhes discretos de tecnologia. Ela
+flutua sobre a área de trabalho e tem uma expressão para cada estado da operação.
 
 ## Demonstração
 
-As capturas de tela serão adicionadas quando o mascote e o painel existirem.
+Expressões do mascote (arte usada pelo aplicativo, não são capturas de tela):
+
+| Neutro | Focado | Pensando | Processando | Concluído | Alerta | Erro | Dormindo |
+|---|---|---|---|---|---|---|---|
+| <img src="apps/desktop/src/assets/mascote/neutra.png" alt="Neutro" width="80"> | <img src="apps/desktop/src/assets/mascote/focada.png" alt="Focado" width="80"> | <img src="apps/desktop/src/assets/mascote/pensando.png" alt="Pensando" width="80"> | <img src="apps/desktop/src/assets/mascote/processando.png" alt="Processando" width="80"> | <img src="apps/desktop/src/assets/mascote/concluida.png" alt="Concluído" width="80"> | <img src="apps/desktop/src/assets/mascote/alerta.png" alt="Alerta" width="80"> | <img src="apps/desktop/src/assets/mascote/erro.png" alt="Erro" width="80"> | <img src="apps/desktop/src/assets/mascote/dormindo.png" alt="Dormindo" width="80"> |
+
+As capturas de tela serão adicionadas junto com o painel.
 
 ## Funcionalidades
 
@@ -35,10 +41,14 @@ As capturas de tela serão adicionadas quando o mascote e o painel existirem.
 
 - Estrutura do aplicativo desktop, da API e do motor de IA.
 - Verificação de disponibilidade (`/saude`) na API e no motor.
+- Mascote flutuante, transparente, sempre visível e arrastável.
+- Ícone na bandeja para mostrar, ocultar, mover para os cantos e sair.
+- Mascote dorme após 5 minutos parado e acorda com o mouse.
 
 **Planejadas**
 
-- Mascote flutuante, ícone na bandeja e atalhos globais.
+- Atalhos globais, tamanho configurável, lembrar a posição e iniciar com o Windows.
+- Ligar as demais expressões às operações de IA.
 - Painel de otimização de prompts.
 - Integração com OpenAI e Anthropic.
 - Histórico e configurações.
@@ -91,6 +101,9 @@ docker compose up -d --build
 npm --prefix apps/desktop run tauri dev
 ```
 
+Com o aplicativo aberto, clique no ícone da bandeja para ocultar ou mostrar a raposa; o botão
+direito abre o menu. `Alt+F4` apenas oculta: para encerrar, use **Sair**.
+
 Documentação da API: <http://127.0.0.1:3000/docs>.
 
 ## Testes
@@ -120,7 +133,7 @@ O instalador NSIS sai em `apps/desktop/src-tauri/target/release/bundle/nsis`.
 | Fase | Entrega | Situação |
 |---|---|---|
 | 1 | Fundação | Concluída |
-| 2 | Mascote flutuante | Planejada |
+| 2 | Mascote flutuante | Concluída |
 | 3 | Painel de prompts | Planejada |
 | 4 | Inteligência artificial | Planejada |
 | 5 | Persistência e histórico | Planejada |
