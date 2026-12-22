@@ -18,9 +18,15 @@ const URL_DA_API: &str = "https://api.anthropic.com";
 const SERVICO: &str = "Eazyp";
 /// Provedores e modelos oferecidos.
 const PROVEDORES: [(&str, [&str; 3]); 3] = [
-    ("gemini", ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"]),
+    (
+        "gemini",
+        ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-helium"],
+    ),
     ("openai", ["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6-luna"]),
-    ("anthropic", ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]),
+    (
+        "anthropic",
+        ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"],
+    ),
 ];
 const LIMITE_OBJETIVO: usize = 1_000;
 const LIMITE_PROMPT: usize = 8_000;
@@ -92,6 +98,32 @@ pub fn tem_chave(provedor: String) -> bool {
     entrada(&provedor).is_ok_and(|e| e.get_password().is_ok())
 }
 
+/// Página onde cada provedor cria a chave. A lista é fixa: a interface só escolhe o provedor.
+fn pagina_da_chave(provedor: &str) -> Result<&'static str, String> {
+    match provedor {
+        "gemini" => Ok("https://aistudio.google.com/apikey"),
+        "openai" => Ok("https://platform.openai.com/api-keys"),
+        "anthropic" => Ok("https://platform.claude.com/settings/keys"),
+        _ => Err("Provedor desconhecido.".into()),
+    }
+}
+
+#[tauri::command]
+pub fn abrir_site(provedor: String) -> Result<(), String> {
+    std::process::Command::new("explorer")
+        .arg(pagina_da_chave(&provedor)?)
+        .spawn()
+        .map(|_| ())
+        .map_err(|_| "Não foi possível abrir o navegador.".into())
+}
+
+/// Verdadeiro enquanto nenhuma chave foi cadastrada: é o primeiro uso.
+pub fn primeiro_uso() -> bool {
+    !PROVEDORES
+        .iter()
+        .any(|(nome, _)| tem_chave((*nome).to_string()))
+}
+
 #[tauri::command]
 pub async fn melhorar(pedido: Pedido) -> Result<Resposta, String> {
     let chave = entrada(&pedido.provedor)?
@@ -131,7 +163,10 @@ fn mensagem(pedido: &Pedido) -> String {
         pedido.prompt.trim()
     );
     if !pedido.opcoes.is_empty() {
-        texto += &format!("\n<preferencias>{}</preferencias>", pedido.opcoes.join(", "));
+        texto += &format!(
+            "\n<preferencias>{}</preferencias>",
+            pedido.opcoes.join(", ")
+        );
     }
     if let Some(anterior) = &pedido.anterior {
         texto += &format!("\n<versao_anterior>\n{anterior}\n</versao_anterior>");
