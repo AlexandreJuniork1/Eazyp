@@ -1,5 +1,7 @@
 # Pesquisa: como escrever e melhorar prompts (22/12/2026)
 
+> **Atualização de 2026-12-22:** as instruções em uso estão em `apps/desktop/src-tauri/src/ia.rs`. Elas não usam mais objetivo, `[preencher]` nem perguntas do Eazyp: pedido genérico manda a IA de destino perguntar. Esse comportamento é escolha do produto e ainda não foi medido.
+
 Só entram fontes que foram abertas. Os textos abaixo são paráfrases, não citações literais (ver seção 4).
 
 ## Fontes abertas
