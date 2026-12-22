@@ -21,3 +21,6 @@ __pycache__/
 
 # Pacote original de assets (fica fora do repositório)
 /PromptPet_Assets_Windows.zip
+
+# Instalador gerado localmente
+/instalador/
