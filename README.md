@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlexandreJuniork1/Eazyp/releases/latest"><b>⬇ Baixar o Eazyp para Windows</b></a>
+  <a href="https://github.com/AlexandreJuniork1/Eazyp/releases/latest/download/Eazyp-Instalador.exe"><b>⬇ Baixar o Eazyp para Windows</b></a>
 </p>
 
 ---
