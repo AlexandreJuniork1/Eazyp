@@ -59,6 +59,9 @@ export const removerChave = (provedor: string) => invoke<void>("remover_chave", 
 /** Abre no navegador a página onde se cria a chave do provedor. */
 export const abrirSite = (provedor: string) => invoke<void>("abrir_site", { provedor });
 
+/** Abre no navegador a IA onde a pessoa vai colar o prompt. */
+export const abrirIa = (ia: string) => invoke<void>("abrir_ia", { ia });
+
 /** Texto do erro; chave recém-criada costuma demorar a valer, então avisa. */
 export function mensagemDeErro(falha: unknown): string {
   const texto = String(falha);
