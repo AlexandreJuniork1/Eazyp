@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Configuracao } from "./Configuracao";
-import { abrirSite, avisarMascote, melhorar, PROVEDORES, salvarChave } from "./ia";
+import { abrirSite, avisarMascote, cancelar, melhorar, PROVEDORES, salvarChave } from "./ia";
 import { Painel } from "./Painel";
 import { Resultado } from "./Resultado";
 
@@ -11,6 +11,7 @@ vi.mock("./ia", async (original) => ({
   avisarMascote: vi.fn(),
   salvarChave: vi.fn(),
   abrirSite: vi.fn(),
+  cancelar: vi.fn(),
 }));
 
 afterEach(() => {
@@ -51,6 +52,24 @@ describe("Painel", () => {
     );
   });
 
+  it("cancela a geração sem mostrar erro nem reenviar", async () => {
+    let falhar: (motivo: string) => void = () => {};
+    vi.mocked(melhorar).mockReturnValue(new Promise((_, rejeitar) => (falhar = rejeitar)));
+    const agora = vi.spyOn(Date, "now").mockReturnValue(1000);
+    render(<Painel />);
+    escrever(/Seu pedido/, "Crie um site");
+    await act(async () => enviar());
+    agora.mockReturnValue(2000);
+    fireEvent.click(screen.getByRole("button", { name: /Cancelar/ }));
+    expect(cancelar).toHaveBeenCalledOnce();
+    await act(async () => falhar("cancelado"));
+    expect(screen.getByRole("status").textContent).toBe("");
+    expect(screen.getByRole("button", { name: "Gerar" })).toBeDefined();
+    expect(melhorar).toHaveBeenCalledOnce();
+    expect(vi.mocked(avisarMascote).mock.lastCall).toEqual(["neutro"]);
+    agora.mockRestore();
+  });
+
   it("Enter repetido durante a geração faz uma só chamada paga", async () => {
     vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
     render(<Painel />);
@@ -88,11 +107,11 @@ describe("Painel", () => {
     expect((screen.getByLabelText("Seu pedido") as HTMLTextAreaElement).value).toBe("");
   });
 
-  it("desabilita o botão enquanto roda", async () => {
+  it("troca a seta pelo X enquanto roda", async () => {
     vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
     await preencherEEnviar();
-    const botao = await screen.findByRole("button", { name: /Gerando/ });
-    expect((botao as HTMLButtonElement).disabled).toBe(true);
+    expect(await screen.findByRole("button", { name: /Cancelar/ })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Gerar" })).toBeNull();
   });
 
   it("avisa que chave nova pode demorar quando é recusada", async () => {
