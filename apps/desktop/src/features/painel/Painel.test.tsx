@@ -70,6 +70,43 @@ describe("Painel", () => {
     agora.mockRestore();
   });
 
+  it("avisa antes de enviar um CPF e só envia se a pessoa confirmar", async () => {
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva..." });
+    render(<Painel />);
+    escrever(/Seu pedido/, "meu CPF é 123.456.789-09");
+    await act(async () => enviar());
+    expect(melhorar).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Enviar assim mesmo" }));
+    });
+    expect(melhorar).toHaveBeenCalledOnce();
+  });
+
+  it("volta à versão anterior sem chamar a IA de novo", async () => {
+    vi.mocked(melhorar)
+      .mockResolvedValueOnce({ prompt_melhorado: "primeira" })
+      .mockResolvedValueOnce({ prompt_melhorado: "segunda" });
+    await preencherEEnviar();
+    fireEvent.click(await screen.findByRole("button", { name: "Refazer" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voltar à versão anterior" }));
+    expect(screen.getByText("primeira")).toBeDefined();
+    expect(melhorar).toHaveBeenCalledTimes(2);
+  });
+
+  it("manda os ajustes extras e oferece tentar de novo no erro", async () => {
+    vi.mocked(melhorar).mockRejectedValueOnce("Sem conexão.").mockResolvedValue({ prompt_melhorado: "ok" });
+    render(<Painel />);
+    escrever(/Seu pedido/, "um post");
+    fireEvent.click(screen.getByRole("button", { name: "Mais ajustes" }));
+    fireEvent.click(screen.getByLabelText("Mais curto"));
+    await act(async () => enviar());
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    });
+    expect(melhorar).toHaveBeenLastCalledWith(expect.objectContaining({ opcoes: ["Mais curto"] }));
+    expect(screen.getByLabelText("Prompt melhorado")).toBeDefined();
+  });
+
   it("Enter repetido durante a geração faz uma só chamada paga", async () => {
     vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
     render(<Painel />);
