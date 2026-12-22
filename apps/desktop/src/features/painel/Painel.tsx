@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Settings } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
-import { esquema, LIMITE_OBJETIVO, LIMITE_PROMPT, OPCOES, type Pedido } from "./formulario";
+import { esquema, LIMITE_PROMPT, OPCOES, type Pedido } from "./formulario";
 import {
   acharModelo,
   acharProvedor,
@@ -19,8 +19,6 @@ import { Resultado } from "./Resultado";
 
 const CAMPO =
   "w-full resize-none rounded-lg border border-neutral-600 bg-neutral-900 p-2 placeholder:text-neutral-500 focus:border-blue-500 aria-invalid:border-red-400";
-
-const EXEMPLO = { objetivo: "Vender mais cortes na barbearia", prompt: "faz um post pro instagram" };
 
 type Situacao = { texto: string; erro?: boolean };
 
@@ -38,16 +36,12 @@ export function Painel() {
   const {
     register,
     handleSubmit,
-    control,
-    setValue,
-    clearErrors,
     formState: { errors },
   } = useForm<Pedido>({
     resolver: zodResolver(esquema),
-    defaultValues: { objetivo: "", prompt: "", opcoes: [] },
+    defaultValues: { prompt: "", opcoes: [] },
   });
 
-  const [objetivo, rascunho] = useWatch({ control, name: ["objetivo", "prompt"] });
   const fimRef = useRef<HTMLDivElement>(null);
   const situacaoRef = useRef<HTMLParagraphElement>(null);
 
@@ -59,12 +53,11 @@ export function Painel() {
     if (situacao?.erro) situacaoRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [situacao]);
 
-  function verExemplo() {
-    setValue("objetivo", EXEMPLO.objetivo);
-    setValue("prompt", EXEMPLO.prompt);
-    clearErrors();
-    setSituacao(null);
-  }
+  // A janela fica pequena até haver o que mostrar: resultado ou configuração.
+  const alto = configurando || !!resposta;
+  useEffect(() => {
+    if (isTauri()) invoke("ajustar_painel", { alto })?.catch(console.error);
+  }, [alto]);
 
   // Esc esconde o painel; o que foi digitado continua ali na próxima abertura.
   useEffect(() => {
@@ -107,7 +100,7 @@ export function Painel() {
 
   async function pedir(pedido: Pedido, extra: { anterior?: string; ajuste?: string } = {}) {
     setOcupado(true);
-    setSituacao({ texto: "Melhorando o seu pedido. Costuma levar alguns segundos." });
+    setSituacao({ texto: "Gerando o seu prompt." });
     avisarMascote("processando");
     // Pedido novo não mostra o resultado do anterior; num ajuste, a versão atual continua na tela.
     if (!extra.anterior) setResposta(null);
@@ -131,36 +124,24 @@ export function Painel() {
     )();
 
   return (
-    <main className="painel h-screen overflow-y-auto bg-neutral-950 p-4 text-sm text-neutral-100">
-      <header className="mb-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-lg font-bold">Eazyp</h1>
-          <button
-            type="button"
-            aria-label="Configuração da IA"
-            aria-expanded={configurando}
-            title="Configuração da IA"
-            onClick={() => setConfigurando((aberta) => !aberta)}
-            className="rounded-md p-1 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100"
-          >
-            <Settings size={18} aria-hidden />
-          </button>
-        </div>
-        <p className="text-neutral-400">Transforma o seu pedido simples num pedido caprichado para a IA.</p>
-      </header>
-
+    <main className="painel h-screen overflow-y-auto bg-neutral-950 p-3 text-sm text-neutral-100">
       {configurando && (
-        <Configuracao
-          temChave={chaveSalva}
-          provedor={provedor}
-          modelo={modelo}
-          aoMudarProvedor={mudarProvedor}
-          aoMudarModelo={mudarModelo}
-          aoMudarChave={(tem) => {
-            setChaveSalva(tem);
-            if (tem) setConfigurando(false);
-          }}
-        />
+        <>
+          <button type="button" onClick={() => setConfigurando(false)} className="mb-2 text-xs text-blue-300 underline">
+            Voltar ao pedido
+          </button>
+          <Configuracao
+            temChave={chaveSalva}
+            provedor={provedor}
+            modelo={modelo}
+            aoMudarProvedor={mudarProvedor}
+            aoMudarModelo={mudarModelo}
+            aoMudarChave={(tem) => {
+              setChaveSalva(tem);
+              if (tem) setConfigurando(false);
+            }}
+          />
+        </>
       )}
 
       <div hidden={configurando}>
@@ -168,62 +149,25 @@ export function Painel() {
           onSubmit={handleSubmit((pedido) => pedir(pedido))}
           onChange={() => setSituacao(null)}
           noValidate
-          className="space-y-3"
+          className="space-y-2"
         >
-          <div>
-            <label htmlFor="objetivo" className="block font-semibold">
-              Seu objetivo
-            </label>
-            <p id="objetivo-ajuda" className="mb-1 text-xs text-neutral-400">
-              O resultado que você quer alcançar.
+          <textarea
+            id="prompt"
+            rows={3}
+            maxLength={LIMITE_PROMPT}
+            autoFocus
+            aria-label="Seu pedido"
+            aria-describedby={errors.prompt ? "prompt-erro" : undefined}
+            aria-invalid={!!errors.prompt}
+            placeholder="O que você quer? Ex.: um app para barbearia"
+            className={CAMPO}
+            {...register("prompt")}
+          />
+          {errors.prompt && (
+            <p id="prompt-erro" role="alert" className="text-red-400">
+              {errors.prompt.message}
             </p>
-            <textarea
-              id="objetivo"
-              rows={2}
-              maxLength={LIMITE_OBJETIVO}
-              autoFocus
-              aria-describedby={errors.objetivo ? "objetivo-ajuda objetivo-erro" : "objetivo-ajuda"}
-              aria-invalid={!!errors.objetivo}
-              placeholder={`Ex.: ${EXEMPLO.objetivo}`}
-              className={CAMPO}
-              {...register("objetivo")}
-            />
-            {errors.objetivo && (
-              <p id="objetivo-erro" role="alert" className="text-red-400">
-                {errors.objetivo.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="prompt" className="block font-semibold">
-              Seu pedido para a IA
-            </label>
-            <p id="prompt-ajuda" className="mb-1 text-xs text-neutral-400">
-              Escreva do seu jeito, como pediria à IA.
-            </p>
-            <textarea
-              id="prompt"
-              rows={4}
-              maxLength={LIMITE_PROMPT}
-              aria-describedby={errors.prompt ? "prompt-ajuda prompt-erro" : "prompt-ajuda"}
-              aria-invalid={!!errors.prompt}
-              placeholder={`Ex.: ${EXEMPLO.prompt}`}
-              className={CAMPO}
-              {...register("prompt")}
-            />
-            {errors.prompt && (
-              <p id="prompt-erro" role="alert" className="text-red-400">
-                {errors.prompt.message}
-              </p>
-            )}
-            {/* Só com os campos vazios, para nunca apagar o que a pessoa escreveu. */}
-            {!objetivo && !rascunho && (
-              <button type="button" onClick={verExemplo} className="text-xs text-blue-300 underline">
-                Ver exemplo
-              </button>
-            )}
-          </div>
+          )}
 
           <div role="group" aria-label="Estilo" className="flex flex-wrap gap-1.5">
             {OPCOES.map((opcao) => (
@@ -236,13 +180,24 @@ export function Painel() {
             ))}
           </div>
 
-          <button
-            type="submit"
-            disabled={ocupado}
-            className="w-full rounded-lg bg-blue-500 py-2.5 font-semibold text-neutral-950 hover:bg-blue-400 disabled:cursor-wait disabled:opacity-60"
-          >
-            {ocupado ? `Melhorando... ${segundos}s` : "Melhorar meu pedido"}
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={ocupado}
+              className="flex-1 rounded-lg bg-blue-500 py-2 font-semibold text-neutral-950 hover:bg-blue-400 disabled:cursor-wait disabled:opacity-60"
+            >
+              {ocupado ? `Gerando... ${segundos}s` : "Gerar"}
+            </button>
+            <button
+              type="button"
+              aria-label="Configuração da IA"
+              title="Configuração da IA"
+              onClick={() => setConfigurando(true)}
+              className="rounded-lg border border-neutral-600 px-2.5 text-neutral-400 hover:border-blue-500 hover:text-neutral-100"
+            >
+              <Settings size={18} aria-hidden />
+            </button>
+          </div>
         </form>
         <p
           ref={situacaoRef}
@@ -255,16 +210,6 @@ export function Painel() {
         {resposta && (
           <div ref={fimRef} className="mt-2 space-y-3">
             <Resultado key={resposta.prompt_melhorado} texto={resposta.prompt_melhorado} />
-            {resposta.perguntas.length > 0 && (
-              <div className="text-neutral-400">
-                <p>Para ficar ainda melhor, responda no campo abaixo:</p>
-                <ul aria-label="Perguntas" className="list-disc pl-5">
-                  {resposta.perguntas.map((pergunta) => (
-                    <li key={pergunta}>{pergunta}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
             {/* Um campo e um botão: vazio pede outra versão, preenchido aplica o ajuste. */}
             <div className="flex gap-2">
               <input
