@@ -82,6 +82,7 @@ pub fn run() {
             ia::tem_chave,
             ia::melhorar,
             ia::abrir_site,
+            ia::abrir_ia,
             ia::cancelar
         ])
         .setup(|app| {
