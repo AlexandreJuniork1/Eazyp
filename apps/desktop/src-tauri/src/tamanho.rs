@@ -24,7 +24,10 @@ pub fn limitar(lado: f64) -> f64 {
 }
 
 fn arquivo(app: &AppHandle) -> Option<PathBuf> {
-    app.path().app_config_dir().ok().map(|pasta| pasta.join("tamanho.txt"))
+    app.path()
+        .app_config_dir()
+        .ok()
+        .map(|pasta| pasta.join("tamanho.txt"))
 }
 
 /// Lê o último tamanho escolhido.
