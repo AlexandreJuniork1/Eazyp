@@ -39,8 +39,10 @@ Testes reais no aplicativo, com o Gemini gratuito (modelo Flash-Lite), sem edita
   <img src="docs/imagens/3-email.png" alt="Pedido simples de e-mail continua curto" width="270">
 </p>
 
-- **Pedido genérico** ("quero um app para barbearia"): o prompt diz o que você quer, chama um
-  especialista, lista pontos a considerar e manda **a sua IA fazer as perguntas**, uma por vez.
+- **Projeto ou trabalho complexo** (um app, um site, um currículo): o prompt diz o que você quer,
+  chama um especialista, lista pontos a considerar e o que entregar.
+- **Pedido genérico** ("quero um app para barbearia"): o prompt manda **a sua IA fazer as perguntas**
+  que faltam, uma por vez.
 - **Pedido completo** (um e-mail com dia, hora e motivo): vai direto, curto.
 
 Revise antes de usar: o texto é gerado por IA.
