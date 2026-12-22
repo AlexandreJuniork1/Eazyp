@@ -12,9 +12,13 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.24",
     "@tauri-apps/api": "^2",
+    "lucide-react": "^1.94.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.94.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
