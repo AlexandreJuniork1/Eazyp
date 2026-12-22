@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { reagirMascote } from "./ia";
 
 /** Mostra o prompt melhorado e permite copiá-lo. */
 export function Resultado({ texto }: { texto: string }) {
@@ -9,6 +10,7 @@ export function Resultado({ texto }: { texto: string }) {
     try {
       await navigator.clipboard.writeText(texto);
       setAviso("copiado");
+      reagirMascote("copiado");
     } catch {
       setAviso("falhou");
     }
@@ -20,20 +22,20 @@ export function Resultado({ texto }: { texto: string }) {
       {/* Altura limitada para o botão de copiar ficar sempre à vista. */}
       <p
         tabIndex={0}
-        className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-white/20 bg-black/25 p-3"
+        className="campo-vidro max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-lg p-3"
       >
         {texto}
       </p>
       <button
         type="button"
         onClick={copiar}
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-white py-2.5 font-semibold text-neutral-950 hover:bg-neutral-200"
+        className="botao-vidro flex w-full items-center justify-center gap-2 rounded-lg py-2.5 font-semibold"
       >
         {aviso === "copiado" ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
         {aviso === "copiado" ? "Copiado" : "Copiar"}
       </button>
       {aviso === "falhou" && (
-        <p role="alert" className="text-red-400">
+        <p role="alert" className="font-semibold">
           Não foi possível copiar. Selecione o texto e use Ctrl+C.
         </p>
       )}
