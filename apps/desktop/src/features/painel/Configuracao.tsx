@@ -18,14 +18,14 @@ const PAGINA_DA_CHAVE: Record<Provedor["id"], string> = {
   anthropic: "platform.claude.com",
 };
 
-const SELECAO = "w-full rounded-lg border border-neutral-600 bg-neutral-900 p-2";
+const SELECAO = "campo-vidro w-full rounded-lg p-2";
 
 function Passo({ numero, children }: { numero: number; children: ReactNode }) {
   return (
     <li className="flex gap-2">
       <span
         aria-hidden
-        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-neutral-950"
+        className="botao-vidro flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
       >
         {numero}
       </span>
@@ -80,7 +80,7 @@ export function Configuracao(props: Props) {
         <h2 className="text-base font-semibold">
           {temChave ? "Sua chave está salva" : gemini ? "Comece em 3 passos (grátis)" : "Comece em 3 passos"}
         </h2>
-        <p className="text-neutral-400">
+        <p className="text-white/80">
           {temChave
             ? `Usando ${provedor.nome}. Para trocar a chave, siga os passos.`
             : `A chave é uma senha que liga o Eazyp ao ${provedor.nome}.`}
@@ -94,12 +94,12 @@ export function Configuracao(props: Props) {
             <button
               type="button"
               onClick={abrirPagina}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/60 py-2 font-semibold text-white hover:bg-white/10"
+              className="botao-vidro flex w-full items-center justify-center gap-2 rounded-lg py-2 font-semibold"
             >
               <ExternalLink size={16} aria-hidden />
               Abrir página da chave
             </button>
-            <p className="select-all break-all text-xs text-neutral-400">{PAGINA_DA_CHAVE[provedor.id]}</p>
+            <p className="select-all break-all text-xs text-white/80">{PAGINA_DA_CHAVE[provedor.id]}</p>
           </Passo>
           <Passo numero={2}>
             <p>
@@ -122,7 +122,7 @@ export function Configuracao(props: Props) {
             <button
               type="submit"
               disabled={!chave.trim()}
-              className="w-full rounded-lg bg-white py-2 font-semibold text-neutral-950 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="botao-vidro w-full rounded-lg py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
             >
               Salvar chave
             </button>
@@ -131,18 +131,18 @@ export function Configuracao(props: Props) {
       </form>
 
       {erro && (
-        <p role="alert" className="text-red-400">
+        <p role="alert" className="font-semibold">
           {erro}
         </p>
       )}
-      <p className="text-xs text-neutral-400">{provedor.aviso}</p>
+      <p className="text-xs text-white/80">{provedor.aviso}</p>
 
-      <div className="flex justify-between gap-3 text-xs text-neutral-400">
+      <div className="flex justify-between gap-3 text-xs text-white/80">
         <button
           type="button"
           aria-expanded={outros}
           onClick={() => setOutros((aberto) => !aberto)}
-          className="underline hover:text-neutral-100"
+          className="underline hover:text-white"
         >
           Outros provedores
         </button>
@@ -150,7 +150,7 @@ export function Configuracao(props: Props) {
           <button
             type="button"
             onClick={() => aplicar(() => removerChave(provedor.id), false)}
-            className="underline hover:text-neutral-100"
+            className="underline hover:text-white"
           >
             Remover chave
           </button>
@@ -158,7 +158,7 @@ export function Configuracao(props: Props) {
       </div>
 
       {outros && (
-        <div className="space-y-2 rounded-lg border border-neutral-800 p-2">
+        <div className="space-y-2 rounded-lg border border-white/20 p-2">
           <label className="block space-y-1">
             <span>Provedor</span>
             <select
