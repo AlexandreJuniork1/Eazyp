@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::{INSTRUCOES, Pedido, Resposta, ler_resultado, mensagem};
+use super::{INSTRUCOES, Pedido, Resposta, falha_de_leitura, ler_resultado, mensagem};
 
 pub const URL_DA_API: &str = "https://generativelanguage.googleapis.com";
 const MODELO_RESERVA: &str = "gemini-3.5-flash-lite";
@@ -52,10 +52,11 @@ pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta,
                 }
             })?;
         let status = resposta.status().as_u16();
-        let dados: Value = resposta.json().await.unwrap_or(Value::Null);
         if status == 200 {
-            return interpretar(&dados);
+            return interpretar(&resposta.json().await.map_err(falha_de_leitura)?);
         }
+        // Num erro, corpo ilegível não pode impedir a nova tentativa.
+        let dados: Value = resposta.json().await.unwrap_or(Value::Null);
         let limite_de_outro_modelo = status == 429 && corpo["model"] != MODELO_RESERVA;
         let passageiro = (500..=599).contains(&status) || limite_de_outro_modelo;
         if tentativas >= TENTATIVAS || !passageiro {
