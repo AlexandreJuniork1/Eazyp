@@ -80,11 +80,11 @@ main.painel {
 
 /* Vida própria: respiração, gestos, reações ao clique e movimentos de cada estado. */
 .respirar {
-  animation: respirar 3.2s steps(12) infinite;
+  animation: respirar 3.2s ease-in-out 2;
 }
 
 .roncar {
-  animation: respirar 5.5s steps(10) infinite;
+  animation: respirar 5.5s ease-in-out 2;
 }
 
 .espiar {
@@ -133,7 +133,7 @@ main.painel {
 
 .selo-duvida,
 .selo-sono {
-  animation: flutuar 2.2s steps(8) infinite;
+  animation: flutuar 2.2s ease-in-out 3 both;
 }
 
 .selo-pontos {
