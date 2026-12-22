@@ -166,3 +166,35 @@ async fn openai_traduz_erros_e_recusa() {
     let texto = chamar(&url, "x", &pedido_openai()).await.unwrap_err();
     assert!(texto.contains("recusou"));
 }
+
+#[tokio::test]
+async fn gemini_envia_le_e_traduz() {
+    let gemini = Pedido {
+        provedor: "gemini".into(),
+        modelo: "gemini-3.8-flash".into(),
+        ..pedido()
+    };
+    let texto = json!({ "prompt_melhorado": "Desenvolva...", "perguntas": [] }).to_string();
+    let corpo = json!({
+        "status": "completed",
+        "steps": [{ "type": "model_output", "content": [{ "type": "text", "text": texto }] }]
+    });
+    let (url, recebido) = servidor(200, corpo.to_string());
+    let resultado = chamar(&url, "chave-falsa", &gemini).await.unwrap();
+    assert_eq!(resultado.prompt_melhorado, "Desenvolva...");
+    let requisicao = recebido.recv().unwrap();
+    assert!(requisicao.starts_with("POST /v1beta/interactions"));
+    assert!(requisicao.contains("x-goog-api-key: chave-falsa"));
+    assert!(requisicao.contains("\"store\":false"));
+
+    for (status, mensagem, trecho) in [
+        (400, "API key not valid", "recusou a chave"),
+        (429, "segredo", "Limite gratuito"),
+    ] {
+        let corpo = json!({ "error": { "message": mensagem } }).to_string();
+        let (url, _recebido) = servidor(status, corpo);
+        let erro = chamar(&url, "x", &gemini).await.unwrap_err();
+        assert!(erro.contains(trecho), "{status}: {erro}");
+        assert!(!erro.contains("segredo"));
+    }
+}
