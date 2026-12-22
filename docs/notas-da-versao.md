@@ -1,8 +1,9 @@
-Primeira versão de teste do Eazyp.
+**Novidades**
 
-**Já funciona:** a raposa flutuante, o painel e a melhoria de prompts com Gemini, OpenAI ou Anthropic.
+- Só um campo transparente por cima da sua tela: escreva e aperte Enter.
+- Pedido genérico vira um prompt completo, que manda a sua IA fazer as perguntas.
 
-**Você precisa de:** uma chave própria (a do Gemini tem plano gratuito), cadastrada no painel.
+**Você precisa de:** uma chave própria (a do Gemini tem plano gratuito), cadastrada na engrenagem.
 
 **Ainda não tem:** histórico.
 
