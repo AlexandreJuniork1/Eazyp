@@ -44,10 +44,12 @@ As capturas de tela serão adicionadas junto com o painel.
 - Mascote flutuante, transparente, sempre visível e arrastável.
 - Ícone na bandeja para mostrar, ocultar, mover para os cantos e sair.
 - Mascote dorme após 5 minutos parado e acorda com o mouse.
+- Tamanho ajustável pela roda do mouse ou pela bandeja, lembrado entre execuções.
+- Animações: respiração, piscada, espiada de lado, pulo no clique e reação ao mouse.
 
 **Planejadas**
 
-- Atalhos globais, tamanho configurável, lembrar a posição e iniciar com o Windows.
+- Atalhos globais, lembrar a posição e iniciar com o Windows.
 - Ligar as demais expressões às operações de IA.
 - Painel de otimização de prompts.
 - Integração com OpenAI e Anthropic.
@@ -102,7 +104,8 @@ npm --prefix apps/desktop run tauri dev
 ```
 
 Com o aplicativo aberto, clique no ícone da bandeja para ocultar ou mostrar a raposa; o botão
-direito abre o menu. `Alt+F4` apenas oculta: para encerrar, use **Sair**.
+direito abre o menu. `Alt+F4` apenas oculta: para encerrar, use **Sair**. Gire a roda do mouse sobre a raposa para
+aumentar ou diminuir.
 
 Documentação da API: <http://127.0.0.1:3000/docs>.
 
