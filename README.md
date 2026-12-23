@@ -18,6 +18,13 @@
 
 ---
 
+## 🎬 Veja em 90 segundos
+
+<p align="center">
+  <a href="docs/video/eazyp-tutorial.mp4"><img src="docs/imagens/video-capa.png" alt="Assistir ao tutorial em vídeo, com narração" width="640"></a>
+</p>
+<p align="center">Instalação, chave gratuita e primeiro pedido, com narração.</p>
+
 ## 😕 O problema
 
 Muita gente pede à IA "faz um post" e recebe um texto genérico. Faltou dizer para quem, para quê e
@@ -47,15 +54,34 @@ Testes reais no aplicativo, com o Gemini gratuito (modelo Flash-Lite), sem edita
 
 Revise antes de usar: o texto é gerado por IA.
 
-## 🚀 Instale em 3 passos
+## 🚀 Tutorial: do zero ao primeiro prompt
 
-1. Clique em **Baixar o Eazyp** e abra o `Eazyp-Instalador.exe`.
-   Se aparecer um aviso azul do Windows, clique em **Mais informações** e **Executar assim mesmo**
+Você precisa de Windows 10 ou 11, internet e uma conta Google. Não precisa instalar mais nada.
+
+### 1. Instalar
+
+1. Clique em **Baixar o Eazyp para Windows**, no topo desta página.
+2. Abra o `Eazyp-Instalador.exe`.
+3. Se aparecer um aviso azul do Windows, clique em **Mais informações** e **Executar assim mesmo**
    (o programa ainda não tem assinatura digital).
-2. O painel abre sozinho. Clique em **Abrir página da chave** e crie a sua chave gratuita do Gemini.
-3. Cole a chave, clique em **Salvar chave** e pronto.
+4. Siga o instalador. A raposa aparece na tela e o painel abre sozinho.
 
-Não precisa instalar mais nada. Problemas? Veja o [guia de instalação](docs/instalacao.md).
+### 2. Criar a chave gratuita (uma vez só)
+
+1. No painel, clique em **Abrir página da chave**.
+2. Entre com a sua conta Google, clique em **Create API key** e copie o código.
+3. Cole no campo e clique em **Salvar chave**.
+
+A chave é como uma senha: não envie para ninguém.
+
+### 3. Fazer o primeiro pedido
+
+1. Clique na raposa ou aperte `Ctrl+Shift+Espaço`.
+2. Escreva do seu jeito, por exemplo `quero um app para barbearia`, e aperte **Enter**.
+3. Clique em **Copiar**.
+4. Abra o Gemini, o ChatGPT ou o Claude e aperte `Ctrl+V`.
+
+Problemas? Veja o [guia de instalação](docs/instalacao.md).
 
 ## 🦊 Como usar
 
@@ -96,13 +122,14 @@ Também aceita chaves da OpenAI e da Anthropic (pagas), em **Outros provedores**
 ## 🗺️ O que vem por aí
 
 - Histórico dos seus pedidos.
-- Atalho no teclado e iniciar junto com o Windows.
+- Iniciar junto com o Windows.
 - Opção para desligar as animações pelo menu.
 
 ## 🛠️ Para desenvolvedores
 
 Tauri 2 (Rust), React 19, TypeScript e Tailwind 4, com testes em Vitest e `cargo test`.
 
+[Como o projeto foi construído](DOC.md) ·
 [Como rodar e compilar](docs/desenvolvimento.md) ·
 [Arquitetura](docs/arquitetura.md) ·
 [Decisões técnicas](docs/decisoes-tecnicas.md) ·
