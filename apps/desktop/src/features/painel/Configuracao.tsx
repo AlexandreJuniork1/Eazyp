@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   abrirSite,
   melhorar,
@@ -16,6 +16,8 @@ type Props = {
   modelo: string;
   aoMudarProvedor: (id: string) => void;
   aoMudarModelo: (modelo: string) => void;
+  /** A chave foi guardada, antes do teste: a tela continua aberta. */
+  aoSalvarChave: () => void;
   aoMudarChave: (tem: boolean) => void;
 };
 
@@ -44,7 +46,7 @@ function Passo({ numero, children }: { numero: number; children: ReactNode }) {
 
 /** Chave, provedor e modelo. A chave vai para o Windows e não volta para a tela. */
 export function Configuracao(props: Props) {
-  const { temChave, provedor, modelo, aoMudarProvedor, aoMudarModelo, aoMudarChave } = props;
+  const { temChave, provedor, modelo, aoMudarProvedor, aoMudarModelo, aoSalvarChave, aoMudarChave } = props;
   const [chave, setChave] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [testando, setTestando] = useState(false);
@@ -53,24 +55,43 @@ export function Configuracao(props: Props) {
   const gemini = provedor.id === "gemini";
   // Se o provedor mudar enquanto a chave é salva, a resposta atrasada não vale para o novo.
   const atual = useRef(provedor.id);
-  atual.current = provedor.id;
+  useEffect(() => {
+    atual.current = provedor.id;
+  }, [provedor.id]);
+  // Fechada a configuração, a resposta atrasada também não vale: outra instância pode estar aberta.
+  const montado = useRef(false);
+  const vigente = (dono: string) => montado.current && atual.current === dono;
+  const titulo = useRef<HTMLHeadingElement>(null);
+  const campoChave = useRef<HTMLInputElement>(null);
+
+  // Quem usa teclado ou leitor de tela precisa saber que a tela mudou.
+  useEffect(() => {
+    montado.current = true;
+    titulo.current?.focus();
+    return () => {
+      montado.current = false;
+    };
+  }, []);
 
   async function aplicar(acao: () => Promise<void>, tem: boolean) {
     setErro(null);
     const dono = provedor.id;
     try {
       await acao();
-      if (atual.current !== dono) return;
+      if (!vigente(dono)) return;
       setChave("");
+      // O botão "Remover chave" some: o foco vai para onde se cola a próxima.
+      if (!tem) campoChave.current?.focus();
       aoMudarChave(tem);
     } catch (falha) {
-      if (atual.current === dono) setErro(mensagemDeErro(falha));
+      if (vigente(dono)) setErro(mensagemDeErro(falha));
     }
   }
 
   // Guarda e já faz uma geração pequena: o problema aparece aqui, não no primeiro pedido.
   async function salvarETestar(limpa: string) {
     await salvarChave(provedor.id, limpa);
+    if (vigente(provedor.id)) aoSalvarChave();
     setTestando(true);
     try {
       await melhorar({ prompt: "teste", opcoes: [], provedor: provedor.id, modelo });
@@ -98,8 +119,11 @@ export function Configuracao(props: Props) {
 
   return (
     <section aria-label="Configuração da IA" className="space-y-3">
+      <p aria-live="polite" className="sr-only">
+        {testando ? "Testando a chave..." : ""}
+      </p>
       <div>
-        <h2 className="text-base font-semibold">
+        <h2 ref={titulo} id="titulo-configuracao" tabIndex={-1} className="text-base font-semibold">
           {temChave ? "Sua chave está salva" : gemini ? "Comece em 3 passos (grátis)" : "Comece em 3 passos"}
         </h2>
         <p className="text-white/80">
@@ -134,6 +158,7 @@ export function Configuracao(props: Props) {
               Cole a chave aqui
             </label>
             <input
+              ref={campoChave}
               id="chave"
               type="password"
               autoComplete="off"
