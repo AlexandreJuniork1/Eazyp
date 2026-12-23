@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.4.3 (2026-12-22)
+
 - O aviso de dado pessoal não envia mais o texto ao provedor anterior depois de uma troca, nem o texto antigo depois de uma correção.
 - Teclado e leitor de tela: o foco acompanha a troca de telas e o aviso de dado pessoal; a cópia, o teste da chave e a espera são anunciados.
 - A chave salva aparece como salva mesmo quando o teste dela falha.
