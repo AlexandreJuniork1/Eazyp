@@ -1,4 +1,4 @@
-//! Cálculo dos cantos da tela, em pixels físicos.
+//! Contas de posição na tela (mascote, painel e balão), em pixels físicos.
 
 /// Canto da área útil do monitor onde o mascote pode ficar.
 #[derive(Clone, Copy, Debug)]
