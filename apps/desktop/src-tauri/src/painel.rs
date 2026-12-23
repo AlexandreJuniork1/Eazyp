@@ -63,7 +63,7 @@ pub fn acompanhar(app: &AppHandle) {
         .get_webview_window(JANELA_PAINEL)
         .is_some_and(|painel| painel.is_visible().unwrap_or(false));
     if aberto && let Err(erro) = posicionar(app) {
-        eprintln!("não foi possível mover o painel: {erro}");
+        crate::registro::erro(format!("não foi possível mover o painel: {erro}"));
     }
 }
 
