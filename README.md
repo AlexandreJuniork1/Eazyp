@@ -21,9 +21,9 @@
 ## 🎬 Veja em 90 segundos
 
 <p align="center">
-  <a href="docs/video/eazyp-tutorial.mp4"><img src="docs/imagens/video-capa.png" alt="Assistir ao tutorial em vídeo, com narração" width="640"></a>
+  <a href="https://github.com/AlexandreJuniork1/Eazyp/raw/main/docs/video/eazyp-tutorial.mp4"><img src="docs/imagens/video-capa.png" alt="Assistir ao tutorial em vídeo, com narração" width="640"></a>
 </p>
-<p align="center">Instalação, chave gratuita e primeiro pedido, com narração.</p>
+<p align="center">Instalação, chave gratuita e primeiro pedido, com narração. Clique na imagem para baixar o vídeo (2 MB).</p>
 
 ## 😕 O problema
 
