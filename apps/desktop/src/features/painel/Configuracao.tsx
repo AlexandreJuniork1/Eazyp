@@ -197,8 +197,10 @@ export function Configuracao(props: Props) {
         {temChave && (
           <button
             type="button"
+            // Durante o teste, o sucesso dele marcaria como salva a chave recém-removida.
+            disabled={testando}
             onClick={() => aplicar(() => removerChave(provedor.id), false)}
-            className="underline hover:text-white"
+            className="underline hover:text-white disabled:cursor-wait disabled:opacity-50"
           >
             Remover chave
           </button>
