@@ -2,6 +2,15 @@
 
 ## Não lançado
 
+- O aviso de dado pessoal não envia mais o texto ao provedor anterior depois de uma troca, nem o texto antigo depois de uma correção.
+- Teclado e leitor de tela: o foco acompanha a troca de telas e o aviso de dado pessoal; a cópia, o teste da chave e a espera são anunciados.
+- A chave salva aparece como salva mesmo quando o teste dela falha.
+- O ajuste digitado durante a geração não é mais apagado.
+- Falha do Gerenciador de Credenciais é avisada como tal, em vez de pedir o cadastro da chave de novo.
+- Uma falha ao aplicar o tamanho da raposa não fecha mais o aplicativo ao abrir.
+- Os erros do aplicativo passam a ser gravados em `erros.log`, na pasta de registros do Eazyp.
+- As chaves do Gemini e da OpenAI não seguem mais redirecionamentos para outro endereço.
+
 ## 0.4.2 (2026-12-22)
 
 - A IA monta o prompt mesmo quando o pedido é uma saudação, em vez de responder.
