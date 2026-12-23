@@ -27,7 +27,7 @@ pub fn registrar(app: &AppHandle) {
                 .map_err(|e| e.to_string())
         });
     if let Err(erro) = resultado {
-        eprintln!("não foi possível ligar o atalho: {erro}");
+        crate::registro::erro(format!("não foi possível ligar o atalho: {erro}"));
     }
 }
 
@@ -45,6 +45,6 @@ fn usar(app: &AppHandle) {
         let _ = raposa.show();
     }
     if let Err(erro) = crate::painel::abrir(app) {
-        eprintln!("não foi possível abrir o painel: {erro}");
+        crate::registro::erro(format!("não foi possível abrir o painel: {erro}"));
     }
 }
