@@ -8,7 +8,7 @@ use super::*;
 
 fn pedido() -> Pedido {
     Pedido {
-        provedor: "anthropic".into(),
+        provedor: Provedor::Anthropic,
         modelo: "claude-opus-5-6".into(),
         prompt: "Crie um site".into(),
         opcoes: vec!["Mais técnico".into()],
@@ -123,7 +123,7 @@ fn a_chave_vai_e_volta_no_gerenciador_de_credenciais() {
 
 fn pedido_openai() -> Pedido {
     Pedido {
-        provedor: "openai".into(),
+        provedor: Provedor::OpenAi,
         modelo: "gpt-6.2-sol".into(),
         ..pedido()
     }
@@ -174,7 +174,7 @@ async fn openai_traduz_erros_e_recusa() {
 #[tokio::test]
 async fn gemini_envia_le_e_traduz() {
     let gemini = Pedido {
-        provedor: "gemini".into(),
+        provedor: Provedor::Gemini,
         modelo: "gemini-3.8-flash".into(),
         ..pedido()
     };
@@ -208,7 +208,7 @@ async fn gemini_envia_le_e_traduz() {
 #[tokio::test]
 async fn gemini_tenta_de_novo_quando_o_servidor_falha() {
     let gemini = Pedido {
-        provedor: "gemini".into(),
+        provedor: Provedor::Gemini,
         modelo: "gemini-3.8-flash".into(),
         ..pedido()
     };
@@ -221,14 +221,111 @@ async fn gemini_tenta_de_novo_quando_o_servidor_falha() {
 
 #[tokio::test]
 async fn avisa_quando_nao_consegue_ler_a_resposta() {
-    for (provedor, modelo) in [("openai", "gpt-6.2-sol"), ("gemini", "gemini-3.8-flash")] {
+    for (provedor, modelo) in [
+        (Provedor::OpenAi, "gpt-6.2-sol"),
+        (Provedor::Gemini, "gemini-3.8-flash"),
+    ] {
         let pedido = Pedido {
-            provedor: provedor.into(),
+            provedor,
             modelo: modelo.into(),
             ..pedido()
         };
         let (url, _recebido) = servidor(200, "não é json".into());
         let erro = chamar(&url, "x", &pedido).await.unwrap_err();
-        assert!(erro.contains("ler a resposta"), "{provedor}: {erro}");
+        assert!(erro.contains("ler a resposta"), "{provedor:?}: {erro}");
     }
+}
+
+#[test]
+fn valida_cada_limite_com_a_mensagem_certa() {
+    let recusa = |mudar: fn(&mut Pedido)| {
+        let mut invalido = pedido();
+        mudar(&mut invalido);
+        validar(&invalido).err()
+    };
+    let grande = Some("O texto é grande demais.".to_string());
+    assert_eq!(
+        recusa(|p| p.modelo = "gpt-6.2-sol".into()),
+        Some("Modelo desconhecido.".into())
+    );
+    assert_eq!(
+        recusa(|p| p.prompt = " \n ".into()),
+        Some("Escreva o seu pedido.".into())
+    );
+    assert_eq!(recusa(|p| p.prompt = "á".repeat(LIMITE_PROMPT)), None);
+    assert_eq!(recusa(|p| p.prompt = "a".repeat(LIMITE_PROMPT + 1)), grande);
+    assert_eq!(recusa(|p| p.ajuste = Some("a".repeat(LIMITE_AJUSTE))), None);
+    assert_eq!(
+        recusa(|p| p.ajuste = Some("a".repeat(LIMITE_AJUSTE + 1))),
+        grande
+    );
+    assert_eq!(
+        recusa(|p| p.anterior = Some("a".repeat(4 * LIMITE_PROMPT))),
+        None
+    );
+    assert_eq!(
+        recusa(|p| p.anterior = Some("a".repeat(4 * LIMITE_PROMPT + 1))),
+        grande
+    );
+    assert_eq!(recusa(|p| p.opcoes = vec!["a".into(); 20]), None);
+    assert_eq!(recusa(|p| p.opcoes = vec!["a".into(); 21]), grande);
+    assert_eq!(recusa(|p| p.opcoes = vec!["é".repeat(LIMITE_OPCAO)]), None);
+    assert_eq!(
+        recusa(|p| p.opcoes = vec!["a".repeat(LIMITE_OPCAO + 1)]),
+        grande
+    );
+}
+
+#[test]
+fn provedor_so_aceita_os_nomes_da_interface() {
+    for provedor in TODOS {
+        let lido: Provedor = serde_json::from_value(json!(provedor.nome())).unwrap();
+        assert_eq!(lido, provedor);
+    }
+    assert!(serde_json::from_value::<Provedor>(json!("outro")).is_err());
+}
+
+#[test]
+fn a_mensagem_leva_a_versao_anterior_e_o_ajuste() {
+    let mut refazer = pedido();
+    refazer.anterior = Some("versão um".into());
+    let sem_ajuste = mensagem(&refazer);
+    assert!(sem_ajuste.contains("<versao_anterior>\nversão um\n</versao_anterior>"));
+    assert!(sem_ajuste.ends_with("Escreva uma versão melhor que a anterior."));
+    assert!(!sem_ajuste.contains("<ajuste_pedido>"));
+
+    refazer.ajuste = Some("  \n ".into());
+    assert_eq!(mensagem(&refazer), sem_ajuste);
+
+    refazer.ajuste = Some("mais curto".into());
+    let com_ajuste = mensagem(&refazer);
+    assert!(com_ajuste.ends_with("<ajuste_pedido>\nmais curto\n</ajuste_pedido>"));
+    assert!(!com_ajuste.contains("Escreva uma versão melhor"));
+}
+
+#[tokio::test]
+async fn cancelar_solta_a_chamada_em_andamento() {
+    let aviso = tokio::sync::Notify::new();
+    // A chamada nunca termina: só o cancelamento encerra o teste. O aviso vem depois de a
+    // espera começar, porque `notify_waiters` não guarda nada para quem chega depois.
+    let (resposta, ()) = tokio::join!(ate_cancelar(std::future::pending(), &aviso), async {
+        tokio::task::yield_now().await;
+        aviso.notify_waiters();
+    });
+    assert_eq!(resposta.unwrap_err(), CANCELADO);
+}
+
+#[tokio::test]
+async fn haiku_vai_sem_modelo_reserva() {
+    let haiku = Pedido {
+        modelo: "claude-haiku-5-5".into(),
+        ..pedido()
+    };
+    let texto = json!({ "prompt_melhorado": "Desenvolva..." }).to_string();
+    let (url, recebido) = servidor(200, resposta("end_turn", &texto));
+    chamar(&url, "chave-falsa", &haiku).await.unwrap();
+    let requisicao = recebido.recv().unwrap();
+    assert!(requisicao.contains("claude-haiku-5-5"));
+    assert!(!requisicao.contains("server-side-fallback"));
+    assert!(!requisicao.contains("fallbacks"));
 }
