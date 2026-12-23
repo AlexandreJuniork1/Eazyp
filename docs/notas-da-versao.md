@@ -1,7 +1,8 @@
 **Novidades**
 
-- A IA monta o prompt mesmo quando você escreve uma saudação.
-- Painel mais fácil de ler sobre qualquer tela.
+- O aviso de dado pessoal não envia mais o texto antigo, nem ao provedor anterior.
+- Melhor uso com teclado e leitor de tela.
+- Erros de chave mais claros, e o app não fecha mais se o tamanho da raposa falhar.
 
 **Você precisa de:** uma chave própria (a do Gemini tem plano gratuito), cadastrada na engrenagem.
 
