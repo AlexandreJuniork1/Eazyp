@@ -24,6 +24,10 @@ export function Resultado({ texto }: { texto: string }) {
 
   return (
     <section aria-label="Prompt melhorado" data-tauri-drag-region className="space-y-2">
+      {/* Sempre montado: o leitor de tela só anuncia mudanças numa região que já existia. */}
+      <p aria-live="polite" className="sr-only">
+        {aviso === "copiado" ? "Copiado. Agora abra a sua IA e aperte Ctrl+V." : ""}
+      </p>
       <h2 data-tauri-drag-region className="font-semibold">Seu prompt</h2>
       {/* Altura limitada para o botão de copiar ficar sempre à vista. */}
       <p
