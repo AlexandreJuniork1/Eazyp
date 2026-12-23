@@ -50,7 +50,10 @@ export function Painel() {
   const [ajuste, setAjuste] = useState("");
   const ultimo = useRef<[Pedido, Extra] | null>(null);
   const [maisAjustes, setMaisAjustes] = useState(false);
-  const [alerta, setAlerta] = useState<{ dado: string; enviar: () => void } | null>(null);
+  // Guarda o pedido, não uma função: enviar usa o provedor e o modelo de agora.
+  const [alerta, setAlerta] = useState<{ dado: string; pedido: Pedido; extra: Extra } | null>(null);
+  const campoAjuste = useRef<HTMLInputElement>(null);
+  const corrigir = useRef<HTMLButtonElement>(null);
   const [configurando, setConfigurando] = useState(false);
   const [chaveSalva, setChaveSalva] = useState(false);
   const [provedor, setProvedor] = useState(() => acharProvedor(localStorage.getItem("provedor")));
@@ -105,10 +108,24 @@ export function Painel() {
       .catch(console.error);
   }, [provedor]);
 
+  // O aviso pede uma decisão e recebe o foco. Sem aviso, fechar a configuração o devolve ao
+  // pedido; um efeito só, porque `setFocus` é adiado e tomaria o foco do aviso.
+  const estavaConfigurando = useRef(false);
+  useEffect(() => {
+    const fechou = estavaConfigurando.current && !configurando;
+    estavaConfigurando.current = configurando;
+    if (configurando) return;
+    if (alerta) corrigir.current?.focus();
+    else if (fechou) setFocus("prompt");
+  }, [alerta, configurando, setFocus]);
+
   // Aberto pelo atalho ou pela raposa: o cursor já fica no campo.
   useEffect(() => {
     if (!isTauri()) return;
-    const ouvindo = listen("painel:aberto", () => setFocus("prompt"));
+    const ouvindo = listen("painel:aberto", () => {
+      if (estavaConfigurando.current) document.getElementById("titulo-configuracao")?.focus();
+      else setFocus("prompt");
+    });
     return () => {
       ouvindo.then((parar) => parar()).catch(console.error);
     };
@@ -122,6 +139,7 @@ export function Painel() {
   }, [ocupado]);
 
   function mudarProvedor(id: string) {
+    setAlerta(null);
     const novo = acharProvedor(id);
     setChaveSalva(false);
     setProvedor(novo);
@@ -130,6 +148,7 @@ export function Painel() {
   }
 
   function mudarModelo(novo: string) {
+    setAlerta(null); // o aviso era sobre o envio ao provedor anterior
     setModelo(novo);
     localStorage.setItem("modelo", novo); // só a preferência; a chave nunca fica aqui
   }
@@ -138,12 +157,14 @@ export function Painel() {
   function pedir(pedido: Pedido, extra: Extra = {}) {
     const dado = dadoSensivel(`${pedido.prompt} ${extra.ajuste ?? ""}`);
     if (!dado) return void enviar(pedido, extra);
-    setAlerta({ dado, enviar: () => void enviar(pedido, extra) });
+    setAlerta({ dado, pedido, extra });
   }
 
   async function enviar(pedido: Pedido, extra: Extra) {
     if (emAndamento.current) return;
     setAlerta(null);
+    // O botão acionado some ou muda: sem isto o foco cai no fundo da janela.
+    if (document.activeElement !== campoAjuste.current) setFocus("prompt");
     ultimo.current = [pedido, extra];
     emAndamento.current = true;
     inicio.current = Date.now();
@@ -156,7 +177,8 @@ export function Painel() {
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
       setResultado({ resposta: nova, pedido, antes: extra.anterior ? guardado?.resposta : undefined });
-      setAjuste("");
+      // Num ajuste, o que foi digitado durante a espera fica.
+      setAjuste((atual) => (extra.anterior && atual !== (extra.ajuste ?? "") ? atual : ""));
       setSituacao({ texto: "Pronto." });
       avisarMascote("concluido");
     } catch (falha) {
@@ -207,6 +229,7 @@ export function Painel() {
     setResultado(null);
     setSituacao(null);
     setAjuste("");
+    setAlerta(null);
     setFocus("prompt");
   }
 
@@ -269,7 +292,7 @@ export function Painel() {
               key="cancelar"
               type="button"
               onClick={desistir}
-              aria-label={`Cancelar (${segundos}s)`}
+              aria-label="Cancelar"
               title={`Cancelar (${segundos}s)`}
               className="botao-vidro flex size-8 shrink-0 items-center justify-center rounded-full"
             >
@@ -318,7 +341,7 @@ export function Painel() {
       <p
         role="status"
         className={
-          !situacao || situacao.texto === "Pronto."
+          !situacao || situacao.texto === "Pronto." || situacao.texto === "Chave salva."
             ? "sr-only"
             : `vidro entrar break-words rounded-2xl px-3 py-1.5 ${situacao.erro ? "font-semibold" : ""}`
         }
@@ -345,17 +368,28 @@ export function Painel() {
       )}
 
       {alerta && !configurando && (
-        <div role="alert" className="vidro-leitura entrar space-y-2 rounded-2xl p-3">
-          <p>O texto parece ter {alerta.dado}. Ele vai para o provedor de IA.</p>
+        <div
+          role="alertdialog"
+          aria-label="Dado pessoal no texto"
+          aria-describedby="aviso-de-dado"
+          className="vidro-leitura entrar space-y-2 rounded-2xl p-3"
+        >
+          <p id="aviso-de-dado">O texto parece ter {alerta.dado}. Ele vai para o provedor de IA.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={alerta.enviar} className="botao-vidro rounded-lg px-3 py-1">
+            <button
+              type="button"
+              onClick={() => enviar(alerta.pedido, alerta.extra)}
+              className="botao-vidro rounded-lg px-3 py-1"
+            >
               Enviar assim mesmo
             </button>
             <button
+              ref={corrigir}
               type="button"
               onClick={() => {
                 setAlerta(null);
-                setFocus("prompt");
+                if (dadoSensivel(alerta.extra.ajuste ?? "")) campoAjuste.current?.focus();
+                else setFocus("prompt");
               }}
               className="botao-vidro rounded-lg px-3 py-1"
             >
@@ -378,9 +412,15 @@ export function Painel() {
                 modelo={modelo}
                 aoMudarProvedor={mudarProvedor}
                 aoMudarModelo={mudarModelo}
+                aoSalvarChave={() => setChaveSalva(true)}
                 aoMudarChave={(tem) => {
                   setChaveSalva(tem);
-                  if (tem) setConfigurando(false);
+                  if (!tem) return;
+                  setConfigurando(false);
+                  // Só para o leitor de tela; um erro ou uma geração em andamento continuam na tela.
+                  setSituacao((atual) =>
+                    !atual || atual.texto === "Pronto." ? { texto: "Chave salva." } : atual,
+                  );
                 }}
               />
             </>
@@ -410,11 +450,15 @@ export function Painel() {
             {/* Um campo e um botão: vazio pede outra versão, preenchido aplica o ajuste. */}
             <div className="flex gap-2">
               <input
+                ref={campoAjuste}
                 aria-label="Ajuste"
                 placeholder="Quer mudar algo?"
                 maxLength={1000}
                 value={ajuste}
-                onChange={(e) => setAjuste(e.target.value)}
+                onChange={(e) => {
+                  setAjuste(e.target.value);
+                  setAlerta(null); // o texto avisado mudou
+                }}
                 onKeyDown={(e) => {
                   // Enter só envia com texto: sem querer, um Enter vazio faria outra chamada paga.
                   if (e.key === "Enter" && ajuste.trim()) {
@@ -427,6 +471,7 @@ export function Painel() {
               <button
                 type="button"
                 disabled={ocupado}
+                aria-label={ocupado ? "Gerando" : undefined}
                 onClick={() => refazer(ajuste)}
                 className="botao-vidro shrink-0 rounded-lg px-3 disabled:cursor-wait disabled:opacity-50"
               >
