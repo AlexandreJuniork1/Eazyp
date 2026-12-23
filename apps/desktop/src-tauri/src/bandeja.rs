@@ -101,7 +101,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
 
 fn redimensionar(app: &AppHandle, lado: f64) {
     if let Err(erro) = tamanho::aplicar(app, lado) {
-        eprintln!("não foi possível redimensionar o mascote: {erro}");
+        crate::registro::erro(format!("não foi possível redimensionar o mascote: {erro}"));
     }
 }
 
@@ -109,7 +109,7 @@ fn tratar_menu(app: &AppHandle, id: &str) {
     match id {
         "painel" => {
             if let Err(erro) = crate::painel::abrir(app) {
-                eprintln!("não foi possível abrir o painel: {erro}");
+                crate::registro::erro(format!("não foi possível abrir o painel: {erro}"));
             }
         }
         "alternar" => crate::alternar_mascote(app),
