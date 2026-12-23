@@ -108,7 +108,11 @@ async fn avisa_recusa_e_corte() {
 async fn recusa_entrada_invalida_antes_de_chamar() {
     let mut invalido = pedido();
     invalido.prompt = "a".repeat(LIMITE_PROMPT + 1);
-    assert!(chamar("http://127.0.0.1:9", "x", &invalido).await.is_err());
+    let erro = chamar("http://127.0.0.1:9", "x", &invalido)
+        .await
+        .unwrap_err();
+    // A mensagem exata: sem a validação, a conexão recusada também daria erro.
+    assert_eq!(erro, "O texto é grande demais.");
 }
 
 #[test]
