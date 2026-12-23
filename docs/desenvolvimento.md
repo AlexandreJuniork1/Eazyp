@@ -7,7 +7,7 @@ Quem só quer usar o Eazyp não precisa de nada daqui: veja [instalacao.md](inst
 ### Pré-requisitos
 
 - Node.js 24
-- Rust (via rustup)
+- Rust 1.94.1 ou mais novo (via rustup)
 - Visual Studio Build Tools 2022 com "Desenvolvimento para desktop com C++"
 - WebView2 (já vem no Windows 11)
 
