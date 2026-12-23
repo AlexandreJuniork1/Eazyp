@@ -16,25 +16,32 @@ jobs:
         working-directory: apps/desktop
     steps:
       - uses: actions/checkout@v4
+        with:
+          # O token de escrita não fica na configuração do git; o gh usa GH_TOKEN.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/desktop/src-tauri
           shared-key: windows-release
           save-if: false
       - name: Conferir se a tag bate com a versão do app
         shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           $versao = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
-          if ("v$versao" -ne "${{ github.ref_name }}") { throw "A tag ${{ github.ref_name }} não é v$versao" }
+          if ("v$versao" -ne $env:TAG) { throw "A tag $env:TAG não é v$versao" }
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: cargo test --release
+      - run: cargo test --release --locked
         working-directory: apps/desktop/src-tauri
       - run: npm run tauri build
       - name: Criar a versão com o instalador
