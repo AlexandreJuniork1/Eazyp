@@ -30,6 +30,8 @@ fn corpo(pedido: &Pedido) -> Value {
 pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     let cliente = reqwest::Client::builder()
         .timeout(Duration::from_secs(45))
+        // Sem redirecionamento: a chave nunca segue para outro endereço.
+        .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
     // Sobrecarga (5xx) e limite (429, contado por modelo) são comuns no plano gratuito:
