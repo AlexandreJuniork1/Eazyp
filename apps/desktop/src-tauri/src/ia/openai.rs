@@ -29,6 +29,8 @@ fn corpo(pedido: &Pedido) -> Value {
 pub async fn chamar(url: &str, chave: &str, pedido: &Pedido) -> Result<Resposta, String> {
     let cliente = reqwest::Client::builder()
         .timeout(LIMITE_ESPERA)
+        // Sem redirecionamento: a chave nunca segue para outro endereço.
+        .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "Não foi possível preparar a conexão.".to_string())?;
     let resposta = cliente
