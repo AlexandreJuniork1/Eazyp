@@ -9,7 +9,7 @@
 - Falha do Gerenciador de Credenciais é avisada como tal, em vez de pedir o cadastro da chave de novo.
 - Uma falha ao aplicar o tamanho da raposa não fecha mais o aplicativo ao abrir.
 - Os erros do aplicativo passam a ser gravados em `erros.log`, na pasta de registros do Eazyp.
-- As chaves do Gemini e da OpenAI não seguem mais redirecionamentos para outro endereço.
+- As chamadas ao Gemini e à OpenAI não seguem mais redirecionamentos, para a chave do Gemini não ir a outro endereço.
 
 ## 0.4.2 (2026-12-22)
 
