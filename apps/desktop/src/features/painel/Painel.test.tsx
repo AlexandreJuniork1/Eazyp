@@ -260,6 +260,44 @@ describe("Configuracao", () => {
     expect(abrirSite).toHaveBeenCalledWith("gemini");
   });
 
+  it("não deixa remover a chave enquanto o teste dela roda", async () => {
+    vi.mocked(salvarChave).mockResolvedValue(undefined);
+    vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
+    render(<Painel />);
+    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    escrever(/Cole a chave/, "abc123");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
+    });
+    const remover = screen.getByRole("button", { name: "Remover chave" });
+    expect((remover as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("ignora o teste que termina depois de a configuração fechar", async () => {
+    let concluir: (r: { prompt_melhorado: string }) => void = () => {};
+    vi.mocked(salvarChave).mockResolvedValue(undefined);
+    vi.mocked(melhorar).mockReturnValue(new Promise((ok) => (concluir = ok)));
+    const aoMudarChave = vi.fn();
+    const tela = render(
+      <Configuracao
+        temChave={false}
+        provedor={PROVEDORES[0]}
+        modelo={PROVEDORES[0].modelos[0].id}
+        aoMudarProvedor={vi.fn()}
+        aoMudarModelo={vi.fn()}
+        aoSalvarChave={vi.fn()}
+        aoMudarChave={aoMudarChave}
+      />,
+    );
+    escrever(/Cole a chave/, "abc123");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
+    });
+    tela.unmount();
+    await act(async () => concluir({ prompt_melhorado: "ok" }));
+    expect(aoMudarChave).not.toHaveBeenCalled();
+  });
+
   it("esconde os outros provedores até pedirem", () => {
     montar();
     expect(screen.queryByLabelText("Provedor")).toBeNull();
