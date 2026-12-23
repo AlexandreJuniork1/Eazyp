@@ -47,7 +47,7 @@ pub fn preparar(app: &AppHandle) {
         .set_ignore_cursor_events(true)
         .and_then(|()| janela.show())
     {
-        eprintln!("não foi possível preparar o balão: {erro}");
+        crate::registro::erro(format!("não foi possível preparar o balão: {erro}"));
     }
 }
 
@@ -69,7 +69,7 @@ pub fn alternar(app: &AppHandle) {
         .map_or(Ok(()), fs::create_dir_all)
         .and_then(|()| fs::write(&caminho, if novo { "1" } else { "0" }));
     if let Err(erro) = resultado {
-        eprintln!("não foi possível gravar as falas: {erro}");
+        crate::registro::erro(format!("não foi possível gravar as falas: {erro}"));
     }
 }
 
@@ -78,7 +78,7 @@ pub fn calar(app: &AppHandle) {
     if FALANDO.swap(false, Ordering::SeqCst)
         && let Err(erro) = app.emit_to(JANELA_BALAO, "balao:calar", ())
     {
-        eprintln!("não foi possível calar o balão: {erro}");
+        crate::registro::erro(format!("não foi possível calar o balão: {erro}"));
     }
 }
 
