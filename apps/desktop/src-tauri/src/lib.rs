@@ -1,3 +1,6 @@
+//! Eazyp: uma raposa na área de trabalho abre um campo que transforma um pedido curto em um
+//! prompt completo. Aqui ficam a inicialização, os comandos e os eventos das janelas.
+
 mod atalho;
 mod balao;
 mod bandeja;
@@ -5,6 +8,7 @@ mod ia;
 mod lugar;
 mod painel;
 mod posicao;
+mod registro;
 mod tamanho;
 
 use tauri::{AppHandle, Manager, PhysicalPosition, WindowEvent};
@@ -30,7 +34,7 @@ pub(crate) fn alternar_mascote(app: &AppHandle) {
         janela.show()
     };
     if let Err(erro) = resultado {
-        eprintln!("não foi possível alternar o mascote: {erro}");
+        registro::erro(format!("não foi possível alternar o mascote: {erro}"));
     }
 }
 
@@ -56,7 +60,7 @@ pub(crate) fn mover_para(app: &AppHandle, canto: Canto) {
         janela.show()
     };
     if let Err(erro) = mover() {
-        eprintln!("não foi possível posicionar o mascote: {erro}");
+        registro::erro(format!("não foi possível posicionar o mascote: {erro}"));
     }
 }
 
@@ -86,12 +90,17 @@ pub fn run() {
             ia::cancelar
         ])
         .setup(|app| {
+            // Primeiro de tudo, para as falhas seguintes ficarem registradas.
+            registro::definir(app.handle());
             // Antes do painel do primeiro uso, para o balão nunca tomar o lugar dele.
             balao::preparar(app.handle());
             bandeja::criar(app)?;
             // Lido antes de redimensionar, que já move a janela.
             let salvo = lugar::carregar(app.handle());
-            tamanho::aplicar(app.handle(), tamanho::carregar(app.handle()))?;
+            // Falhar no tamanho não pode impedir o app de abrir.
+            if let Err(erro) = tamanho::aplicar(app.handle(), tamanho::carregar(app.handle())) {
+                registro::erro(format!("não foi possível aplicar o tamanho: {erro}"));
+            }
             let restaurada = salvo
                 .is_some_and(|posicao| lugar::restaurar(app.handle(), posicao).unwrap_or(false));
             if !restaurada {
@@ -102,7 +111,7 @@ pub fn run() {
             if ia::primeiro_uso() {
                 // Uma falha aqui não pode impedir o app de abrir.
                 if let Err(erro) = painel::abrir(app.handle()) {
-                    eprintln!("não foi possível abrir o painel: {erro}");
+                    registro::erro(format!("não foi possível abrir o painel: {erro}"));
                 }
             }
             Ok(())
