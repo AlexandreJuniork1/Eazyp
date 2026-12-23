@@ -47,7 +47,7 @@ fn gravar(app: &AppHandle, lado: f64) {
         .map_or(Ok(()), fs::create_dir_all)
         .and_then(|()| fs::write(&caminho, lado.to_string()));
     if let Err(erro) = resultado {
-        eprintln!("não foi possível gravar o tamanho: {erro}");
+        crate::registro::erro(format!("não foi possível gravar o tamanho: {erro}"));
     }
 }
 
