@@ -82,6 +82,70 @@ describe("Painel", () => {
     expect(melhorar).toHaveBeenCalledOnce();
   });
 
+  async function avisoDeCpf() {
+    render(<Painel />);
+    escrever(/Seu pedido/, "meu CPF é 123.456.789-09");
+    await act(async () => enviar());
+  }
+
+  it("leva o foco a Corrigir e devolve ao pedido", async () => {
+    await avisoDeCpf();
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Corrigir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Corrigir" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Seu pedido")));
+  });
+
+  it("voltar da configuração sem trocar nada mantém o foco no aviso", async () => {
+    await avisoDeCpf();
+    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao pedido" }));
+    await act(() => new Promise((ok) => setTimeout(ok, 10)));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Corrigir" }));
+  });
+
+  it("trocar o provedor descarta o aviso sem enviar nada", async () => {
+    await avisoDeCpf();
+    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: /Comece em 3 passos/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Outros provedores" }));
+    fireEvent.change(screen.getByLabelText("Provedor"), { target: { value: "openai" } });
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao pedido" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(melhorar).not.toHaveBeenCalled();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Seu pedido")));
+    localStorage.clear();
+  });
+
+  it("não apaga o ajuste digitado durante a geração", async () => {
+    let concluir: (r: { prompt_melhorado: string }) => void = () => {};
+    vi.mocked(melhorar)
+      .mockResolvedValueOnce({ prompt_melhorado: "primeira" })
+      .mockReturnValue(new Promise((ok) => (concluir = ok)));
+    await preencherEEnviar();
+    const refazer = await screen.findByRole("button", { name: "Refazer" });
+    refazer.focus();
+    fireEvent.click(refazer);
+    expect(screen.getByRole("button", { name: "Gerando" })).toBeDefined();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Seu pedido")));
+    escrever(/Ajuste/, "em tópicos");
+    await act(async () => concluir({ prompt_melhorado: "segunda" }));
+    expect((screen.getByLabelText("Ajuste") as HTMLInputElement).value).toBe("em tópicos");
+  });
+
+  it("chave salva com teste que falha já aparece como salva", async () => {
+    vi.mocked(salvarChave).mockResolvedValue(undefined);
+    vi.mocked(melhorar).mockRejectedValue("Sem conexão.");
+    render(<Painel />);
+    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    escrever(/Cole a chave/, "abc123");
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
+    });
+    expect(screen.getByRole("button", { name: "Remover chave" })).toBeDefined();
+    expect(screen.getByRole("alert").textContent).toContain("A chave foi salva");
+  });
+
   it("volta à versão anterior sem chamar a IA de novo", async () => {
     vi.mocked(melhorar)
       .mockResolvedValueOnce({ prompt_melhorado: "primeira" })
@@ -175,6 +239,7 @@ describe("Configuracao", () => {
         modelo={PROVEDORES[0].modelos[0].id}
         aoMudarProvedor={vi.fn()}
         aoMudarModelo={vi.fn()}
+        aoSalvarChave={vi.fn()}
         aoMudarChave={vi.fn()}
       />,
     );
