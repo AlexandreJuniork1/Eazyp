@@ -111,7 +111,6 @@ Lista completa em [CHANGELOG.md](CHANGELOG.md).
 
 ## 12. Pendências
 
-- Ao fechar o resultado sem mudar o pedido, o cursor não volta para o campo.
 - O instalador não tem assinatura digital.
 - Histórico de pedidos e iniciar junto com o Windows.
 - Licença ainda não definida.
