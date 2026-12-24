@@ -230,7 +230,8 @@ export function Painel() {
     setSituacao(null);
     setAjuste("");
     setAlerta(null);
-    setFocus("prompt");
+    // `setFocus` não acha o campo logo depois de um `reset()`.
+    document.getElementById("prompt")?.focus();
   }
 
   return (
