@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+## 0.4.4 (2026-12-24)
+
 - Ao fechar o resultado, o cursor volta para o campo do pedido.
 
 ## 0.4.3 (2026-12-22)
