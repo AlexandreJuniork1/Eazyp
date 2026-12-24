@@ -203,9 +203,12 @@ describe("Painel", () => {
   it("o X fecha o resultado e limpa o campo", async () => {
     vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva..." });
     await preencherEEnviar();
-    fireEvent.click(await screen.findByRole("button", { name: "Fechar resultado" }));
+    const fechar = await screen.findByRole("button", { name: "Fechar resultado" });
+    fechar.focus(); // pelo teclado o foco está no botão, que some no clique
+    fireEvent.click(fechar);
     expect(screen.queryByLabelText("Prompt melhorado")).toBeNull();
     expect((screen.getByLabelText("Seu pedido") as HTMLTextAreaElement).value).toBe("");
+    expect(document.activeElement).toBe(screen.getByLabelText("Seu pedido"));
   });
 
   it("troca a seta pelo X enquanto roda", async () => {
