@@ -2,6 +2,8 @@
 
 ## Não lançado
 
+- Ao fechar o resultado, o cursor volta para o campo do pedido.
+
 ## 0.4.3 (2026-12-22)
 
 - O aviso de dado pessoal não envia mais o texto ao provedor anterior depois de uma troca, nem o texto antigo depois de uma correção.
