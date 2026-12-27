@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eazyp: escreva uma frase, receba o prompt completo</title>
+<meta name="description" content="App gratuito para Windows que transforma um pedido curto num prompt completo para ChatGPT, Gemini ou Claude.">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="canonical" href="https://alexandrejuniork1.github.io/Eazyp/">
+<link rel="icon" href="imagens/icone.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://alexandrejuniork1.github.io/Eazyp/">
+<meta property="og:title" content="Eazyp: escreva uma frase, receba o prompt completo">
+<meta property="og:description" content="App gratuito para Windows que transforma um pedido curto num prompt completo para ChatGPT, Gemini ou Claude.">
+<meta property="og:image" content="https://alexandrejuniork1.github.io/Eazyp/imagens/compartilhar.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fontes/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="container topo">
+  <a class="marca" href="./">Eazyp</a>
+  <nav aria-label="Nesta página">
+    <a class="extra" href="#como-usar">Como usar</a>
+    <a href="#instalacao">Instalação</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+</header>
+
+<main id="conteudo">
+  <section class="container abertura">
+    <div class="chamada">
+      <h1>Escreva uma frase. A raposa monta o pedido.</h1>
+      <p>O Eazyp transforma um pedido curto num prompt completo, pronto para colar no ChatGPT, no Gemini ou no Claude.</p>
+      <div class="acao">
+        <a class="botao" href="https://github.com/AlexandreJuniork1/Eazyp/releases/latest/download/Eazyp-Instalador.exe">Baixar para Windows</a>
+        <p class="muted">Gratuito, para Windows 10 e 11.</p>
+        <p class="so-celular muted">O Eazyp é instalado no computador. Abra esta página nele para baixar.</p>
+      </div>
+    </div>
+
+    <div class="cena">
+      <div class="cena-raposa quadro reticula">
+        <p class="balao">“quero um app para barbearia”</p>
+        <img src="imagens/raposa.webp" width="680" height="958" alt="Raposa arqueira de capuz, mascote do Eazyp" fetchpriority="high">
+      </div>
+      <div class="cena-prompt quadro escuro">
+        <img src="imagens/painel-barbearia-resultado.webp" width="720" height="975" alt="Painel do Eazyp com o pedido “quero um app para barbearia” e o prompt completo que ele gerou, com o botão Copiar">
+        <p class="fala"><img src="imagens/rosto-concluida.webp" width="216" height="216" alt=""> “Flecha no alvo.”</p>
+      </div>
+      <svg class="flecha" viewBox="0 0 170 44" aria-hidden="true" focusable="false">
+        <path d="M30 18H128V4l38 18-38 18V26H30L18 40H4l10-18L4 4h14z" fill="var(--color-accent)" stroke="var(--color-ink)" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="container secao" aria-labelledby="t-testes">
+    <div class="cabeca">
+      <h2 id="t-testes">Ela completa o que faltou dizer.</h2>
+      <p class="muted">Testes reais no aplicativo, com o Gemini gratuito, sem editar as respostas.</p>
+    </div>
+    <div class="testes">
+      <figure class="teste quadro">
+        <blockquote class="pedido">“quero um app para barbearia”</blockquote>
+        <div class="resposta escuro">
+          <p>Eu quero desenvolver um aplicativo para barbearia. Atue como um especialista em desenvolvimento de produtos digitais, UX/UI e gestão para o setor de barbearias e beleza. Considere: o modelo de negócio (agendamento, comissões, vendas de produtos); a jornada do usuário tanto para clientes quanto para barbeiros […]</p>
+        </div>
+        <figcaption>Pedido vago. O prompt chama um especialista, lista o que considerar e manda a sua IA perguntar o que falta.</figcaption>
+      </figure>
+      <figure class="teste quadro">
+        <blockquote class="pedido">“escreva um e-mail curto pedindo ao meu chefe para sair mais cedo na sexta, as 16h, por causa de uma consulta”</blockquote>
+        <div class="resposta escuro">
+          <p>Escreva um e-mail curto e profissional para o meu chefe pedindo para sair mais cedo na sexta-feira, às 16h, devido a uma consulta médica.</p>
+        </div>
+        <figcaption>Pedido que já diz tudo. O prompt continua curto.</figcaption>
+      </figure>
+    </div>
+    <p class="nota muted">O texto é gerado por IA. Revise antes de usar.</p>
+  </section>
+
+  <section class="container uso" id="como-usar" aria-labelledby="t-uso">
+    <div class="cabeca"><h2 id="t-uso">Clique, escreva, cole.</h2></div>
+    <ol class="tira">
+      <li class="quadro">
+        <div class="arte reticula"><img class="rosto" src="imagens/rosto-neutra.webp" width="216" height="216" alt="" loading="lazy"></div>
+        <p>Clique na raposa ou aperte <kbd>Ctrl+Shift+Espaço</kbd>. O campo abre por cima do que você estiver fazendo.</p>
+      </li>
+      <li class="quadro">
+        <div class="arte"><img src="imagens/painel-barbearia-campo.webp" width="720" height="234" alt="Campo do Eazyp com o pedido digitado e as opções Mais objetivo, Mais detalhado e Mais técnico" loading="lazy"></div>
+        <p>Escreva do seu jeito e aperte <kbd>Enter</kbd>.</p>
+      </li>
+      <li class="quadro">
+        <div class="arte escuro"><img src="imagens/painel-copiar.webp" width="720" height="428" alt="Prompt pronto no painel, com o botão Copiar" loading="lazy"></div>
+        <p>Copie o prompt e cole na IA que você já usa.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="escuro secao" id="instalacao" aria-labelledby="t-instalar">
+    <div class="container instalar">
+      <h2 id="t-instalar">Do download ao primeiro pedido.</h2>
+      <figure>
+        <video controls preload="none" playsinline poster="imagens/video-capa.webp" width="960" height="540" aria-label="Tutorial do Eazyp em vídeo">
+          <source src="video/eazyp-tutorial.mp4" type="video/mp4">
+          <a href="video/eazyp-tutorial.mp4">Baixar o vídeo</a>
+        </video>
+        <figcaption>Veja a instalação, a chave e o primeiro pedido em 90 segundos, com narração.</figcaption>
+      </figure>
+      <ol class="passos">
+        <li><h3>Instale</h3><p>Abra o Eazyp-Instalador.exe. Se aparecer um aviso azul do Windows, clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>: o programa ainda não tem assinatura digital.</p></li>
+        <li><h3>Crie a chave gratuita</h3><p>O painel abre a página do Google. Entre com a sua conta, clique em <b lang="en">Create API key</b>, copie e cole no Eazyp. É uma vez só.</p></li>
+        <li><h3>Peça</h3><p>Escreva a primeira frase.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="container secao duvidas" id="duvidas" aria-labelledby="t-duvidas">
+    <h2 id="t-duvidas">O que você precisa saber.</h2>
+    <dl>
+      <div><dt>Quanto custa?</dt><dd>O Eazyp é gratuito e funciona com o plano gratuito do Gemini, que tem limites de uso. Também aceita chaves pagas da OpenAI e da Anthropic.</dd></div>
+      <div><dt>Para onde vai o que eu escrevo?</dt><dd>Direto para o provedor que você escolher. Não há servidor do Eazyp nem histórico. No plano gratuito do Gemini, o Google pode usar e ler o que você enviar: não mande dados pessoais ou sigilosos.</dd></div>
+      <div><dt>Onde fica a minha chave?</dt><dd>No Gerenciador de Credenciais do Windows, no seu computador.</dd></div>
+      <div><dt>E se o Windows bloquear sem me deixar continuar?</dt><dd>O Controle Inteligente de Aplicativos está ligado. Ele não aceita programas sem assinatura digital, e o Eazyp ainda não tem uma.</dd></div>
+      <div><dt>Quem pode usar?</dt><dd>Os termos da API do Gemini exigem 18 anos ou mais.</dd></div>
+    </dl>
+  </section>
+
+  <section class="container" aria-labelledby="t-final">
+    <div class="final quadro reticula">
+      <div>
+        <h2 id="t-final">Qual é o seu próximo pedido?</h2>
+        <a class="botao" href="https://github.com/AlexandreJuniork1/Eazyp/releases/latest/download/Eazyp-Instalador.exe">Baixar para Windows</a>
+      </div>
+      <img src="imagens/raposa.webp" width="680" height="958" alt="" loading="lazy">
+    </div>
+  </section>
+</main>
+
+<footer class="container rodape">
+  <p>Eazyp, feito por Alexandre Junior.</p>
+  <nav aria-label="Links do projeto">
+    <a href="https://github.com/AlexandreJuniork1/Eazyp">Código no GitHub</a>
+    <a href="https://github.com/AlexandreJuniork1/Eazyp/blob/main/docs/instalacao.md">Guia de instalação</a>
+    <a href="https://github.com/AlexandreJuniork1/Eazyp/blob/main/CHANGELOG.md">Histórico de versões</a>
+  </nav>
+</footer>
+<script>
+// Segura a animação da flecha até a cena aparecer. Sem JavaScript, ela roda ao carregar.
+(() => {
+  const cena = document.querySelector(".cena");
+  if (!("IntersectionObserver" in window)) return;
+  cena.classList.add("espera");
+  const olho = new IntersectionObserver((itens) => {
+    if (!itens.some((i) => i.isIntersecting)) return;
+    cena.classList.remove("espera");
+    olho.disconnect();
+  }, { threshold: 1 });
+  olho.observe(cena.querySelector(".flecha"));
+})();
+</script>
+</body>
+</html>
