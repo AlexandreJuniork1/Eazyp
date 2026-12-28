@@ -18,7 +18,14 @@
 
 ---
 
-## 🎬 Veja em 90 segundos
+## 🎬 Trailer
+
+<p align="center">
+  <a href="https://github.com/AlexandreJuniork1/Eazyp/raw/main/docs/video/eazyp-trailer.mp4"><img src="docs/imagens/trailer-capa.png" alt="Assistir ao trailer do Eazyp, com narração" width="640"></a>
+</p>
+<p align="center">O Eazyp em 27 segundos, com narração. Clique na imagem para baixar o vídeo (4 MB).</p>
+
+## 📺 Tutorial em 90 segundos
 
 <p align="center">
   <a href="https://github.com/AlexandreJuniork1/Eazyp/raw/main/docs/video/eazyp-tutorial.mp4"><img src="docs/imagens/video-capa.png" alt="Assistir ao tutorial em vídeo, com narração" width="640"></a>
