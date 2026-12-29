@@ -9,6 +9,7 @@ import {
   dadoSensivel,
   esquema,
   EXTRAS,
+  lerSobre,
   LIMITE_PROMPT,
   OPCOES,
   type Pedido,
@@ -220,7 +221,9 @@ export function Painel() {
     // Pedido novo não mostra o resultado do anterior; num ajuste, a versão atual continua na tela.
     if (!extra.anterior) setResultado(null);
     try {
-      const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
+      // Lido na hora: "Tentar de novo" não reenvia um perfil já apagado.
+      const sobre = lerSobre() || undefined;
+      const nova = await melhorar({ ...pedido, ...extra, sobre, provedor: provedor.id, modelo });
       setResultado({ resposta: nova, pedido, antes: extra.anterior ? guardado?.resposta : undefined });
       // Num ajuste, o que foi digitado durante a espera fica.
       setAjuste((atual) => (extra.anterior && atual !== (extra.ajuste ?? "") ? atual : ""));
