@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowUp, Settings, TriangleAlert, X } from "lucide-react";
+import { ArrowUp, ScanEye, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Configuracao } from "./Configuracao";
@@ -23,11 +23,13 @@ import {
   melhorar,
   mensagemDeErro,
   mostrarPainel,
+  recortar,
   reagirMascote,
   temChave,
   type Alvo,
   type Resposta,
 } from "./ia";
+import { Imagem, IMAGEM_PRONTA, PEDIDO_DA_IMAGEM } from "./Imagem";
 import { Resultado } from "./Resultado";
 
 const CAMPO = "campo-vidro w-full rounded-lg p-2 placeholder:text-white/70";
@@ -35,8 +37,8 @@ const CAMPO = "campo-vidro w-full rounded-lg p-2 placeholder:text-white/70";
 const AVISO_DE_DIGITACAO_MS = 2_000;
 
 type Situacao = { texto: string; erro?: boolean };
-type Resultante = { resposta: Resposta; pedido: Pedido; antes?: Resposta };
-type Extra = { anterior?: string; ajuste?: string };
+type Resultante = { resposta: Resposta; pedido: Pedido; antes?: Resposta; imagem?: string };
+type Extra = { anterior?: string; ajuste?: string; imagem?: string };
 
 /** Painel de prompts: envia o pedido à IA e mostra o resultado. */
 export function Painel() {
@@ -52,6 +54,8 @@ export function Painel() {
   const [ocupado, setOcupado] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [ajuste, setAjuste] = useState("");
+  // Só a do campo; a que gerou o resultado anda com ele.
+  const [imagem, setImagem] = useState<string>();
   const ultimo = useRef<[Pedido, Extra] | null>(null);
   const [maisAjustes, setMaisAjustes] = useState(false);
   // Guarda o pedido, não uma função: enviar usa o provedor e o modelo de agora.
@@ -221,7 +225,12 @@ export function Painel() {
     if (!extra.anterior) setResultado(null);
     try {
       const nova = await melhorar({ ...pedido, ...extra, provedor: provedor.id, modelo });
-      setResultado({ resposta: nova, pedido, antes: extra.anterior ? guardado?.resposta : undefined });
+      setResultado({
+        resposta: nova,
+        pedido,
+        antes: extra.anterior ? guardado?.resposta : undefined,
+        imagem: extra.imagem,
+      });
       // Num ajuste, o que foi digitado durante a espera fica.
       setAjuste((atual) => (extra.anterior && atual !== (extra.ajuste ?? "") ? atual : ""));
       setSituacao({ texto: "Pronto." });
@@ -241,6 +250,28 @@ export function Painel() {
     }
   }
 
+  async function marcarTela() {
+    try {
+      const nova = await recortar();
+      if (nova) trocarImagem(nova);
+    } catch (falha) {
+      setSituacao({ texto: String(falha) }); // sem "Tentar de novo", que reenviaria o pedido
+    }
+  }
+
+  // Um aviso ou um erro na tela era sobre o envio com a imagem anterior.
+  function trocarImagem(nova?: string) {
+    setImagem(nova);
+    setAlerta(null);
+    setSituacao(nova ? { texto: IMAGEM_PRONTA } : null);
+    ultimo.current = null;
+    setFocus("prompt"); // o botão em uso pode ter sumido
+    if (nova) return;
+    // Tirar descarta de verdade: nem Refazer a manda de novo.
+    setResultado((r) => r && { ...r, imagem: undefined });
+    if (getValues("prompt") === PEDIDO_DA_IMAGEM) setValue("prompt", "");
+  }
+
   function desistir() {
     // Um clique duplo na seta cairia aqui e jogaria fora o pedido recém-enviado.
     if (Date.now() - inicio.current < 500) return;
@@ -253,7 +284,7 @@ export function Painel() {
     if (!resultado) return;
     pedir(
       { prompt: resultado.pedido.prompt, opcoes: getValues("opcoes") },
-      { anterior: resultado.resposta.prompt_melhorado, ajuste: textoDoAjuste },
+      { anterior: resultado.resposta.prompt_melhorado, ajuste: textoDoAjuste, imagem: resultado.imagem },
     );
   }
 
@@ -274,6 +305,9 @@ export function Painel() {
   // Fecha o resultado e volta ao campo limpo, sem apagar um texto novo já digitado.
   function fechar() {
     if (getValues("prompt").trim() === resultado?.pedido.prompt) reset();
+    // Uma imagem nova, ainda não enviada, fica como o texto novo.
+    if (imagem === resultado?.imagem) setImagem(undefined);
+    ultimo.current = null;
     setResultado(null);
     setSituacao(null);
     setAjuste("");
@@ -288,7 +322,10 @@ export function Painel() {
       <div ref={conteudo} data-tauri-drag-region className="flex flex-col gap-2">
       {/* Só o campo e a seta. O resto aparece quando há o que mostrar. */}
       <form
-        onSubmit={handleSubmit((pedido) => pedir(pedido))}
+        onSubmit={(evento) => {
+          if (imagem && !getValues("prompt").trim()) setValue("prompt", PEDIDO_DA_IMAGEM);
+          return handleSubmit((pedido) => pedir(pedido, { imagem }))(evento);
+        }}
         onChange={() => {
           // Digitar durante a geração não apaga o status da espera.
           if (!emAndamento.current) setSituacao(null);
@@ -327,6 +364,16 @@ export function Painel() {
           />
           <button
             type="button"
+            aria-label="Marcar um pedaço da tela"
+            title="Marcar um pedaço da tela"
+            disabled={ocupado}
+            onClick={marcarTela}
+            className="rounded-full p-2 text-white opacity-30 transition-opacity hover:bg-white/20 focus-visible:opacity-100 group-hover:opacity-90"
+          >
+            <ScanEye size={16} aria-hidden />
+          </button>
+          <button
+            type="button"
             aria-label="Configuração da IA"
             title="Configuração da IA"
             onClick={() => setConfigurando(true)}
@@ -359,6 +406,7 @@ export function Painel() {
             </button>
           )}
         </div>
+        {imagem && <Imagem imagem={imagem} ocupado={ocupado} aoTirar={() => trocarImagem()} />}
         {errors.prompt && (
           <p id="prompt-erro" role="alert" className="vidro w-fit rounded-full px-3 py-1">
             {errors.prompt.message}
@@ -390,7 +438,7 @@ export function Painel() {
       <p
         role="status"
         className={
-          !situacao || situacao.texto === "Pronto." || situacao.texto === "Chave salva."
+          !situacao || ["Pronto.", "Chave salva.", IMAGEM_PRONTA].includes(situacao.texto)
             ? "sr-only"
             : `vidro entrar break-words rounded-2xl px-3 py-1.5 ${situacao.erro ? "font-semibold" : ""}`
         }
