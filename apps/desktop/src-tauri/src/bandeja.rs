@@ -2,10 +2,12 @@
 
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle};
+use tauri::{App, AppHandle, Manager, Wry};
 
 use crate::posicao::Canto;
 use crate::tamanho;
+
+struct TeclasDaFlechada(Vec<CheckMenuItem<Wry>>);
 
 /// Cria o ícone da bandeja. É por ele que o mascote volta depois de oculto.
 pub fn criar(app: &App) -> tauri::Result<()> {
@@ -43,6 +45,20 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         crate::balao::ligado(),
         None::<&str>,
     )?;
+    // Uma marcada por vez, como botões de rádio.
+    let teclas = crate::flechada::TECLAS
+        .iter()
+        .enumerate()
+        .map(|(indice, (id, nome))| {
+            let marcada = indice == crate::flechada::tecla_atual();
+            CheckMenuItem::with_id(app, *id, *nome, true, marcada, None::<&str>)
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let flechada = Submenu::new(app, "Tecla da Flechada", true)?;
+    for tecla in &teclas {
+        flechada.append(tecla)?;
+    }
+    app.manage(TeclasDaFlechada(teclas));
     let separador = PredefinedMenuItem::separator(app)?;
     let sair = item("sair", "Sair")?;
     let menu = Menu::with_items(
@@ -52,6 +68,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
             &alternar,
             &posicao,
             &tamanhos,
+            &flechada,
             &falas,
             &separador,
             &sair,
@@ -74,7 +91,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         ] {
             estados.append(&item(&format!("estado-{nome}"), nome)?)?;
         }
-        menu.insert(&estados, 5)?;
+        menu.insert(&estados, 6)?;
     }
 
     let mut bandeja = TrayIconBuilder::new()
@@ -123,6 +140,13 @@ fn tratar_menu(app: &AppHandle, id: &str) {
         "tam-g" => redimensionar(app, tamanho::GRANDE),
         "tam-e" => redimensionar(app, tamanho::ENORME),
         "sair" => app.exit(0),
+        tecla if tecla.starts_with("flechada-") => {
+            crate::flechada::trocar_tecla(app, tecla);
+            // O Windows marca o item clicado; aqui vale a tecla que ficou de fato.
+            for (indice, item) in app.state::<TeclasDaFlechada>().0.iter().enumerate() {
+                let _ = item.set_checked(indice == crate::flechada::tecla_atual());
+            }
+        }
         #[cfg(debug_assertions)]
         outro => {
             if let Some(estado) = outro.strip_prefix("estado-") {
