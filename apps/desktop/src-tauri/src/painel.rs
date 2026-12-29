@@ -23,10 +23,31 @@ pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
     posicionar(app)?;
     // O painel tem prioridade: nada de balão por cima dele.
     crate::balao::calar(app);
+    crate::memoria::descansar(app, JANELA_PAINEL, false);
     painel.show()?;
     painel.set_focus()?;
     // Leva o cursor para o campo, para já sair digitando.
     painel.emit("painel:aberto", ())
+}
+
+/// Esconde o painel e o põe para descansar. Todo caminho que fecha o painel passa por aqui.
+pub fn esconder(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(painel) = app.get_webview_window(JANELA_PAINEL) {
+        painel.hide()?;
+        crate::memoria::descansar(app, JANELA_PAINEL, true);
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub fn esconder_painel(app: AppHandle) -> Result<(), String> {
+    esconder(&app).map_err(|e| e.to_string())
+}
+
+/// Chamado pela interface quando a Flechada precisa de uma decisão da pessoa.
+#[tauri::command]
+pub fn mostrar_painel(app: AppHandle) -> Result<(), String> {
+    abrir(&app).map_err(|e| e.to_string())
 }
 
 /// Coloca o painel ao lado da raposa.
@@ -109,7 +130,7 @@ pub fn alternar_painel(app: AppHandle) -> Result<(), String> {
         return Ok(());
     };
     let resultado = if painel.is_visible().map_err(|e| e.to_string())? {
-        painel.hide()
+        esconder(&app)
     } else {
         abrir(&app)
     };
