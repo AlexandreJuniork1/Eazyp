@@ -84,6 +84,6 @@ export function avisarMascote(estado: Estado) {
 }
 
 /** Conta à raposa o que a pessoa está fazendo, sem mudar o estado da operação. */
-export function reagirMascote(reacao: "digitando" | "copiado") {
+export function reagirMascote(reacao: "digitando" | "copiado" | "conquista") {
   if (isTauri()) emit("mascote:reacao", reacao)?.catch(console.error);
 }
