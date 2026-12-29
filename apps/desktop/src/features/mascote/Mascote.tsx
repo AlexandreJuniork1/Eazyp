@@ -2,7 +2,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
-import { useEvolucao } from "../evolucao/evolucao";
+import { lerEvolucao, useEvolucao } from "../evolucao/evolucao";
 import { Acessorio } from "./Acessorio";
 import { Cara, type NomeDaCara } from "./Cara";
 import { Enfeite, type NomeDoEnfeite } from "./Enfeite";
@@ -104,7 +104,7 @@ export function Mascote() {
       if (payload === "digitando") {
         acordar();
         reagir(REACOES.atenta);
-      } else if (payload === "copiado") reagir(REACOES.comemorar);
+      } else if (payload === "copiado") reagir(REACOES[lerEvolucao().reacao ?? "comemorar"]);
       else if (payload === "conquista") {
         reagir(REACOES.conquista);
         clearTimeout(novidade.current);
