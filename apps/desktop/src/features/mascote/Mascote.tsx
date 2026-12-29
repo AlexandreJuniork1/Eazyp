@@ -2,6 +2,8 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from "react";
+import { useEvolucao } from "../evolucao/evolucao";
+import { Acessorio } from "./Acessorio";
 import { Cara, type NomeDaCara } from "./Cara";
 import { Enfeite, type NomeDoEnfeite } from "./Enfeite";
 import { ESTADOS } from "./estados";
@@ -26,6 +28,8 @@ const JANELA_DE_CARINHO_MS = 1_500;
 const PARADA_MS = 500;
 /** Quanto depois de abrir a raposa cumprimenta. */
 const ESPERA_DA_SAUDACAO_MS = 4_000;
+/** A conquista chega junto com o aviso do resultado: espera o balão dele sair (7 s no máximo). */
+export const ESPERA_DA_CONQUISTA_MS = 7_500;
 /** Inclinação máxima da cabeça na direção do mouse. */
 const INCLINACAO_GRAUS = 5;
 
@@ -35,6 +39,7 @@ const semMovimento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)
 export function Mascote() {
   const { estado, acordar } = useEstadoMascote();
   const { reacao, reagir } = useReacao();
+  const [{ acessorio }] = useEvolucao();
   const inicio = useRef<{ x: number; y: number } | null>(null);
   const cliques = useRef<number[]>([]);
   const vez = useRef(0);
@@ -42,6 +47,7 @@ export function Mascote() {
   const arrastando = useRef(false);
   const assunto = useRef<Assunto | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const novidade = useRef<ReturnType<typeof setTimeout>>(undefined);
   const anterior = useRef(estado);
   const [arraste, setArraste] = useState(false);
   const [inclinacao, setInclinacao] = useState(0);
@@ -78,6 +84,7 @@ export function Mascote() {
     return () => {
       clearTimeout(saudacao);
       clearTimeout(espera.current);
+      clearTimeout(novidade.current);
     };
   }, []);
 
@@ -98,6 +105,11 @@ export function Mascote() {
         acordar();
         reagir(REACOES.atenta);
       } else if (payload === "copiado") reagir(REACOES.comemorar);
+      else if (payload === "conquista") {
+        reagir(REACOES.conquista);
+        clearTimeout(novidade.current);
+        novidade.current = setTimeout(() => void falar("conquista"), ESPERA_DA_CONQUISTA_MS);
+      }
       // Sem acordar(): a espreguiçada de quem acorda tomaria o lugar do tiro.
       else if (payload === "flechada") reagir(REACOES.flechada);
     });
@@ -212,6 +224,7 @@ export function Mascote() {
               className="surgir h-full w-full object-contain"
             />
             {cara && <Cara nome={cara} />}
+            {acessorio && <Acessorio nome={acessorio} />}
             {enfeite && <Enfeite key={enfeite} nome={enfeite} />}
           </div>
         </div>
