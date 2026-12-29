@@ -1,11 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { ArrowUp, ScanEye, Settings, TriangleAlert, X } from "lucide-react";
+import { ArrowUp, Keyboard, ScanEye, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { contarPrompt } from "../evolucao/evolucao";
 import { GuardaRoupa } from "../evolucao/GuardaRoupa";
+import { Abas, type Aba } from "./Abas";
+import { Atalhos } from "./Atalhos";
 import { Atualizacao } from "./Atualizacao";
 import { Configuracao } from "./Configuracao";
 import {
@@ -30,19 +32,34 @@ import {
   recortar,
   reagirMascote,
   temChave,
+  type Acao,
   type Alvo,
   type Resposta,
 } from "./ia";
 import { Imagem, IMAGEM_PRONTA, PEDIDO_DA_IMAGEM } from "./Imagem";
 import { Resultado } from "./Resultado";
+import { SobreVoce } from "./SobreVoce";
 
 const CAMPO = "campo-vidro w-full rounded-lg p-2 placeholder:text-white/70";
 /** A raposa é avisada da digitação no máximo uma vez neste intervalo. */
 const AVISO_DE_DIGITACAO_MS = 2_000;
 
+/** Corrigido ou traduzido, o texto guarda os espaços e linhas que tinha nas pontas. */
+function noLugar({ acao, texto }: Alvo, novo: string) {
+  if (criaPrompt(acao)) return novo;
+  return texto.slice(0, texto.indexOf(texto.trim())) + novo.trim() + texto.slice(texto.trimEnd().length);
+}
+
 type Situacao = { texto: string; erro?: boolean };
-type Resultante = { resposta: Resposta; pedido: Pedido; antes?: Resposta; imagem?: string };
-type Extra = { anterior?: string; ajuste?: string; imagem?: string };
+type Resultante = { resposta: Resposta; pedido: Pedido; antes?: Resposta; imagem?: string; acao?: Acao };
+type Extra = { anterior?: string; ajuste?: string; imagem?: string; acao?: Acao };
+
+/** Sem ação é o pedido feito no painel, que sempre cria um prompt. */
+const criaPrompt = (acao?: Acao) => !acao || acao === "prompt";
+
+/** Avisa a quem usa teclado ou leitor de tela que a tela mudou. */
+const focarTela = () =>
+  document.querySelector<HTMLElement>('#titulo-da-tela, [role="tab"][aria-selected="true"]')?.focus();
 
 /** Painel de prompts: envia o pedido à IA e mostra o resultado. */
 export function Painel() {
@@ -66,7 +83,11 @@ export function Painel() {
   const [alerta, setAlerta] = useState<{ dado: string; pedido: Pedido; extra: Extra; flechada?: boolean } | null>(null);
   const campoAjuste = useRef<HTMLInputElement>(null);
   const corrigir = useRef<HTMLButtonElement>(null);
-  const [configurando, setConfigurando] = useState(false);
+  // O que está aberto no lugar do pedido; `null` é o próprio pedido.
+  const [tela, setTela] = useState<Aba | "atalhos" | null>(null);
+  const configurando = tela !== null;
+  // Fechar a engrenagem não desmonta as abas: guarda qual mostrar.
+  const aba = tela === null || tela === "atalhos" ? "ia" : tela;
   const [chaveSalva, setChaveSalva] = useState(false);
   const [provedor, setProvedor] = useState(() => acharProvedor(localStorage.getItem("provedor")));
   const [modelo, setModelo] = useState(() => acharModelo(provedor, localStorage.getItem("modelo")));
@@ -116,7 +137,7 @@ export function Painel() {
     temChave(provedor.id)
       .then((tem) => {
         setChaveSalva(tem);
-        if (!tem) setConfigurando(true); // sem chave não há o que fazer: já mostra onde pôr
+        if (!tem) setTela("ia"); // sem chave não há o que fazer: já mostra onde pôr
       })
       .catch(console.error);
   }, [provedor]);
@@ -127,7 +148,7 @@ export function Painel() {
   useEffect(() => {
     const fechou = estavaConfigurando.current && !configurando;
     estavaConfigurando.current = configurando;
-    if (configurando) return;
+    if (configurando) return focarTela();
     if (alerta) corrigir.current?.focus();
     else if (fechou) setFocus("prompt");
   }, [alerta, configurando, setFocus]);
@@ -137,7 +158,7 @@ export function Painel() {
     if (!isTauri()) return;
     const ouvindo = listen("painel:aberto", () => {
       if (corrigir.current) corrigir.current.focus();
-      else if (estavaConfigurando.current) document.getElementById("titulo-configuracao")?.focus();
+      else if (estavaConfigurando.current) focarTela();
       else setFocus("prompt");
     });
     return () => {
@@ -150,16 +171,18 @@ export function Painel() {
     if (emAndamento.current) return;
     const abrir = () => void mostrarPainel()?.catch(console.error);
     if (!chaveSalva) {
-      setConfigurando(true);
+      setTela("ia");
       return abrir();
     }
-    setConfigurando(false); // aberta, ela esconderia o resultado e os avisos
-    const pedido = { prompt: alvo.texto.trim(), opcoes: getValues("opcoes") };
+    setTela(null); // aberta, ela esconderia o resultado e os avisos
+    // Os estilos são de prompts: não valem para corrigir, resumir ou traduzir.
+    const pedido = { prompt: alvo.texto.trim(), opcoes: criaPrompt(alvo.acao) ? getValues("opcoes") : [] };
+    const extra = { acao: alvo.acao };
     const dado = dadoSensivel(pedido.prompt);
-    if (!dado) return void enviar(pedido, {}, alvo);
+    if (!dado) return void enviar(pedido, extra, alvo);
     // Decidir exige o painel, que tira o foco do texto: o resultado fica aqui, para copiar.
-    if (!getValues("prompt").trim()) setValue("prompt", pedido.prompt);
-    setAlerta({ dado, pedido, extra: {}, flechada: true });
+    if (criaPrompt(alvo.acao) && !getValues("prompt").trim()) setValue("prompt", pedido.prompt);
+    setAlerta({ dado, pedido, extra, flechada: true });
     abrir();
   }
   // O ouvinte é registrado uma vez; por aqui ele alcança o provedor e o modelo de agora.
@@ -223,19 +246,20 @@ export function Painel() {
     inicio.current = Date.now();
     const guardado = resultado;
     setOcupado(true);
-    setSituacao({ texto: "Gerando o seu prompt..." });
+    setSituacao({ texto: criaPrompt(extra.acao) ? "Gerando o seu prompt..." : "Preparando o seu texto..." });
     avisarMascote("processando");
     // Pedido novo não mostra o resultado do anterior; num ajuste, a versão atual continua na tela.
     if (!extra.anterior) setResultado(null);
     try {
       // Lido na hora: "Tentar de novo" não reenvia um perfil já apagado.
-      const sobre = lerSobre() || undefined;
+      const sobre = (criaPrompt(extra.acao) && lerSobre()) || undefined;
       const nova = await melhorar({ ...pedido, ...extra, sobre, provedor: provedor.id, modelo });
       setResultado({
         resposta: nova,
         pedido,
         antes: extra.anterior ? guardado?.resposta : undefined,
         imagem: extra.imagem,
+        acao: extra.acao,
       });
       // Num ajuste, o que foi digitado durante a espera fica.
       setAjuste((atual) => (extra.anterior && atual !== (extra.ajuste ?? "") ? atual : ""));
@@ -243,7 +267,7 @@ export function Painel() {
       const ganha = contarPrompt();
       setSituacao({ texto: ganha ? `Pronto. A raposa ganhou: ${ganha.nome}.` : "Pronto." });
       // Na flechada quem conta o fim é o Rust, que sabe se deu para colar.
-      if (alvo) await colarFlechada(alvo, nova.prompt_melhorado).catch(console.error);
+      if (alvo) await colarFlechada(alvo, noLugar(alvo, nova.prompt_melhorado)).catch(console.error);
       else avisarMascote("concluido");
       if (ganha) reagirMascote("conquista");
     } catch (falha) {
@@ -291,9 +315,10 @@ export function Painel() {
   // Usa o texto que gerou o resultado; os botões de estilo valem como estão agora.
   function refazer(textoDoAjuste?: string) {
     if (!resultado) return;
+    const { pedido, resposta, imagem, acao } = resultado;
     pedir(
-      { prompt: resultado.pedido.prompt, opcoes: getValues("opcoes") },
-      { anterior: resultado.resposta.prompt_melhorado, ajuste: textoDoAjuste, imagem: resultado.imagem },
+      { prompt: pedido.prompt, opcoes: criaPrompt(acao) ? getValues("opcoes") : [] },
+      { anterior: resposta.prompt_melhorado, ajuste: textoDoAjuste, imagem, acao },
     );
   }
 
@@ -383,9 +408,19 @@ export function Painel() {
           </button>
           <button
             type="button"
-            aria-label="Configuração da IA"
-            title="Configuração da IA"
-            onClick={() => setConfigurando(true)}
+            aria-label="Atalhos"
+            title="Atalhos"
+            onClick={() => setTela("atalhos")}
+            className="rounded-full p-2 text-white opacity-30 transition-opacity hover:bg-white/20 focus-visible:opacity-100 group-hover:opacity-90"
+          >
+            <Keyboard size={16} aria-hidden />
+          </button>
+          <button
+            type="button"
+            aria-label="Configurações"
+            title="Configurações"
+            // Sem chave nada funciona: ela vem antes das roupinhas.
+            onClick={() => setTela(chaveSalva ? "roupinhas" : "ia")}
             // Discreta até o mouse ou o teclado chegarem: em repouso ficam o campo e a seta.
             className="rounded-full p-2 text-white opacity-30 transition-opacity hover:bg-white/20 focus-visible:opacity-100 group-hover:opacity-90"
           >
@@ -466,7 +501,7 @@ export function Painel() {
             Tentar de novo
           </button>
           {situacao.texto.includes("chave") && (
-            <button type="button" onClick={() => setConfigurando(true)} className="vidro rounded-full px-3 py-1 text-xs">
+            <button type="button" onClick={() => setTela("ia")} className="vidro rounded-full px-3 py-1 text-xs">
               Ver a chave
             </button>
           )}
@@ -482,7 +517,7 @@ export function Painel() {
         >
           <p id="aviso-de-dado">
             O texto {alerta.flechada && "que você selecionou "}parece ter {alerta.dado}. Ele vai para o provedor de IA.
-            {alerta.flechada && " Se enviar, o prompt aparece aqui, para você copiar."}
+            {alerta.flechada && " Se enviar, o resultado aparece aqui, para você copiar."}
           </p>
           <div className="flex gap-2">
             <button
@@ -502,42 +537,50 @@ export function Painel() {
               }}
               className="botao-vidro rounded-lg px-3 py-1"
             >
-              Corrigir
+              {criaPrompt(alerta.extra.acao) ? "Corrigir" : "Não enviar"}
             </button>
           </div>
         </div>
       )}
 
-      {(configurando || resultado) && (
+      <div hidden={!configurando} data-tauri-drag-region className="vidro-leitura entrar rounded-2xl p-3">
+        <button type="button" onClick={() => setTela(null)} className="mb-2 text-xs underline">
+          Voltar ao pedido
+        </button>
+        {tela === "atalhos" && <Atalhos />}
+        {/* Sempre montadas: uma flechada fecha a engrenagem, e o que foi digitado não pode sumir. */}
+        <div hidden={tela === "atalhos"}>
+          <Abas aba={aba} aoMudar={setTela}>
+            {{
+              roupinhas: <GuardaRoupa />,
+              sobre: <SobreVoce />,
+              ia: (
+                <Configuracao
+                  temChave={chaveSalva}
+                  provedor={provedor}
+                  modelo={modelo}
+                  aoMudarProvedor={mudarProvedor}
+                  aoMudarModelo={mudarModelo}
+                  aoSalvarChave={() => setChaveSalva(true)}
+                  aoMudarChave={(tem) => {
+                    setChaveSalva(tem);
+                    if (!tem) return;
+                    // Quem já foi para outra tela durante o teste continua nela.
+                    setTela((onde) => (onde === "ia" ? null : onde));
+                    // Só para o leitor de tela; um erro ou uma geração em andamento continuam na tela.
+                    setSituacao((atual) =>
+                      !atual || atual.texto.startsWith("Pronto.") ? { texto: "Chave salva." } : atual,
+                    );
+                  }}
+                />
+              ),
+            }}
+          </Abas>
+        </div>
+      </div>
+
+      {!configurando && resultado && (
         <div data-tauri-drag-region className="vidro-leitura entrar relative rounded-2xl p-3">
-          {configurando ? (
-            <>
-              <div className="mb-2 flex flex-wrap justify-between gap-2">
-                <button type="button" onClick={() => setConfigurando(false)} className="text-xs underline">
-                  Voltar ao pedido
-                </button>
-                <GuardaRoupa />
-              </div>
-              <Configuracao
-                temChave={chaveSalva}
-                provedor={provedor}
-                modelo={modelo}
-                aoMudarProvedor={mudarProvedor}
-                aoMudarModelo={mudarModelo}
-                aoSalvarChave={() => setChaveSalva(true)}
-                aoMudarChave={(tem) => {
-                  setChaveSalva(tem);
-                  if (!tem) return;
-                  setConfigurando(false);
-                  // Só para o leitor de tela; um erro ou uma geração em andamento continuam na tela.
-                  setSituacao((atual) =>
-                    !atual || atual.texto.startsWith("Pronto.") ? { texto: "Chave salva." } : atual,
-                  );
-                }}
-              />
-            </>
-          ) : (
-            resultado && (
               <div data-tauri-drag-region className="space-y-3">
                 {/* Desligado enquanto gera: a resposta em voo reabriria o cartão. */}
                 <button
@@ -553,6 +596,7 @@ export function Painel() {
                 <Resultado
                   key={resultado.resposta.prompt_melhorado}
                   texto={resultado.resposta.prompt_melhorado}
+                  prompt={criaPrompt(resultado.acao)}
                 />
                 {resultado.antes && (
                   <button type="button" disabled={ocupado} onClick={voltar} className="text-xs underline">
@@ -591,8 +635,6 @@ export function Painel() {
               </button>
             </div>
               </div>
-            )
-          )}
         </div>
       )}
       <Atualizacao />
