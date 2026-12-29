@@ -7,12 +7,14 @@
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "npm run build",
-    "frontendDist": "../dist"
+    "frontendDist": "../dist",
+    "removeUnusedCommands": true
   },
   "app": {
     "windows": [
       {
         "label": "mascote",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disk-cache-size=10485760",
         "title": "Eazyp",
         "width": 88,
         "height": 88,
@@ -29,6 +31,7 @@
       },
       {
         "label": "painel",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disk-cache-size=10485760",
         "title": "Eazyp",
         "width": 360,
         "height": 150,
@@ -45,6 +48,7 @@
       },
       {
         "label": "balao",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disk-cache-size=10485760",
         "title": "Eazyp",
         "width": 240,
         "height": 84,
