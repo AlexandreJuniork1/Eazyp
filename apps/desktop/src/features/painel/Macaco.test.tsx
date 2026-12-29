@@ -7,7 +7,6 @@ import { Painel } from "./Painel";
 const tauri = vi.hoisted(() => ({ ligado: false, esconder: vi.fn() }));
 
 vi.mock("@tauri-apps/api/core", () => ({ isTauri: () => tauri.ligado, invoke: vi.fn() }));
-vi.mock("@tauri-apps/api/window", () => ({ getCurrentWindow: () => ({ hide: tauri.esconder }) }));
 vi.mock("./ia", async (original) => ({
   ...(await original<typeof import("./ia")>()),
   melhorar: vi.fn(),
@@ -17,6 +16,7 @@ vi.mock("./ia", async (original) => ({
   removerChave: vi.fn(),
   abrirSite: vi.fn(),
   cancelar: vi.fn(),
+  esconderPainel: tauri.esconder,
 }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}), emit: vi.fn() }));
 
