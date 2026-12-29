@@ -20,6 +20,24 @@ const PONTAS: Record<NomeDaFlecha | "comum", { d: string; cor: string; miolo?: R
   estrela: { d: "M64 10L56.5 13.5L55.5 21.5L50 15.5L41.5 17L45.5 10L41.5 3L50 4.5L55.5-1.5L56.5 6.5Z", cor: "#FACC15" },
 };
 
+/** A flecha parada, sem rastro; `null` é a comum. O guarda-roupa também usa. */
+export function DesenhoDaFlecha({ nome }: { nome: NomeDaFlecha | null }) {
+  const ponta = PONTAS[nome ?? "comum"];
+  return (
+    <>
+      {/* O contorno branco vai por baixo de tudo, para aparecer também em fundo escuro. */}
+      {["#fff", "#171717"].map((cor, indice) => (
+        <g key={cor} fill={cor} stroke={cor} strokeWidth={indice ? 0 : 4} strokeLinejoin="round">
+          <path d="M8 8.5H52V11.5H8Z" />
+          <path d="M1 2H9L17 10L9 18H1L7 10Z" />
+          <path d={ponta.d} fill={indice ? ponta.cor : cor} />
+        </g>
+      ))}
+      {ponta.miolo}
+    </>
+  );
+}
+
 /** Voo da flecha, na mesma janela do balão: sempre aberta, vazia e sem capturar o mouse. */
 export function Flecha() {
   const [voo, setVoo] = useState<(Voo & { vez: number }) | null>(null);
@@ -41,7 +59,6 @@ export function Flecha() {
   }, [voo]);
 
   if (!voo) return null;
-  const ponta = PONTAS[flecha ?? "comum"];
   // Porcentagem acompanha a janela mesmo se ela ainda estiver mudando de tamanho.
   const estilo = {
     "--de-x": `${voo.de[0] * 100}%`,
@@ -59,15 +76,7 @@ export function Flecha() {
           <path d="M-8 10H-34M-4 4H-20M-4 16H-20" stroke="#fff" strokeWidth="4" />
           <path d="M-8 10H-34M-4 4H-20M-4 16H-20" />
         </g>
-        {/* O contorno branco vai por baixo de tudo, para aparecer também em fundo escuro. */}
-        {["#fff", "#171717"].map((cor, indice) => (
-          <g key={cor} fill={cor} stroke={cor} strokeWidth={indice ? 0 : 4} strokeLinejoin="round">
-            <path d="M8 8.5H52V11.5H8Z" />
-            <path d="M1 2H9L17 10L9 18H1L7 10Z" />
-            <path d={ponta.d} fill={indice ? ponta.cor : cor} />
-          </g>
-        ))}
-        {ponta.miolo}
+        <DesenhoDaFlecha nome={flecha} />
       </svg>
     </div>
   );
