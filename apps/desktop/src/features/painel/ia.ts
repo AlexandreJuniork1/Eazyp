@@ -48,6 +48,8 @@ export const acharModelo = (provedor: Provedor, id: string | null): string =>
   provedor.modelos.find((m) => m.id === id)?.id ?? provedor.modelos[0].id;
 
 export type Resposta = { prompt_melhorado: string };
+/** Fora do `prompt`, o resultado é o próprio texto da pessoa, corrigido, resumido ou traduzido. */
+export type Acao = "prompt" | "corrigir" | "resumir" | "traduzir";
 export type PedidoCompleto = Pedido & {
   provedor: string;
   modelo: string;
@@ -55,6 +57,7 @@ export type PedidoCompleto = Pedido & {
   ajuste?: string;
   sobre?: string;
   imagem?: string;
+  acao?: Acao;
 };
 
 export const melhorar = (pedido: PedidoCompleto) => invoke<Resposta>("melhorar", { pedido });
@@ -72,10 +75,14 @@ export const abrirSite = (provedor: string) => invoke<void>("abrir_site", { prov
 export const abrirIa = (ia: string) => invoke<void>("abrir_ia", { ia });
 
 /** De onde a Flechada tirou o texto; volta igual para o Rust na hora de colar. */
-export type Alvo = { texto: string; janela: number; x: number; y: number };
+export type Alvo = { texto: string; janela: number; x: number; y: number; acao: Acao };
 /** Atira a flecha e troca a seleção pelo prompt. A raposa avisa se não der para colar. */
 export const colarFlechada = (alvo: Alvo, prompt: string) =>
   invoke<void>("colar_flechada", { alvo, prompt });
+/** Tecla em uso e as opções, como pares de identificação e nome. */
+export type Teclas = { atual: string; opcoes: [string, string][] };
+export const teclasDaFlechada = () => invoke<Teclas>("teclas_da_flechada");
+export const escolherTecla = (id: string) => invoke<void>("escolher_tecla", { id });
 export const esconderPainel = () => invoke<void>("esconder_painel");
 export const mostrarPainel = () => invoke<void>("mostrar_painel");
 
