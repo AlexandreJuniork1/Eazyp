@@ -7,28 +7,29 @@ describe("GuardaRoupa", () => {
   beforeEach(() => {
     localStorage.setItem("evolucao", '{"prompts":29,"acessorio":"oculos","flecha":"fogo"}');
     render(<GuardaRoupa />);
-    fireEvent.click(screen.getByRole("button", { name: "Guarda-roupa" }));
   });
   afterEach(() => {
     cleanup();
     localStorage.clear();
   });
 
-  const radio = (nome: string) => screen.getByRole("radio", { name: nome }) as HTMLInputElement;
+  const item = (nome: RegExp) => screen.getByRole("button", { name: nome }) as HTMLButtonElement;
 
   it("separa os grupos e diz quanto falta para os bloqueados", () => {
-    expect(within(screen.getByRole("group", { name: "Acessório" })).getAllByRole("radio")).toHaveLength(5);
-    expect(within(screen.getByRole("group", { name: "Flecha" })).getAllByRole("radio")).toHaveLength(3);
-    expect(radio("Chapéu (falta 1 prompt)").disabled).toBe(true);
-    expect(radio("Coroa (faltam 31 prompts)").disabled).toBe(true);
+    expect(within(screen.getByRole("group", { name: "Roupa" })).getAllByRole("button")).toHaveLength(4);
+    expect(within(screen.getByRole("group", { name: "Flecha" })).getAllByRole("button")).toHaveLength(3);
+    expect(item(/Chapéu falta 1$/).disabled).toBe(true);
+    expect(item(/Coroa faltam 31$/).disabled).toBe(true);
+    expect(screen.getByText("Próximo: Chapéu")).toBeDefined();
   });
 
-  it("troca e tira um item sem mexer no outro", () => {
-    expect(radio("Óculos").checked).toBe(true);
-    fireEvent.click(radio("Cachecol"));
-    expect(radio("Cachecol").checked).toBe(true);
+  it("troca um item e tira ao clicar de novo, sem mexer no outro", () => {
+    expect(item(/Óculos/).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(item(/Cachecol/));
     expect(lerEvolucao()).toEqual({ prompts: 29, acessorio: "cachecol", flecha: "fogo", reacao: null });
-    fireEvent.click(radio("Nenhum"));
+    fireEvent.click(item(/Cachecol em uso/));
     expect(lerEvolucao()).toEqual({ prompts: 29, acessorio: null, flecha: "fogo", reacao: null });
+    fireEvent.click(item(/Comum/));
+    expect(lerEvolucao().flecha).toBeNull();
   });
 });
