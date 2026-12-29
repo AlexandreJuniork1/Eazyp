@@ -19,6 +19,7 @@ describe("Flecha", () => {
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
+    localStorage.clear();
   });
 
   const voar = () => act(() => ouvintes.get("flecha:voar")!({ payload: VOO }));
@@ -35,6 +36,17 @@ describe("Flecha", () => {
     expect(container.childElementCount).toBe(1);
     passar(1);
     expect(container.childElementCount).toBe(0);
+  });
+
+  it("usa a flecha escolhida, ou a comum", () => {
+    const { unmount } = render(<Flecha />);
+    voar();
+    expect(screen.getByTestId("flecha").dataset.ponta).toBe("comum");
+    unmount();
+    localStorage.setItem("evolucao", '{"prompts":10,"flecha":"fogo"}');
+    render(<Flecha />);
+    voar();
+    expect(screen.getByTestId("flecha").dataset.ponta).toBe("fogo");
   });
 
   it("recomeça com um novo tiro igual ao anterior", () => {
