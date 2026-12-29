@@ -63,7 +63,7 @@ export function Painel() {
   const ultimo = useRef<[Pedido, Extra] | null>(null);
   const [maisAjustes, setMaisAjustes] = useState(false);
   // Guarda o pedido, não uma função: enviar usa o provedor e o modelo de agora.
-  const [alerta, setAlerta] = useState<{ dado: string; pedido: Pedido; extra: Extra } | null>(null);
+  const [alerta, setAlerta] = useState<{ dado: string; pedido: Pedido; extra: Extra; flechada?: boolean } | null>(null);
   const campoAjuste = useRef<HTMLInputElement>(null);
   const corrigir = useRef<HTMLButtonElement>(null);
   const [configurando, setConfigurando] = useState(false);
@@ -159,7 +159,7 @@ export function Painel() {
     if (!dado) return void enviar(pedido, {}, alvo);
     // Decidir exige o painel, que tira o foco do texto: o resultado fica aqui, para copiar.
     if (!getValues("prompt").trim()) setValue("prompt", pedido.prompt);
-    setAlerta({ dado, pedido, extra: {} });
+    setAlerta({ dado, pedido, extra: {}, flechada: true });
     abrir();
   }
   // O ouvinte é registrado uma vez; por aqui ele alcança o provedor e o modelo de agora.
@@ -415,7 +415,7 @@ export function Painel() {
             </button>
           )}
         </div>
-        {imagem && <Imagem imagem={imagem} ocupado={ocupado} aoTirar={() => trocarImagem()} />}
+        {imagem && <Imagem imagem={imagem} ocupado={ocupado} gemini={provedor.id === "gemini"} aoTirar={() => trocarImagem()} />}
         {errors.prompt && (
           <p id="prompt-erro" role="alert" className="vidro w-fit rounded-full px-3 py-1">
             {errors.prompt.message}
@@ -480,7 +480,10 @@ export function Painel() {
           aria-describedby="aviso-de-dado"
           className="vidro-leitura entrar space-y-2 rounded-2xl p-3"
         >
-          <p id="aviso-de-dado">O texto parece ter {alerta.dado}. Ele vai para o provedor de IA.</p>
+          <p id="aviso-de-dado">
+            O texto {alerta.flechada && "que você selecionou "}parece ter {alerta.dado}. Ele vai para o provedor de IA.
+            {alerta.flechada && " Se enviar, o prompt aparece aqui, para você copiar."}
+          </p>
           <div className="flex gap-2">
             <button
               type="button"
