@@ -4,6 +4,8 @@ import { listen } from "@tauri-apps/api/event";
 import { ArrowUp, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { contarPrompt } from "../evolucao/evolucao";
+import { GuardaRoupa } from "../evolucao/GuardaRoupa";
 import { Configuracao } from "./Configuracao";
 import {
   dadoSensivel,
@@ -224,10 +226,13 @@ export function Painel() {
       setResultado({ resposta: nova, pedido, antes: extra.anterior ? guardado?.resposta : undefined });
       // Num ajuste, o que foi digitado durante a espera fica.
       setAjuste((atual) => (extra.anterior && atual !== (extra.ajuste ?? "") ? atual : ""));
-      setSituacao({ texto: "Pronto." });
+      // Antes de colar: a flecha recém-ganha já sai neste tiro.
+      const ganha = contarPrompt();
+      setSituacao({ texto: ganha ? `Pronto. A raposa ganhou: ${ganha.nome}.` : "Pronto." });
       // Na flechada quem conta o fim é o Rust, que sabe se deu para colar.
       if (alvo) await colarFlechada(alvo, nova.prompt_melhorado).catch(console.error);
       else avisarMascote("concluido");
+      if (ganha) reagirMascote("conquista");
     } catch (falha) {
       setResultado(guardado); // o que já foi pago não se perde por causa de um erro
       // Desistir não é erro: volta ao que estava antes, sem alarme.
@@ -452,9 +457,12 @@ export function Painel() {
         <div data-tauri-drag-region className="vidro-leitura entrar relative rounded-2xl p-3">
           {configurando ? (
             <>
-              <button type="button" onClick={() => setConfigurando(false)} className="mb-2 text-xs underline">
-                Voltar ao pedido
-              </button>
+              <div className="mb-2 flex flex-wrap justify-between gap-2">
+                <button type="button" onClick={() => setConfigurando(false)} className="text-xs underline">
+                  Voltar ao pedido
+                </button>
+                <GuardaRoupa />
+              </div>
               <Configuracao
                 temChave={chaveSalva}
                 provedor={provedor}
