@@ -84,6 +84,7 @@ pub struct Alvo {
     janela: i64,
     x: i32,
     y: i32,
+    acao: crate::ia::Acao,
 }
 
 // ---- Tecla ----
@@ -149,16 +150,39 @@ pub fn iniciar(app: &AppHandle) {
             sleep(Duration::from_secs(6));
             avisar(
                 &app,
-                "Outro programa usa a tecla da Flechada. Troque perto do relógio.",
+                "Outro programa usa a tecla da Flechada. Troque em Atalhos.",
             );
         });
     }
 }
 
-/// Troca a tecla pelo menu. Se a nova estiver ocupada, a anterior continua valendo.
-pub fn trocar_tecla(app: &AppHandle, id: &str) {
+const OCUPADA: &str = "Outro programa já usa essa tecla.";
+
+#[derive(Serialize)]
+pub struct Teclas {
+    atual: &'static str,
+    opcoes: &'static [(&'static str, &'static str)],
+}
+
+#[tauri::command]
+pub fn teclas_da_flechada() -> Teclas {
+    Teclas {
+        atual: TECLAS[tecla_atual()].0,
+        opcoes: &TECLAS,
+    }
+}
+
+#[tauri::command]
+pub fn escolher_tecla(app: AppHandle, id: &str) -> Result<(), &'static str> {
+    let trocou = trocar_tecla(&app, id);
+    crate::bandeja::marcar_tecla(&app);
+    trocou
+}
+
+/// Se a nova estiver ocupada, a anterior continua valendo.
+pub fn trocar_tecla(app: &AppHandle, id: &str) -> Result<(), &'static str> {
     let Some(novo) = indice_de(id) else {
-        return;
+        return Ok(());
     };
     let antigo = tecla_atual();
     if novo == antigo {
@@ -166,23 +190,22 @@ pub fn trocar_tecla(app: &AppHandle, id: &str) {
         if atalho(novo).is_some_and(|tecla| !app.global_shortcut().is_registered(tecla))
             && ligar(app, novo).is_err()
         {
-            avisar(app, "Outro programa já usa essa tecla.");
+            return Err(OCUPADA);
         }
-        return;
+        return Ok(());
     }
     if let Err(erro) = ligar(app, novo) {
         crate::registro::erro(format!(
             "não foi possível trocar a tecla da Flechada: {erro}"
         ));
-        avisar(app, "Outro programa já usa essa tecla.");
-        return;
+        return Err(OCUPADA);
     }
     if let Some(tecla) = atalho(antigo) {
         let _ = app.global_shortcut().unregister(tecla);
     }
     TECLA.store(novo, Ordering::SeqCst);
     let Some(caminho) = arquivo(app) else {
-        return;
+        return Ok(());
     };
     let gravado = caminho
         .parent()
@@ -193,6 +216,7 @@ pub fn trocar_tecla(app: &AppHandle, id: &str) {
             "não foi possível gravar a tecla da Flechada: {erro}"
         ));
     }
+    Ok(())
 }
 
 // ---- Teclado e janelas ----
@@ -325,7 +349,7 @@ fn ler_selecao() -> Result<String, &'static str> {
 // ---- Fluxo ----
 
 /// Fala pelo balão. Falso quando a raposa está silenciada, escondida ou com o painel aberto.
-fn avisar(app: &AppHandle, texto: &str) -> bool {
+pub fn avisar(app: &AppHandle, texto: &str) -> bool {
     crate::balao::falar(app.clone(), texto.into()).unwrap_or(false)
 }
 
@@ -333,10 +357,13 @@ fn estado(app: &AppHandle, nome: &str) {
     let _ = app.emit("mascote:estado", nome);
 }
 
-/// Chamado pelo atalho. Durante uma flechada, apertar de novo desiste dela.
+/// Chamado pelo atalho. Durante uma flechada, ou com o menu aberto, apertar de novo desiste.
 pub fn disparar(app: &AppHandle) {
     // Soltar o Alt sozinho abriria o menu do programa e tiraria o foco do texto.
     apertar(&[(TECLA_VAZIA, false), (TECLA_VAZIA, true)]);
+    if crate::escolha::responder(None) {
+        return;
+    }
     if crate::ia::em_andamento() {
         let _ = app.emit_to(JANELA_PAINEL, "flechada:cancelar", ());
         return;
@@ -348,8 +375,14 @@ pub fn disparar(app: &AppHandle) {
             return;
         };
         match capturar() {
-            Ok(Some(alvo)) => {
-                let _ = app.emit_to(JANELA_PAINEL, "flechada:pedido", alvo);
+            Ok(Some(mut alvo)) => {
+                let escolha = crate::escolha::perguntar(&app, (alvo.x, alvo.y), || {
+                    janela_da_frente() == alvo.janela
+                });
+                if let Some(acao) = escolha {
+                    alvo.acao = acao;
+                    let _ = app.emit_to(JANELA_PAINEL, "flechada:pedido", alvo);
+                }
             }
             Ok(None) => {}
             Err(motivo) => {
@@ -385,6 +418,7 @@ fn capturar() -> Result<Option<Alvo>, &'static str> {
         janela,
         x,
         y,
+        acao: crate::ia::Acao::Prompt, // a pessoa escolhe em seguida
     }))
 }
 
@@ -402,7 +436,7 @@ pub async fn colar_flechada(app: AppHandle, alvo: Alvo, prompt: String) -> Resul
         estado(&app, "alerta");
         avisar(
             &app,
-            "O texto mudou de lugar. Clique em mim para copiar o prompt.",
+            "O texto mudou de lugar. Clique em mim para copiar o resultado.",
         );
     })
     .await
