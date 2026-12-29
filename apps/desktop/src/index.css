@@ -157,6 +157,12 @@ main.painel {
   transform-origin: 50% 100%;
 }
 
+/* Tiro: puxa a corda, solta para a frente e volta. */
+.atirar {
+  animation: atirar 500ms ease-out;
+  transform-origin: 50% 90%;
+}
+
 .espreguicar {
   animation: espreguicar 1.5s ease-in-out;
   transform-origin: 50% 100%;
@@ -192,6 +198,15 @@ main.painel {
 @keyframes esticar {
   40% {
     transform: scale(0.94, 1.06);
+  }
+}
+
+@keyframes atirar {
+  25% {
+    transform: translateX(-4%) rotate(-6deg);
+  }
+  50% {
+    transform: translateX(4%) rotate(5deg);
   }
 }
 
@@ -292,6 +307,64 @@ main.painel {
   border-top: 1px solid rgb(255 255 255 / 0.45);
 }
 
+/* Flecha: o ponto é a ponta dela; voa acelerando e o corpo bate e some no alvo. */
+.flecha {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: voar var(--voo) cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+.flecha-corpo {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  overflow: visible;
+  transform-origin: 100% 50%;
+  animation: cravar 240ms ease-out var(--voo) forwards;
+}
+
+.flecha-rastro {
+  opacity: 0.45;
+  animation: apagar 60ms linear var(--voo) forwards;
+}
+
+@keyframes voar {
+  from {
+    left: var(--de-x);
+    top: var(--de-y);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+
+/* Treme em volta da ponta, que fica parada no alvo. */
+@keyframes cravar {
+  20% {
+    transform: rotate(6deg) scaleX(0.9);
+  }
+  45% {
+    transform: rotate(-4deg);
+  }
+  65% {
+    transform: rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+@keyframes apagar {
+  to {
+    opacity: 0;
+  }
+}
+
 /* Cartões do painel entram de leve; só opacidade e deslocamento, sem mexer na altura medida. */
 .entrar {
   animation: aparecer 200ms ease-out;
@@ -378,6 +451,11 @@ main.painel {
   .entrar {
     animation: none !important;
     transition: none !important;
+  }
+
+  /* Sem o voo, a flecha parada não diria nada. */
+  .flecha {
+    display: none;
   }
 
   .raposa:hover .olhar-mouse {
