@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { CircleCheck, ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   abrirSite,
@@ -9,7 +9,6 @@ import {
   salvarChave,
   type Provedor,
 } from "./ia";
-import { SobreVoce } from "./SobreVoce";
 
 type Props = {
   temChave: boolean;
@@ -53,6 +52,9 @@ export function Configuracao(props: Props) {
   const [testando, setTestando] = useState(false);
   // Quem já usa outro provedor vê a lista aberta, para saber onde está e como voltar.
   const [outros, setOutros] = useState(provedor.id !== "gemini");
+  // Com a chave salva, os passos só aparecem para trocá-la.
+  const [trocando, setTrocando] = useState(false);
+  const passos = !temChave || trocando;
   const gemini = provedor.id === "gemini";
   // Se o provedor mudar enquanto a chave é salva, a resposta atrasada não vale para o novo.
   const atual = useRef(provedor.id);
@@ -62,13 +64,17 @@ export function Configuracao(props: Props) {
   // Fechada a configuração, a resposta atrasada também não vale: outra instância pode estar aberta.
   const montado = useRef(false);
   const vigente = (dono: string) => montado.current && atual.current === dono;
-  const titulo = useRef<HTMLHeadingElement>(null);
   const campoChave = useRef<HTMLInputElement>(null);
+  // O campo pode só existir na próxima renderização.
+  const focarChave = useRef(false);
+  useEffect(() => {
+    if (!focarChave.current || !campoChave.current) return;
+    focarChave.current = false;
+    campoChave.current.focus();
+  });
 
-  // Quem usa teclado ou leitor de tela precisa saber que a tela mudou.
   useEffect(() => {
     montado.current = true;
-    titulo.current?.focus();
     return () => {
       montado.current = false;
     };
@@ -82,7 +88,8 @@ export function Configuracao(props: Props) {
       if (!vigente(dono)) return;
       setChave("");
       // O botão "Remover chave" some: o foco vai para onde se cola a próxima.
-      if (!tem) campoChave.current?.focus();
+      focarChave.current = !tem;
+      setTrocando(false);
       aoMudarChave(tem);
     } catch (falha) {
       if (vigente(dono)) setErro(mensagemDeErro(falha));
@@ -92,7 +99,10 @@ export function Configuracao(props: Props) {
   // Guarda e já faz uma geração pequena: o problema aparece aqui, não no primeiro pedido.
   async function salvarETestar(limpa: string) {
     await salvarChave(provedor.id, limpa);
-    if (vigente(provedor.id)) aoSalvarChave();
+    if (vigente(provedor.id)) {
+      setTrocando(true); // os passos ficam até o teste terminar
+      aoSalvarChave();
+    }
     setTestando(true);
     try {
       await melhorar({ prompt: "teste", opcoes: [], provedor: provedor.id, modelo });
@@ -124,101 +134,35 @@ export function Configuracao(props: Props) {
         {testando ? "Testando a chave..." : ""}
       </p>
       <div>
-        <h2 ref={titulo} id="titulo-configuracao" tabIndex={-1} className="text-base font-semibold">
-          {temChave ? "Sua chave está salva" : gemini ? "Comece em 3 passos (grátis)" : "Comece em 3 passos"}
+        <h2 className="flex items-center gap-1.5 text-base font-semibold">
+          {temChave && !trocando && <CircleCheck size={18} aria-hidden />}
+          {trocando ? "Trocar a chave" : temChave ? "Tudo certo, a IA está ligada" : gemini ? "Comece em 3 passos (grátis)" : "Comece em 3 passos"}
         </h2>
-        <p className="text-white/80">
-          {temChave
-            ? `Usando ${provedor.nome}. Para trocar a chave, siga os passos.`
-            : `A chave é uma senha que liga o Eazyp ao ${provedor.nome}.`}
-        </p>
-      </div>
-
-      <SobreVoce />
-
-      <form onSubmit={salvar}>
-        <ol className="space-y-3">
-          <Passo numero={1}>
-            <p>Abra a página da chave.</p>
+        {!temChave && (
+          <p className="text-white/80">
+            A chave é uma senha que liga o Eazyp ao {provedor.nome}.{" "}
             <button
               type="button"
-              onClick={abrirPagina}
-              className="botao-vidro flex w-full items-center justify-center gap-2 rounded-lg py-2 font-semibold"
+              aria-expanded={outros}
+              onClick={() => setOutros((aberto) => !aberto)}
+              className="underline hover:text-white"
             >
-              <ExternalLink size={16} aria-hidden />
-              Abrir página da chave
+              Usar outra IA
             </button>
-            <p className="select-all break-all text-xs text-white/80">{PAGINA_DA_CHAVE[provedor.id]}</p>
-          </Passo>
-          <Passo numero={2}>
-            <p>
-              {gemini ? "Entre com sua conta Google, clique em " : "Entre na sua conta e clique em "}
-              <strong>{gemini ? "Create API key (Criar chave de API)" : "criar chave"}</strong> e copie o código.
-            </p>
-          </Passo>
-          <Passo numero={3}>
-            <label htmlFor="chave" className="block">
-              Cole a chave aqui
-            </label>
-            <input
-              ref={campoChave}
-              id="chave"
-              type="password"
-              autoComplete="off"
-              value={chave}
-              onChange={(evento) => setChave(evento.target.value)}
-              className={SELECAO}
-            />
-            <button
-              type="submit"
-              disabled={!chave.trim() || testando}
-              className="botao-vidro w-full rounded-lg py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {testando ? "Testando a chave..." : "Salvar chave"}
-            </button>
-          </Passo>
-        </ol>
-      </form>
-
-      {erro && (
-        <p role="alert" className="font-semibold">
-          {erro}
-        </p>
-      )}
-      <p className="text-xs text-white/80">{provedor.aviso}</p>
-      <p className="text-xs text-white/80">Prefere falar em vez de digitar? No campo, aperte Win+H.</p>
-
-      <div className="flex justify-between gap-3 text-xs text-white/80">
-        <button
-          type="button"
-          aria-expanded={outros}
-          onClick={() => setOutros((aberto) => !aberto)}
-          className="underline hover:text-white"
-        >
-          Outros provedores
-        </button>
-        {temChave && (
-          <button
-            type="button"
-            // Durante o teste, o sucesso dele marcaria como salva a chave recém-removida.
-            disabled={testando}
-            onClick={() => aplicar(() => removerChave(provedor.id), false)}
-            className="underline hover:text-white disabled:cursor-wait disabled:opacity-50"
-          >
-            Remover chave
-          </button>
+          </p>
         )}
       </div>
 
-      {outros && (
+      {(temChave ? !trocando : outros) && (
         <div className="space-y-2 rounded-lg border border-white/20 p-2">
           <label className="block space-y-1">
-            <span>Provedor</span>
+            <span>IA em uso</span>
             <select
               value={provedor.id}
               onChange={(evento) => {
                 setChave(""); // a chave digitada não pode ir para o outro provedor
                 setErro(null);
+                setOutros(true); // sem chave no novo, a lista continua aberta
                 aoMudarProvedor(evento.target.value);
               }}
               className={SELECAO}
@@ -242,6 +186,86 @@ export function Configuracao(props: Props) {
           </label>
         </div>
       )}
+
+      {passos && (
+        <form onSubmit={salvar}>
+          <ol className="space-y-3">
+            <Passo numero={1}>
+              <p>Abra a página da chave.</p>
+              <button
+                type="button"
+                onClick={abrirPagina}
+                className="botao-vidro flex w-full items-center justify-center gap-2 rounded-lg py-2 font-semibold"
+              >
+                <ExternalLink size={16} aria-hidden />
+                Abrir página da chave
+              </button>
+              <p className="select-all break-all text-xs text-white/80">{PAGINA_DA_CHAVE[provedor.id]}</p>
+            </Passo>
+            <Passo numero={2}>
+              <p>
+                {gemini ? "Entre com sua conta Google, clique em " : "Entre na sua conta e clique em "}
+                <strong>{gemini ? "Create API key (Criar chave de API)" : "criar chave"}</strong> e copie o código.
+              </p>
+            </Passo>
+            <Passo numero={3}>
+              <label htmlFor="chave" className="block">
+                Cole a chave aqui
+              </label>
+              <input
+                ref={campoChave}
+                id="chave"
+                type="password"
+                autoComplete="off"
+                value={chave}
+                onChange={(evento) => setChave(evento.target.value)}
+                className={SELECAO}
+              />
+              <button
+                type="submit"
+                disabled={!chave.trim() || testando}
+                className="botao-vidro w-full rounded-lg py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {testando ? "Testando a chave..." : "Salvar chave"}
+              </button>
+            </Passo>
+          </ol>
+        </form>
+      )}
+
+      {erro && (
+        <p role="alert" className="font-semibold">
+          {erro}
+        </p>
+      )}
+      <p className="text-xs text-white/80">{provedor.aviso}</p>
+      {temChave && (
+        <div className="flex justify-between gap-3">
+          <button
+            type="button"
+            aria-expanded={trocando}
+            // Fechar no meio do teste esconderia o andamento dele.
+            disabled={testando}
+            onClick={() => {
+              focarChave.current = !trocando;
+              setTrocando(!trocando);
+            }}
+            className="botao-vidro rounded-lg px-3 py-1 disabled:cursor-wait disabled:opacity-50"
+          >
+            Trocar chave
+          </button>
+          <button
+            type="button"
+            // Durante o teste, o sucesso dele marcaria como salva a chave recém-removida.
+            disabled={testando}
+            onClick={() => aplicar(() => removerChave(provedor.id), false)}
+            className="text-xs text-white/80 underline hover:text-white disabled:cursor-wait disabled:opacity-50"
+          >
+            Remover chave
+          </button>
+        </div>
+      )}
+
     </section>
   );
 }
