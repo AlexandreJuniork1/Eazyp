@@ -17,6 +17,6 @@
 
 ## Desinstalar
 
-Antes, abra a engrenagem e clique em **Remover chave** (a desinstalação não apaga a chave do Windows).
+Antes, abra a engrenagem, aba **IA**, e clique em **Remover chave** (a desinstalação não apaga a chave do Windows).
 Se preencheu **Sobre você**, clique em **Apagar** nele também.
 Depois: **Configurações do Windows > Aplicativos > Aplicativos instalados > Eazyp**.
