@@ -79,7 +79,7 @@ describe("Macaco no painel", () => {
 
   it("salva a chave colada sem espaços nem quebras de linha", async () => {
     render(<Painel />);
-    await clicar("Configuração da IA");
+    await clicar("Configurações");
     escrever("Cole a chave aqui", "  \r\n abc123 \t\r\n ");
     await clicar("Salvar chave");
     expect(salvarChave).toHaveBeenCalledWith("gemini", "abc123");
@@ -87,10 +87,10 @@ describe("Macaco no painel", () => {
 
   it("apaga a chave digitada ao trocar de provedor", async () => {
     render(<Painel />);
-    await clicar("Configuração da IA");
+    await clicar("Configurações");
     escrever("Cole a chave aqui", "chave-do-google");
-    await clicar("Outros provedores");
-    fireEvent.change(screen.getByLabelText("Provedor"), { target: { value: "openai" } });
+    await clicar("Usar outra IA");
+    fireEvent.change(screen.getByLabelText("IA em uso"), { target: { value: "openai" } });
     expect(campo("Cole a chave aqui").value).toBe("");
     expect(botao("Salvar chave").disabled).toBe(true);
     expect(salvarChave).not.toHaveBeenCalled();
@@ -106,9 +106,9 @@ describe("Macaco no painel", () => {
     });
     escrever("Cole a chave aqui", "chave-do-google");
     await clicar("Salvar chave");
-    await clicar("Outros provedores");
+    await clicar("Usar outra IA");
     await act(async () => {
-      fireEvent.change(screen.getByLabelText("Provedor"), { target: { value: "openai" } });
+      fireEvent.change(screen.getByLabelText("IA em uso"), { target: { value: "openai" } });
     });
     await act(async () => concluir());
     // A OpenAI não tem chave: a configuração precisa continuar aberta.
@@ -141,7 +141,7 @@ describe("Macaco no painel", () => {
     render(<Painel />);
     preencher("meu pedido");
     for (let i = 0; i < 3; i++) {
-      await clicar("Configuração da IA");
+      await clicar("Configurações");
       await clicar("Voltar ao pedido");
     }
     expect(campo("Seu pedido").value).toBe("meu pedido");
