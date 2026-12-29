@@ -1,10 +1,16 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { emit, listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
-import { CONQUISTAS, type Conquista, type NomeDaFlecha, type NomeDoAcessorio, type Tipo } from "./conquistas";
+import { CONQUISTAS, type Conquista, type NomeDaFlecha, type NomeDaReacao, type NomeDoAcessorio, type Tipo } from "./conquistas";
 
 /** Quantos prompts já saíram e o que a raposa usa agora. */
-export type Evolucao = { prompts: number; acessorio: NomeDoAcessorio | null; flecha: NomeDaFlecha | null };
+export type Evolucao = {
+  prompts: number;
+  acessorio: NomeDoAcessorio | null;
+  flecha: NomeDaFlecha | null;
+  /** Como a raposa comemora quando a pessoa copia um prompt. */
+  reacao: NomeDaReacao | null;
+};
 
 const CHAVE = "evolucao";
 const EVENTO = "evolucao:mudou";
@@ -24,6 +30,7 @@ export function lerEvolucao(): Evolucao {
     prompts,
     acessorio: usando("acessorio") as NomeDoAcessorio | null,
     flecha: usando("flecha") as NomeDaFlecha | null,
+    reacao: usando("reacao") as NomeDaReacao | null,
   };
 }
 
