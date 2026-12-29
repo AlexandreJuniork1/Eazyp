@@ -98,6 +98,8 @@ export function Mascote() {
         acordar();
         reagir(REACOES.atenta);
       } else if (payload === "copiado") reagir(REACOES.comemorar);
+      // Sem acordar(): a espreguiçada de quem acorda tomaria o lugar do tiro.
+      else if (payload === "flechada") reagir(REACOES.flechada);
     });
     return () => void inscricao.then((cancelar) => cancelar()).catch(console.error);
   }, [acordar, reagir]);
