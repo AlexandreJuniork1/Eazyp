@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Mascote } from "./Mascote";
+import { ESPERA_DA_CONQUISTA_MS, Mascote } from "./Mascote";
 
 // Arquivo à parte: aqui o Tauri é simulado, e o Mascote.test.tsx roda sem ele.
 const tauri = vi.hoisted(() => ({ invoke: vi.fn(), arrastar: vi.fn() }));
@@ -66,6 +66,23 @@ describe("Mascote no aplicativo", () => {
     expect(corpo.classList).toContain("atirar");
     act(() => vi.advanceTimersByTime(500));
     expect(corpo.classList).not.toContain("atirar");
+  });
+
+  it("veste na hora, comemora e só fala depois do balão do resultado", () => {
+    const corpo = montar();
+    const vestida = (acessorio: string | null) =>
+      act(() => ouvintes.get("evolucao:mudou")!({ payload: { prompts: 15, acessorio, flecha: null } }));
+    vestida("oculos");
+    expect(corpo.querySelector('[data-acessorio="oculos"]')).not.toBeNull();
+    act(() => ouvintes.get("mascote:reacao")!({ payload: "conquista" }));
+    expect(corpo.querySelector('[data-enfeite="estrelas"]')).not.toBeNull();
+    act(() => vi.advanceTimersByTime(ESPERA_DA_CONQUISTA_MS - 1));
+    const frase = expect.objectContaining({ texto: expect.stringMatching(/ganhei|Coisa nova/) });
+    expect(tauri.invoke).not.toHaveBeenCalledWith("falar", frase);
+    act(() => vi.advanceTimersByTime(1));
+    expect(tauri.invoke).toHaveBeenCalledWith("falar", frase);
+    vestida(null);
+    expect(corpo.querySelector("[data-acessorio]")).toBeNull();
   });
 
   it("a roda muda o tamanho", () => {
