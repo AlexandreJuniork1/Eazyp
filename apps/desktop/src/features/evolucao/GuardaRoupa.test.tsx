@@ -27,8 +27,8 @@ describe("GuardaRoupa", () => {
     expect(radio("Óculos").checked).toBe(true);
     fireEvent.click(radio("Cachecol"));
     expect(radio("Cachecol").checked).toBe(true);
-    expect(lerEvolucao()).toEqual({ prompts: 29, acessorio: "cachecol", flecha: "fogo" });
+    expect(lerEvolucao()).toEqual({ prompts: 29, acessorio: "cachecol", flecha: "fogo", reacao: null });
     fireEvent.click(radio("Nenhum"));
-    expect(lerEvolucao()).toEqual({ prompts: 29, acessorio: null, flecha: "fogo" });
+    expect(lerEvolucao()).toEqual({ prompts: 29, acessorio: null, flecha: "fogo", reacao: null });
   });
 });
