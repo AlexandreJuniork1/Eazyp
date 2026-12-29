@@ -4,6 +4,7 @@ import { listen } from "@tauri-apps/api/event";
 import { ArrowUp, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { Atualizacao } from "./Atualizacao";
 import { Configuracao } from "./Configuracao";
 import {
   dadoSensivel,
@@ -532,6 +533,7 @@ export function Painel() {
           )}
         </div>
       )}
+      <Atualizacao />
       </div>
     </main>
   );
