@@ -1,4 +1,4 @@
-//! Atalho de teclado que abre o campo de qualquer lugar do Windows.
+//! Atalhos de teclado: o que abre o campo de qualquer lugar do Windows e a tecla da Flechada.
 
 use tauri::{AppHandle, Manager};
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
@@ -11,10 +11,14 @@ fn tecla() -> Shortcut {
 /// Liga o atalho. Se outro programa já usa a tecla, o app abre normalmente sem ele.
 pub fn registrar(app: &AppHandle) {
     let plugin = tauri_plugin_global_shortcut::Builder::new()
-        .with_handler(|app, _atalho, evento| {
+        .with_handler(|app, atalho, evento| {
             // Só ao apertar: soltar a tecla também avisa e desfaria o que acabou de fazer.
             if evento.state() == ShortcutState::Pressed {
-                usar(app);
+                if atalho == &tecla() {
+                    usar(app);
+                } else {
+                    crate::flechada::disparar(app);
+                }
             }
         })
         .build();
@@ -38,7 +42,7 @@ fn usar(app: &AppHandle) {
         && painel.is_visible().unwrap_or(false)
         && painel.is_focused().unwrap_or(false)
     {
-        let _ = painel.hide();
+        let _ = crate::painel::esconder(app);
         return;
     }
     if let Some(raposa) = app.get_webview_window(crate::JANELA) {
