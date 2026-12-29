@@ -191,12 +191,12 @@ fn travar(caminho: &Path) -> io::Result<(File, String)> {
 
 /// Fechar o app agora perderia uma chamada já paga ou a cópia que a Flechada guardou.
 fn ocupado() -> bool {
-    crate::ia::em_andamento() || crate::flechada::em_uso()
+    crate::ia::em_andamento() || crate::flechada::em_uso() || crate::recorte::em_andamento()
 }
 
 fn sem_geracao(gerando: bool) -> Result<(), String> {
     if gerando {
-        return Err("Espere o prompt ficar pronto e tente de novo.".into());
+        return Err("Espere a raposa terminar e tente de novo.".into());
     }
     Ok(())
 }
