@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CONQUISTAS } from "./conquistas";
 import { contarPrompt, lerEvolucao, usar } from "./evolucao";
 
-const ZERO = { prompts: 0, acessorio: null, flecha: null };
+const ZERO = { prompts: 0, acessorio: null, flecha: null, reacao: null };
 const guardar = (valor: string) => localStorage.setItem("evolucao", valor);
 
 describe("evolução", () => {
@@ -32,7 +32,7 @@ describe("evolução", () => {
       ganhos[i] = ganha.id;
       expect(lerEvolucao()[ganha.tipo]).toBe(ganha.id);
     }
-    expect(ganhos).toEqual({ 5: "cachecol", 10: "fogo", 15: "oculos", 30: "chapeu", 40: "estrela", 60: "coroa" });
+    expect(ganhos).toEqual({ 5: "cachecol", 10: "fogo", 15: "oculos", 20: "danca", 30: "chapeu", 40: "estrela", 50: "amor", 60: "coroa" });
     expect(Object.keys(ganhos)).toHaveLength(CONQUISTAS.length);
   });
 
