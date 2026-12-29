@@ -2,6 +2,7 @@
 //! prompt completo. Aqui ficam a inicialização, os comandos e os eventos das janelas.
 
 mod atalho;
+mod atualizacao;
 mod balao;
 mod bandeja;
 mod flechada;
@@ -84,6 +85,8 @@ pub fn run() {
             painel::mostrar_painel,
             painel::esconder_painel,
             flechada::colar_flechada,
+            atualizacao::atualizar_agora,
+            atualizacao::estado_da_atualizacao,
             ia::salvar_chave,
             ia::remover_chave,
             ia::tem_chave,
@@ -112,6 +115,7 @@ pub fn run() {
             }
             atalho::registrar(app.handle());
             flechada::iniciar(app.handle());
+            atualizacao::iniciar(app.handle());
             // As duas começam vazias ou escondidas; o painel acorda ao abrir.
             memoria::descansar(app.handle(), balao::JANELA_BALAO, true);
             memoria::descansar(app.handle(), painel::JANELA_PAINEL, true);
