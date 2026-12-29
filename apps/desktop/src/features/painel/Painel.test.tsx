@@ -66,7 +66,7 @@ describe("Painel", () => {
     expect(screen.getByRole("status").textContent).toBe("Pronto. A raposa ganhou: Cachecol.");
     // Salvar a chave depois disso ainda precisa ser anunciado.
     vi.mocked(salvarChave).mockResolvedValue(undefined);
-    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     escrever(/Cole a chave/, "abc123");
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Salvar chave" })));
     expect(screen.getByRole("status").textContent).toBe("Chave salva.");
@@ -83,7 +83,7 @@ describe("Painel", () => {
     vi.mocked(salvarChave).mockResolvedValue(undefined);
     vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "ok" });
     render(<Painel />);
-    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     escrever(/Cole a chave/, "abc123");
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Salvar chave" })));
     expect(melhorar).toHaveBeenCalledOnce();
@@ -136,7 +136,7 @@ describe("Painel", () => {
 
   it("voltar da configuração sem trocar nada mantém o foco no aviso", async () => {
     await avisoDeCpf();
-    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     fireEvent.click(screen.getByRole("button", { name: "Voltar ao pedido" }));
     await act(() => new Promise((ok) => setTimeout(ok, 10)));
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Corrigir" }));
@@ -144,10 +144,10 @@ describe("Painel", () => {
 
   it("trocar o provedor descarta o aviso sem enviar nada", async () => {
     await avisoDeCpf();
-    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
-    expect(document.activeElement).toBe(screen.getByRole("heading", { name: /Comece em 3 passos/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Outros provedores" }));
-    fireEvent.change(screen.getByLabelText("Provedor"), { target: { value: "openai" } });
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "IA", selected: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Usar outra IA" }));
+    fireEvent.change(screen.getByLabelText("IA em uso"), { target: { value: "openai" } });
     fireEvent.click(screen.getByRole("button", { name: "Voltar ao pedido" }));
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(melhorar).not.toHaveBeenCalled();
@@ -175,7 +175,7 @@ describe("Painel", () => {
     vi.mocked(salvarChave).mockResolvedValue(undefined);
     vi.mocked(melhorar).mockRejectedValue("Sem conexão.");
     render(<Painel />);
-    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     escrever(/Cole a chave/, "abc123");
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
@@ -305,7 +305,7 @@ describe("Configuracao", () => {
     vi.mocked(salvarChave).mockResolvedValue(undefined);
     vi.mocked(melhorar).mockReturnValue(new Promise(() => {}));
     render(<Painel />);
-    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurações" }));
     escrever(/Cole a chave/, "abc123");
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Salvar chave" }));
@@ -342,8 +342,8 @@ describe("Configuracao", () => {
   it("esconde os outros provedores até pedirem", () => {
     montar();
     expect(screen.queryByLabelText("Provedor")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Outros provedores" }));
-    expect(screen.getByLabelText("Provedor")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Usar outra IA" }));
+    expect(screen.getByLabelText("IA em uso")).toBeDefined();
   });
 });
 
@@ -351,7 +351,7 @@ describe("Resultado", () => {
   it("copia o texto e confirma", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
-    render(<Resultado texto="Prompt pronto" />);
+    render(<Resultado prompt texto="Prompt pronto" />);
     fireEvent.click(screen.getByRole("button", { name: "Copiar" }));
     expect(await screen.findByRole("button", { name: "Copiado" })).toBeDefined();
     expect(writeText).toHaveBeenCalledWith("Prompt pronto");
