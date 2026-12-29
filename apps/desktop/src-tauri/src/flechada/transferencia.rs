@@ -164,6 +164,14 @@ pub fn linha_sem_selecao() -> bool {
         .is_some_and(|dados| marca_de_linha(&dados))
 }
 
+/// Células copiadas do Excel (e de quem segue os formatos dele), e não texto dentro de uma.
+pub fn celula_de_planilha() -> bool {
+    ["XML Spreadsheet", "Biff8", "Biff12"].iter().any(|nome| {
+        // SAFETY: o nome termina em zero, e a segunda chamada só consulta.
+        unsafe { IsClipboardFormatAvailable(RegisterClipboardFormatW(largo(nome).as_ptr())) != 0 }
+    })
+}
+
 fn marca_de_linha(dados: &[u8]) -> bool {
     let marca: Vec<u8> = "\"isFromEmptySelection\":true"
         .encode_utf16()
