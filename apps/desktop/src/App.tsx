@@ -6,6 +6,7 @@ import { lazy, Suspense } from "react";
 const Mascote = lazy(() => import("./features/mascote/Mascote").then((m) => ({ default: m.Mascote })));
 const Painel = lazy(() => import("./features/painel/Painel").then((m) => ({ default: m.Painel })));
 const Balao = lazy(() => import("./features/balao/Balao").then((m) => ({ default: m.Balao })));
+const Escolha = lazy(() => import("./features/balao/Escolha").then((m) => ({ default: m.Escolha })));
 const Flecha = lazy(() => import("./features/flecha/Flecha").then((m) => ({ default: m.Flecha })));
 const Recorte = lazy(() => import("./features/recorte/Recorte").then((m) => ({ default: m.Recorte })));
 
@@ -13,10 +14,11 @@ function conteudo(janela: string) {
   if (janela === "painel") return <Painel />;
   if (janela === "recorte") return <Recorte />;
   if (janela !== "balao") return <Mascote />;
-  // O balão e a flecha dividem a janela que não pega foco nem clique.
+  // O balão, o menu e a flecha dividem a janela que não pega foco.
   return (
     <>
       <Balao />
+      <Escolha />
       <Flecha />
     </>
   );
