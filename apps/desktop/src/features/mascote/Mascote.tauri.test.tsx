@@ -85,6 +85,16 @@ describe("Mascote no aplicativo", () => {
     expect(corpo.querySelector("[data-acessorio]")).toBeNull();
   });
 
+  it("comemora a cópia do jeito ganho com o uso", () => {
+    const corpo = montar();
+    act(() => ouvintes.get("mascote:reacao")!({ payload: "copiado" }));
+    expect(corpo.classList).toContain("pular");
+    localStorage.setItem("evolucao", '{"prompts":20,"reacao":"danca"}');
+    act(() => ouvintes.get("mascote:reacao")!({ payload: "copiado" }));
+    expect(corpo.classList).toContain("dancar");
+    localStorage.removeItem("evolucao");
+  });
+
   it("a roda muda o tamanho", () => {
     const area = montar();
     fireEvent.wheel(area, { deltaY: -100 });
