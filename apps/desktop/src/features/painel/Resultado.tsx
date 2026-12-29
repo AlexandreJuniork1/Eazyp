@@ -8,8 +8,8 @@ const DESTINOS = [
   ["claude", "Claude"],
 ] as const;
 
-/** Mostra o prompt melhorado e permite copiá-lo. */
-export function Resultado({ texto }: { texto: string }) {
+/** Mostra o resultado e permite copiá-lo. `prompt` falso: é o texto da pessoa, não vai para uma IA. */
+export function Resultado({ texto, prompt }: { texto: string; prompt: boolean }) {
   const [aviso, setAviso] = useState<"copiado" | "falhou" | null>(null);
 
   async function copiar() {
@@ -23,12 +23,12 @@ export function Resultado({ texto }: { texto: string }) {
   }
 
   return (
-    <section aria-label="Prompt melhorado" data-tauri-drag-region className="space-y-2">
+    <section aria-label={prompt ? "Prompt melhorado" : "Texto pronto"} data-tauri-drag-region className="space-y-2">
       {/* Sempre montado: o leitor de tela só anuncia mudanças numa região que já existia. */}
       <p aria-live="polite" className="sr-only">
-        {aviso === "copiado" ? "Copiado. Agora abra a sua IA e aperte Ctrl+V." : ""}
+        {aviso === "copiado" ? `Copiado. ${prompt ? "Agora abra a sua IA e aperte Ctrl+V." : ""}` : ""}
       </p>
-      <h2 data-tauri-drag-region className="font-semibold">Seu prompt</h2>
+      <h2 data-tauri-drag-region className="font-semibold">{prompt ? "Seu prompt" : "Seu texto"}</h2>
       {/* Altura limitada para o botão de copiar ficar sempre à vista. */}
       <p
         tabIndex={0}
@@ -45,7 +45,7 @@ export function Resultado({ texto }: { texto: string }) {
         {aviso === "copiado" ? "Copiado" : "Copiar"}
       </button>
       {/* Quem nunca usou não sabe onde colar: o próximo passo aparece depois de copiar. */}
-      {aviso === "copiado" && (
+      {prompt && aviso === "copiado" && (
         <div className="space-y-1.5 text-center text-xs">
           <p>Agora abra a sua IA e aperte Ctrl+V.</p>
           <div className="flex justify-center gap-1.5">
