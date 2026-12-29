@@ -10,6 +10,7 @@ mod lugar;
 mod memoria;
 mod painel;
 mod posicao;
+mod recorte;
 mod registro;
 mod tamanho;
 
@@ -84,6 +85,8 @@ pub fn run() {
             painel::mostrar_painel,
             painel::esconder_painel,
             flechada::colar_flechada,
+            recorte::recortar,
+            recorte::concluir_recorte,
             ia::salvar_chave,
             ia::remover_chave,
             ia::tem_chave,
@@ -141,6 +144,8 @@ pub fn run() {
                 }
                 if janela.label() == painel::JANELA_PAINEL {
                     let _ = painel::esconder(janela.app_handle());
+                } else if janela.label() == recorte::JANELA_RECORTE {
+                    recorte::concluir_recorte(None);
                 } else {
                     let _ = janela.hide();
                 }
