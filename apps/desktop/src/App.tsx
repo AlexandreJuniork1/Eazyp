@@ -7,9 +7,11 @@ const Mascote = lazy(() => import("./features/mascote/Mascote").then((m) => ({ d
 const Painel = lazy(() => import("./features/painel/Painel").then((m) => ({ default: m.Painel })));
 const Balao = lazy(() => import("./features/balao/Balao").then((m) => ({ default: m.Balao })));
 const Flecha = lazy(() => import("./features/flecha/Flecha").then((m) => ({ default: m.Flecha })));
+const Recorte = lazy(() => import("./features/recorte/Recorte").then((m) => ({ default: m.Recorte })));
 
 function conteudo(janela: string) {
   if (janela === "painel") return <Painel />;
+  if (janela === "recorte") return <Recorte />;
   if (janela !== "balao") return <Mascote />;
   // O balão e a flecha dividem a janela que não pega foco nem clique.
   return (
@@ -20,7 +22,7 @@ function conteudo(janela: string) {
   );
 }
 
-/** As três janelas usam a mesma página; o rótulo da janela decide o que mostrar. */
+/** Todas as janelas usam a mesma página; o rótulo da janela decide o que mostrar. */
 function App() {
   return <Suspense>{conteudo(isTauri() ? getCurrentWindow().label : "mascote")}</Suspense>;
 }
