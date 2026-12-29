@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ArrowUp, Settings, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -19,10 +18,14 @@ import {
   acharProvedor,
   avisarMascote,
   cancelar,
+  colarFlechada,
+  esconderPainel,
   melhorar,
   mensagemDeErro,
+  mostrarPainel,
   reagirMascote,
   temChave,
+  type Alvo,
   type Resposta,
 } from "./ia";
 import { Resultado } from "./Resultado";
@@ -42,6 +45,7 @@ export function Painel() {
   const [resultado, setResultado] = useState<Resultante | null>(null);
   // Trava imediata: o estado `ocupado` só vale na próxima renderização, e cada chamada é paga.
   const emAndamento = useRef(false);
+  const flechando = useRef(false);
   const inicio = useRef(0);
   const digitouEm = useRef(0);
   const conteudo = useRef<HTMLDivElement>(null);
@@ -65,6 +69,7 @@ export function Painel() {
     reset,
     getValues,
     setFocus,
+    setValue,
     formState: { errors },
   } = useForm<Pedido>({
     resolver: zodResolver(esquema),
@@ -92,7 +97,7 @@ export function Painel() {
   // Esc esconde o painel; o que foi digitado continua ali na próxima abertura.
   useEffect(() => {
     function fechar(evento: KeyboardEvent) {
-      if (evento.key === "Escape" && isTauri()) getCurrentWindow().hide().catch(console.error);
+      if (evento.key === "Escape" && isTauri()) esconderPainel()?.catch(console.error);
     }
     window.addEventListener("keydown", fechar);
     return () => window.removeEventListener("keydown", fechar);
@@ -123,13 +128,52 @@ export function Painel() {
   useEffect(() => {
     if (!isTauri()) return;
     const ouvindo = listen("painel:aberto", () => {
-      if (estavaConfigurando.current) document.getElementById("titulo-configuracao")?.focus();
+      if (corrigir.current) corrigir.current.focus();
+      else if (estavaConfigurando.current) document.getElementById("titulo-configuracao")?.focus();
       else setFocus("prompt");
     });
     return () => {
       ouvindo.then((parar) => parar()).catch(console.error);
     };
   }, [setFocus]);
+
+  // Flechada: o texto veio da seleção de outro programa, e o painel costuma estar escondido.
+  function flechar(alvo: Alvo) {
+    if (emAndamento.current) return;
+    const abrir = () => void mostrarPainel()?.catch(console.error);
+    if (!chaveSalva) {
+      setConfigurando(true);
+      return abrir();
+    }
+    setConfigurando(false); // aberta, ela esconderia o resultado e os avisos
+    const pedido = { prompt: alvo.texto.trim(), opcoes: getValues("opcoes") };
+    const dado = dadoSensivel(pedido.prompt);
+    if (!dado) return void enviar(pedido, {}, alvo);
+    // Decidir exige o painel, que tira o foco do texto: o resultado fica aqui, para copiar.
+    if (!getValues("prompt").trim()) setValue("prompt", pedido.prompt);
+    setAlerta({ dado, pedido, extra: {} });
+    abrir();
+  }
+  // O ouvinte é registrado uma vez; por aqui ele alcança o provedor e o modelo de agora.
+  const aoFlechar = useRef(flechar);
+  const aoDesistir = useRef(desistir);
+  useEffect(() => {
+    aoFlechar.current = flechar;
+    aoDesistir.current = desistir;
+  });
+  useEffect(() => {
+    if (!isTauri()) return;
+    const inscricoes = [
+      listen<Alvo>("flechada:pedido", ({ payload }) => aoFlechar.current(payload)),
+      // A mesma tecla desiste, mas só da flechada: uma geração do painel não é dela.
+      listen("flechada:cancelar", () => {
+        if (flechando.current) aoDesistir.current();
+      }),
+    ];
+    return () => {
+      for (const inscricao of inscricoes) inscricao.then((parar) => parar()).catch(console.error);
+    };
+  }, []);
 
   useEffect(() => {
     if (!ocupado) return;
@@ -160,13 +204,14 @@ export function Painel() {
     setAlerta({ dado, pedido, extra });
   }
 
-  async function enviar(pedido: Pedido, extra: Extra) {
+  async function enviar(pedido: Pedido, extra: Extra, alvo?: Alvo) {
     if (emAndamento.current) return;
     setAlerta(null);
     // O botão acionado some ou muda: sem isto o foco cai no fundo da janela.
     if (document.activeElement !== campoAjuste.current) setFocus("prompt");
     ultimo.current = [pedido, extra];
     emAndamento.current = true;
+    flechando.current = !!alvo;
     inicio.current = Date.now();
     const guardado = resultado;
     setOcupado(true);
@@ -180,7 +225,9 @@ export function Painel() {
       // Num ajuste, o que foi digitado durante a espera fica.
       setAjuste((atual) => (extra.anterior && atual !== (extra.ajuste ?? "") ? atual : ""));
       setSituacao({ texto: "Pronto." });
-      avisarMascote("concluido");
+      // Na flechada quem conta o fim é o Rust, que sabe se deu para colar.
+      if (alvo) await colarFlechada(alvo, nova.prompt_melhorado).catch(console.error);
+      else avisarMascote("concluido");
     } catch (falha) {
       setResultado(guardado); // o que já foi pago não se perde por causa de um erro
       // Desistir não é erro: volta ao que estava antes, sem alarme.
@@ -189,6 +236,7 @@ export function Painel() {
       avisarMascote(desistiu ? "neutro" : "erro");
     } finally {
       emAndamento.current = false;
+      flechando.current = false;
       setOcupado(false);
     }
   }
