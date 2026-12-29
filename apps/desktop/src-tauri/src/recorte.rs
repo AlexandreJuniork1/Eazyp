@@ -88,6 +88,14 @@ pub async fn recortar(app: AppHandle) -> Result<Option<String>, String> {
     })
 }
 
+/// A pessoa está marcando a tela.
+pub fn em_andamento() -> bool {
+    ESCOLHA
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .is_some()
+}
+
 /// Chamado pela janela de seleção. Sem área, a pessoa desistiu.
 #[tauri::command]
 pub fn concluir_recorte(area: Option<Area>) {
