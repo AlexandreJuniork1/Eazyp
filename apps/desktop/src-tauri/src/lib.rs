@@ -4,8 +4,10 @@
 mod atalho;
 mod balao;
 mod bandeja;
+mod flechada;
 mod ia;
 mod lugar;
+mod memoria;
 mod painel;
 mod posicao;
 mod registro;
@@ -25,9 +27,7 @@ pub(crate) fn alternar_mascote(app: &AppHandle) {
     };
     let resultado = if janela.is_visible().unwrap_or(false) {
         // O painel não fica sozinho na tela quando a raposa é escondida.
-        if let Some(painel) = app.get_webview_window(painel::JANELA_PAINEL) {
-            let _ = painel.hide();
-        }
+        let _ = painel::esconder(app);
         balao::calar(app);
         janela.hide()
     } else {
@@ -81,6 +81,9 @@ pub fn run() {
             balao::falar,
             painel::alternar_painel,
             painel::ajustar_painel,
+            painel::mostrar_painel,
+            painel::esconder_painel,
+            flechada::colar_flechada,
             ia::salvar_chave,
             ia::remover_chave,
             ia::tem_chave,
@@ -94,6 +97,7 @@ pub fn run() {
             registro::definir(app.handle());
             // Antes do painel do primeiro uso, para o balão nunca tomar o lugar dele.
             balao::preparar(app.handle());
+            flechada::carregar(app.handle());
             bandeja::criar(app)?;
             // Lido antes de redimensionar, que já move a janela.
             let salvo = lugar::carregar(app.handle());
@@ -107,6 +111,10 @@ pub fn run() {
                 mover_para(app.handle(), Canto::InferiorDireito);
             }
             atalho::registrar(app.handle());
+            flechada::iniciar(app.handle());
+            // As duas começam vazias ou escondidas; o painel acorda ao abrir.
+            memoria::descansar(app.handle(), balao::JANELA_BALAO, true);
+            memoria::descansar(app.handle(), painel::JANELA_PAINEL, true);
             // No primeiro uso o painel já abre, com o passo a passo da chave.
             if ia::primeiro_uso() {
                 // Uma falha aqui não pode impedir o app de abrir.
@@ -131,7 +139,11 @@ pub fn run() {
                 if janela.label() == JANELA {
                     balao::calar(janela.app_handle());
                 }
-                let _ = janela.hide();
+                if janela.label() == painel::JANELA_PAINEL {
+                    let _ = painel::esconder(janela.app_handle());
+                } else {
+                    let _ = janela.hide();
+                }
             }
         })
         .run(tauri::generate_context!())
