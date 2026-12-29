@@ -142,7 +142,19 @@ fn tratar_menu(app: &AppHandle, id: &str) {
         "tam-m" => redimensionar(app, tamanho::PADRAO),
         "tam-g" => redimensionar(app, tamanho::GRANDE),
         "tam-e" => redimensionar(app, tamanho::ENORME),
-        "sair" => app.exit(0),
+        "sair" => {
+            let app = app.clone();
+            std::thread::spawn(move || {
+                // No meio de uma colagem, sair perderia o que a pessoa tinha copiado.
+                for _ in 0..50 {
+                    if !crate::flechada::em_uso() {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                }
+                app.exit(0);
+            });
+        }
         tecla if tecla.starts_with("flechada-") => {
             crate::flechada::trocar_tecla(app, tecla);
             // O Windows marca o item clicado; aqui vale a tecla que ficou de fato.
