@@ -96,6 +96,10 @@ Problemas? Veja o [guia de instalação](docs/instalacao.md).
 2. Escreva o que você quer e aperte **Enter** (ou a seta). `Shift+Enter` pula linha.
 3. Clique em **Copiar** e cole no Gemini, no ChatGPT, no Claude ou onde preferir.
 
+Se quiser, marque **Mais objetivo**, **Mais detalhado** ou **Mais técnico** (aparecem quando você
+começa a escrever). Para mudar o resultado, use **Quer mudar algo?**. A chave e o provedor ficam na
+engrenagem.
+
 ### 🏹 Flechada
 
 Sem abrir o campo: escreva onde você já está, selecione o texto e aperte `Alt+Q`. A raposa troca o
@@ -104,11 +108,42 @@ texto pelo prompt pronto, no mesmo lugar. Ela nunca envia por você: confira e a
 - Mudou de ideia? Aperte `Alt+Q` de novo durante a espera.
 - Saiu do texto? Ela não cola. Clique na raposa para copiar o prompt.
 - Não funciona em programas abertos como administrador.
+- No Excel, selecione o texto **dentro** da célula. No Planilhas Google, não use: cada linha do prompt
+  pode cair numa célula.
+- Selecione sempre um texto antes: alguns editores de código copiam a linha inteira sem seleção.
+- Se o texto parecer ter CPF, cartão ou telefone, ela pergunta antes. Se enviar, o prompt aparece no
+  painel, para copiar.
 - Não use em terminais, nem no terminal de dentro do VS Code: lá, copiar pode parar o que está rodando.
 
-Se quiser, marque **Mais objetivo**, **Mais detalhado** ou **Mais técnico** (aparecem quando você
-começa a escrever). Para mudar o resultado, use **Quer mudar algo?**. A chave e o provedor ficam na
-engrenagem.
+### 👁️ Olho da raposa
+
+Mostre em vez de explicar: um erro, uma planilha, um gráfico.
+
+1. No campo, clique no **olho**. A tela escurece.
+2. Arraste o mouse em volta do que você quer mostrar. `Esc` cancela.
+3. Confira a miniatura, escreva o que você quer (ou deixe vazio) e aperte **Enter**.
+
+O prompt já descreve o que aparece na imagem, então você cola só o texto. A imagem só é enviada
+quando você manda gerar, refazer ou ajustar. Para descartar, clique no **X** dela. Dá para marcar no monitor em que a raposa está.
+
+### 🙋 Raposa que te conhece
+
+Na engrenagem, clique em **Sobre você** e conte quem você é e como gosta das respostas, por exemplo
+`Sou professora de história. Gosto de respostas curtas`. A raposa usa isso quando ajudar no pedido.
+
+### 👑 Raposa que evolui
+
+Quanto mais você usa, mais ela ganha: cachecol (5 prompts), flecha de fogo (10), óculos (15),
+dança (20), chapéu (30), flecha de estrela (40), corações (50) e coroa (60). A dança e os corações
+aparecem quando você copia um prompt. Para trocar, abra a engrenagem e clique em
+**Guarda-roupa**.
+
+### 🔄 Atualização automática
+
+Quando sai uma versão nova, a raposa avisa. Clique nela e em **Atualizar agora**: o Eazyp baixa,
+confere, instala e abre de novo.
+Como o Eazyp fecha para isso, copie antes o prompt que estiver aberto. Funciona a partir da versão 0.5.0; quem tem uma anterior precisa
+baixar esta uma vez, no topo da página.
 
 | Para | Faça |
 |---|---|
@@ -117,6 +152,7 @@ engrenagem.
 | Trocar ou desligar a tecla da Flechada | Ícone perto do relógio > **Tecla da Flechada** |
 | Desistir de uma geração | Clique no **X** (o provedor ainda pode contar o uso) |
 | Lugar da raposa | Ela volta onde você deixou |
+| Procurar versão nova | Ícone perto do relógio > **Procurar atualizações** |
 | Mudar o tamanho | Gire a roda do mouse em cima dela |
 | Mais ajustes (curto, formal, tópicos) | Botão **Mais ajustes** |
 | Desligar as falas da raposa | Ícone perto do relógio > **Falas da raposa** |
@@ -127,9 +163,14 @@ Ela pisca, faz gestos, mostra um selo enquanto trabalha e dorme quando fica para
 
 ## 🔒 Seus dados
 
-- Seus textos vão para o provedor escolhido quando você pede a melhoria. Na Flechada, vai só o texto selecionado. Não há servidor do Eazyp nem histórico.
+- Seus textos vão para o provedor escolhido quando você pede a melhoria. Na Flechada, vai o texto selecionado, com os estilos marcados no painel. Não há servidor do Eazyp nem histórico.
 - **No plano gratuito do Gemini, o Google pode usar e ler o que você enviar.** Não mande dados pessoais
   ou sigilosos. Os termos da API exigem 18 anos ou mais.
+- **Olho da raposa:** o pedaço da tela que você marcou vai para o provedor junto com o pedido. Confira se
+  não aparece senha ou dado pessoal. O Eazyp não grava a imagem no computador.
+- **Sobre você:** o texto fica salvo no seu computador e vai para o provedor em cada pedido, inclusive na
+  Flechada. Para parar, clique em **Apagar**.
+- Para saber se há versão nova, o Eazyp consulta o GitHub ao abrir e uma vez por dia. Nada seu é enviado.
 - A chave fica no Gerenciador de Credenciais do Windows.
 
 O plano gratuito tem limites e às vezes o Google responde que está sobrecarregado. O Eazyp tenta de
