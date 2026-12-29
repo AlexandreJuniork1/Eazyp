@@ -64,6 +64,12 @@ describe("Painel", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Refazer" })));
     expect(prompts()).toBe(5);
     expect(screen.getByRole("status").textContent).toBe("Pronto. A raposa ganhou: Cachecol.");
+    // Salvar a chave depois disso ainda precisa ser anunciado.
+    vi.mocked(salvarChave).mockResolvedValue(undefined);
+    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    escrever(/Cole a chave/, "abc123");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Salvar chave" })));
+    expect(screen.getByRole("status").textContent).toBe("Chave salva.");
   });
 
   it.each(["Sem conexão.", "cancelado"])("não conta quando termina em: %s", async (motivo) => {
