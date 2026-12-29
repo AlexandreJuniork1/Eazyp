@@ -2,6 +2,10 @@
 
 ## Não lançado
 
+- Flechada: selecione um texto em qualquer programa, aperte `Alt+Q`, e a raposa troca o texto pelo prompt pronto. O que você tinha copiado é devolvido.
+- A tecla da Flechada pode ser trocada ou desligada no ícone perto do relógio.
+- O aplicativo ficou menor e gasta menos memória.
+
 ## 0.4.4 (2026-12-24)
 
 - Ao fechar o resultado, o cursor volta para o campo do pedido.
