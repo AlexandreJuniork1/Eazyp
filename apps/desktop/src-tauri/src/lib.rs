@@ -5,6 +5,7 @@ mod atalho;
 mod atualizacao;
 mod balao;
 mod bandeja;
+mod escolha;
 mod flechada;
 mod ia;
 mod lugar;
@@ -86,6 +87,9 @@ pub fn run() {
             painel::mostrar_painel,
             painel::esconder_painel,
             flechada::colar_flechada,
+            escolha::escolher_acao,
+            flechada::teclas_da_flechada,
+            flechada::escolher_tecla,
             recorte::recortar,
             recorte::concluir_recorte,
             atualizacao::atualizar_agora,
