@@ -27,10 +27,8 @@ const escrever = (valor: string) => fireEvent.change(campo(), { target: { value:
 const salvo = () => localStorage.getItem("sobre");
 
 describe("SobreVoce", () => {
-  it("abre com o foco no campo, salva e apaga", async () => {
+  it("salva, apaga e devolve o foco ao campo", async () => {
     render(<SobreVoce />);
-    await clicar("Sobre você");
-    expect(document.activeElement).toBe(campo());
     expect(campo().maxLength).toBe(600);
     escrever("  Sou professora  ");
     await clicar("Salvar");
@@ -45,13 +43,11 @@ describe("SobreVoce", () => {
   it("mostra o que já estava salvo", async () => {
     localStorage.setItem("sobre", "Sou professora");
     render(<SobreVoce />);
-    await clicar("Sobre você");
     expect(campo().value).toBe("Sou professora");
   });
 
   it("com CPF, só salva se a pessoa confirmar", async () => {
     render(<SobreVoce />);
-    await clicar("Sobre você");
     escrever("meu CPF é 123.456.789-09");
     await clicar("Salvar");
     expect(salvo()).toBeNull();
@@ -66,7 +62,6 @@ describe("SobreVoce", () => {
 
   it("mudar o texto descarta o aviso", async () => {
     render(<SobreVoce />);
-    await clicar("Sobre você");
     escrever("meu CPF é 123.456.789-09");
     await clicar("Salvar");
     escrever("ligue (11) 98765-4321");
@@ -90,8 +85,8 @@ describe("perfil no pedido", () => {
     await clicar("Refazer");
     fireEvent.change(screen.getByLabelText("Ajuste"), { target: { value: "mais curto" } });
     await clicar("Ajustar");
-    await clicar("Configuração da IA");
-    await clicar("Sobre você");
+    await clicar("Configurações");
+    fireEvent.click(screen.getByRole("tab", { name: "Sobre você" }));
     await clicar("Apagar");
     await clicar("Voltar ao pedido");
     await clicar("Refazer");
@@ -107,7 +102,7 @@ describe("perfil no pedido", () => {
     localStorage.setItem("sobre", "Sou professora");
     vi.mocked(salvarChave).mockResolvedValue(undefined);
     render(<Painel />);
-    await clicar("Configuração da IA");
+    await clicar("Configurações");
     fireEvent.change(screen.getByLabelText(/Cole a chave/), { target: { value: "abc123" } });
     await clicar("Salvar chave");
     expect(melhorar).toHaveBeenCalledOnce();
