@@ -1,6 +1,6 @@
 # Eazyp: como o projeto foi construído
 
-Registro do caminho, do primeiro passo à versão 0.5.0: o que foi feito, com quais ferramentas e
+Registro do caminho, do primeiro passo à versão 0.6.0: o que foi feito, com quais ferramentas e
 quais problemas apareceram.
 
 ## 1. A ideia
@@ -91,6 +91,7 @@ pedido completo vai direto; o prompt precisa fazer sentido para uma IA que não 
 | 0.4.3 | Correções de segurança, teclado e registro de erros |
 | 0.4.4 | O cursor volta ao campo ao fechar o resultado |
 | 0.5.0 | Flechada, olho da raposa, perfil, evolução e atualização automática |
+| 0.6.0 | Flechada com escolhas, painel Atalhos e engrenagem em abas |
 
 Lista completa em [CHANGELOG.md](CHANGELOG.md).
 
