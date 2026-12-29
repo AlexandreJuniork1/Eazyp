@@ -476,7 +476,7 @@ export function Painel() {
                   setConfigurando(false);
                   // Só para o leitor de tela; um erro ou uma geração em andamento continuam na tela.
                   setSituacao((atual) =>
-                    !atual || atual.texto === "Pronto." ? { texto: "Chave salva." } : atual,
+                    !atual || atual.texto.startsWith("Pronto.") ? { texto: "Chave salva." } : atual,
                   );
                 }}
               />
