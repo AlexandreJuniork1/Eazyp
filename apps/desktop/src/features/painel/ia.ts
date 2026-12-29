@@ -62,6 +62,14 @@ export const abrirSite = (provedor: string) => invoke<void>("abrir_site", { prov
 /** Abre no navegador a IA onde a pessoa vai colar o prompt. */
 export const abrirIa = (ia: string) => invoke<void>("abrir_ia", { ia });
 
+/** De onde a Flechada tirou o texto; volta igual para o Rust na hora de colar. */
+export type Alvo = { texto: string; janela: number; x: number; y: number };
+/** Atira a flecha e troca a seleção pelo prompt. A raposa avisa se não der para colar. */
+export const colarFlechada = (alvo: Alvo, prompt: string) =>
+  invoke<void>("colar_flechada", { alvo, prompt });
+export const esconderPainel = () => invoke<void>("esconder_painel");
+export const mostrarPainel = () => invoke<void>("mostrar_painel");
+
 /** Texto do erro; chave recém-criada costuma demorar a valer, então avisa. */
 export function mensagemDeErro(falha: unknown): string {
   const texto = String(falha);
