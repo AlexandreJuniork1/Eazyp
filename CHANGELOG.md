@@ -1,8 +1,12 @@
 # Histórico de alterações
 
-## Não lançado
+## 0.5.0 (2026-12-29)
 
 - Flechada: selecione um texto em qualquer programa, aperte `Alt+Q`, e a raposa troca o texto pelo prompt pronto. O que você tinha copiado é devolvido.
+- Olho da raposa: marque um pedaço da tela, e a raposa monta o prompt a partir da imagem.
+- Raposa que te conhece: conte em "Sobre você" quem você é, e os prompts passam a usar isso quando ajuda.
+- Raposa que evolui: ela ganha acessórios, flechas e comemorações conforme você usa; troque no "Guarda-roupa".
+- Atualização automática: o Eazyp avisa quando sai uma versão nova e instala com um clique.
 - A tecla da Flechada pode ser trocada ou desligada no ícone perto do relógio.
 - O aplicativo ficou menor e gasta menos memória.
 
