@@ -1,6 +1,7 @@
 //! Melhoria de prompts com Gemini, OpenAI ou Anthropic. Cada chave fica no Gerenciador de Credenciais do
 //! Windows e nunca volta para a interface.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use anthropic::ClientBuilder;
@@ -175,8 +176,25 @@ static CANCELAR: tokio::sync::Notify = tokio::sync::Notify::const_new();
 /// A interface reconhece este texto e não o mostra como erro.
 const CANCELADO: &str = "cancelado";
 
+static GERANDO: AtomicBool = AtomicBool::new(false);
+
+/// Desmarca a geração em qualquer saída, inclusive erro e cancelamento.
+struct Geracao;
+
+impl Drop for Geracao {
+    fn drop(&mut self) {
+        GERANDO.store(false, Ordering::SeqCst);
+    }
+}
+
+pub fn em_andamento() -> bool {
+    GERANDO.load(Ordering::SeqCst)
+}
+
 #[tauri::command]
 pub async fn melhorar(pedido: Pedido) -> Result<Resposta, String> {
+    GERANDO.store(true, Ordering::SeqCst);
+    let _geracao = Geracao;
     let chave = entrada(pedido.provedor)?
         .get_password()
         .map_err(falha_no_cofre)?;
