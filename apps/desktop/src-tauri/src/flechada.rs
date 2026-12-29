@@ -310,8 +310,13 @@ fn ler_selecao() -> Result<String, &'static str> {
     // Alguns programas escrevem em mais de um passo.
     sleep(Duration::from_millis(40));
     let linha = transferencia::linha_sem_selecao();
+    let celula = transferencia::celula_de_planilha();
     let texto = transferencia::ler_texto();
     transferencia::devolver(&guardado);
+    // Cada linha do prompt cairia numa célula, por cima do que houver embaixo.
+    if celula {
+        return Err("Em célula eu não atiro. Selecione o texto dentro dela.");
+    }
     texto
         .filter(|texto| !linha && !texto.trim().is_empty())
         .ok_or(SEM_SELECAO)
@@ -422,19 +427,21 @@ fn colar(app: &AppHandle, alvo: &Alvo, prompt: &str) -> bool {
         return false;
     }
     voar(app, alvo);
-    let pronto = no_alvo() && trocar_por(app, prompt);
+    let pronto = no_alvo() && trocar_por(app, alvo.janela, prompt);
     recolher(app);
     pronto
 }
 
 /// Cola por cima da seleção e devolve o que a pessoa tinha copiado.
-fn trocar_por(app: &AppHandle, prompt: &str) -> bool {
+fn trocar_por(app: &AppHandle, janela: i64, prompt: &str) -> bool {
     let Some(guardado) = transferencia::guardar() else {
         return false;
     };
     let escreveu = transferencia::escrever_texto(prompt);
     let nosso = transferencia::numero();
-    if escreveu {
+    // Última conferência: guardar e escrever levam tempo, e a pessoa pode ter trocado de janela.
+    let cola = escreveu && janela_da_frente() == janela && esperar_soltar(Duration::ZERO);
+    if cola {
         ctrl_mais(b'V');
         sleep(ESPERA_DA_BATIDA);
         recolher(app);
@@ -444,7 +451,7 @@ fn trocar_por(app: &AppHandle, prompt: &str) -> bool {
     if transferencia::numero() == nosso {
         transferencia::devolver(&guardado);
     }
-    escreveu
+    cola
 }
 
 // ---- Voo ----
