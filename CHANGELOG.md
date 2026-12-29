@@ -1,5 +1,14 @@
 # Histórico de alterações
 
+## 0.6.0 (2026-12-29)
+
+- Flechada com escolhas: `Alt+Q` abre um menu para criar prompt, corrigir, resumir ou traduzir o texto selecionado.
+- Botão de teclado ao lado do campo: abre o painel Atalhos, com todas as teclas e a troca da tecla da Flechada.
+- A engrenagem foi separada em três abas: Roupinhas, Sobre você e IA.
+- As roupinhas viraram cartões com desenho, e o próximo prêmio aparece no topo.
+- Com a chave salva, a aba IA esconde os 3 passos até você clicar em "Trocar chave".
+- Correção: uma flechada não apaga mais a chave ou o "Sobre você" digitado e ainda não salvo.
+
 ## 0.5.0 (2026-12-29)
 
 - Flechada: selecione um texto em qualquer programa, aperte `Alt+Q`, e a raposa troca o texto pelo prompt pronto. O que você tinha copiado é devolvido.
