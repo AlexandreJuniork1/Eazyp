@@ -22,6 +22,9 @@ export const REACOES = {
   olhar: { movimento: "olhar", cara: "olhando", ms: 2000 },
   atenta: { movimento: "focar", cara: "olhando", ms: 2500 },
   comemorar: { movimento: "pular", olhosFechados: true, enfeite: "brilhos", ms: 1600 },
+  // As duas são ganhas com o uso e trocam a de comemorar.
+  danca: { movimento: "dancar", olhosFechados: true, enfeite: "estrelas", ms: 1800 },
+  amor: { movimento: "aconchegar", cara: "corada", olhosFechados: true, enfeite: "coracoes", ms: 2000 },
   // Diferente de comemorar: vem logo depois do pulo de "concluido", e igual passaria batido.
   conquista: { movimento: "aconchegar", cara: "corada", olhosFechados: true, enfeite: "estrelas", ms: 2000 },
   flechada: { movimento: "atirar", cara: "olhando", ms: 500 },
