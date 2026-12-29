@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use super::{INSTRUCOES, Pedido, Resposta, falha_de_leitura, ler_resultado, mensagem};
+use super::{Pedido, Resposta, falha_de_leitura, instrucoes, ler_resultado, mensagem};
 
 pub const URL_DA_API: &str = "https://generativelanguage.googleapis.com";
 const MODELO_RESERVA: &str = "gemini-3.5-flash-lite";
@@ -15,7 +15,7 @@ fn corpo(pedido: &Pedido) -> Value {
     json!({
         "model": pedido.modelo,
         "store": false,
-        "system_instruction": INSTRUCOES,
+        "system_instruction": instrucoes(pedido),
         "input": mensagem(pedido),
         // Raciocínio curto: reescrever um prompt não precisa de mais, e a espera cai.
         "generation_config": { "max_output_tokens": 16_000, "thinking_level": "low" },
