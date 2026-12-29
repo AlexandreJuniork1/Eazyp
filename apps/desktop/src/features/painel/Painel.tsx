@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { contarPrompt } from "../evolucao/evolucao";
 import { GuardaRoupa } from "../evolucao/GuardaRoupa";
+import { Atualizacao } from "./Atualizacao";
 import { Configuracao } from "./Configuracao";
 import {
   dadoSensivel,
@@ -591,6 +592,7 @@ export function Painel() {
           )}
         </div>
       )}
+      <Atualizacao />
       </div>
     </main>
   );
