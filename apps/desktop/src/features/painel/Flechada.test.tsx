@@ -25,7 +25,7 @@ vi.mock("./ia", async (original) => ({
   mostrarPainel: vi.fn(),
 }));
 
-const alvo = { texto: "quero um app\n", janela: 42, x: 10, y: 20 };
+const alvo = { texto: "quero um app\n", janela: 42, x: 10, y: 20, acao: "prompt" };
 const emitir = (nome: string, payload?: unknown) =>
   act(async () => ouvintes.get(nome)!({ payload }));
 const montar = () => act(async () => void render(<Painel />));
@@ -89,6 +89,19 @@ describe("Flechada", () => {
     expect(melhorar).not.toHaveBeenCalled();
     expect(mostrarPainel).toHaveBeenCalledOnce();
     expect(screen.getByLabelText("Configuração da IA", { selector: "section" })).toBeDefined();
+  });
+
+  it("corrigir não leva perfil nem estilo, e guarda as pontas do texto", async () => {
+    localStorage.setItem("sobre", "Sou professora");
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Você vem?" });
+    await montar();
+    const corrigir = { ...alvo, texto: "  vc vem\n", acao: "corrigir" };
+    await emitir("flechada:pedido", corrigir);
+    expect(vi.mocked(melhorar).mock.lastCall![0]).toMatchObject({ prompt: "vc vem", acao: "corrigir", opcoes: [], sobre: undefined });
+    expect(colarFlechada).toHaveBeenCalledWith(corrigir, "  Você vem?\n");
+    expect(screen.getByLabelText("Texto pronto")).toBeDefined();
+    await act(async () => screen.getByRole("button", { name: "Refazer", hidden: true }).click());
+    expect(vi.mocked(melhorar).mock.lastCall![0]).toMatchObject({ acao: "corrigir", anterior: "Você vem?" });
   });
 
   it("um erro da IA não cola nada", async () => {
