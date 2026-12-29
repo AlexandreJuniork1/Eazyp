@@ -44,6 +44,9 @@ export function Atualizacao() {
           ? "Baixando e instalando. O Eazyp vai fechar e abrir sozinho."
           : (estado.aviso ?? `Nova versão ${estado.versao}`)}
       </p>
+      {estado.versao && !ocupado && (
+        <p className="text-xs text-white/80">O Eazyp vai fechar e abrir de novo. Copie antes o que estiver aberto aqui.</p>
+      )}
       {erro && <p role="alert">{erro}</p>}
       <div className="flex gap-2">
         {estado.versao && (
