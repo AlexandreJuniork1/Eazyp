@@ -65,6 +65,13 @@ describe("Flechada", () => {
     expect(reagirMascote).toHaveBeenCalledWith("conquista");
   });
 
+  it("leva o perfil salvo", async () => {
+    localStorage.setItem("sobre", "Sou professora");
+    await montar();
+    await emitir("flechada:pedido", alvo);
+    expect(melhorar).toHaveBeenCalledWith(expect.objectContaining({ sobre: "Sou professora" }));
+  });
+
   it("dado pessoal abre o painel e não envia nem cola sozinho", async () => {
     await montar();
     await emitir("flechada:pedido", { ...alvo, texto: "meu CPF é 123.456.789-09" });

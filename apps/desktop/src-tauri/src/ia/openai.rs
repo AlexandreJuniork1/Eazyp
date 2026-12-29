@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 
 use super::{
-    INSTRUCOES, LIMITE_ESPERA, Pedido, Resposta, falha_de_leitura, ler_resultado, mensagem,
+    LIMITE_ESPERA, Pedido, Resposta, falha_de_leitura, instrucoes, ler_resultado, mensagem,
 };
 
 pub const URL_DA_API: &str = "https://api.openai.com";
@@ -14,7 +14,7 @@ fn corpo(pedido: &Pedido) -> Value {
         "store": false,
         "max_output_tokens": 16_000,
         "input": [
-            { "role": "system", "content": INSTRUCOES },
+            { "role": "system", "content": instrucoes(pedido) },
             { "role": "user", "content": mensagem(pedido) }
         ],
         "text": { "format": {

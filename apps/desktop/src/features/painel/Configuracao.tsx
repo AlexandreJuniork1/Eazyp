@@ -9,6 +9,7 @@ import {
   salvarChave,
   type Provedor,
 } from "./ia";
+import { SobreVoce } from "./SobreVoce";
 
 type Props = {
   temChave: boolean;
@@ -132,6 +133,8 @@ export function Configuracao(props: Props) {
             : `A chave é uma senha que liga o Eazyp ao ${provedor.nome}.`}
         </p>
       </div>
+
+      <SobreVoce />
 
       <form onSubmit={salvar}>
         <ol className="space-y-3">

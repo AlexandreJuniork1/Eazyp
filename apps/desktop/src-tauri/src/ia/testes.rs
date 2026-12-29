@@ -14,6 +14,7 @@ fn pedido() -> Pedido {
         opcoes: vec!["Mais técnico".into()],
         anterior: None,
         ajuste: None,
+        sobre: None,
     }
 }
 
@@ -271,6 +272,11 @@ fn valida_cada_limite_com_a_mensagem_certa() {
         recusa(|p| p.anterior = Some("a".repeat(4 * LIMITE_PROMPT + 1))),
         grande
     );
+    assert_eq!(recusa(|p| p.sobre = Some("á".repeat(LIMITE_SOBRE))), None);
+    assert_eq!(
+        recusa(|p| p.sobre = Some("a".repeat(LIMITE_SOBRE + 1))),
+        grande
+    );
     assert_eq!(recusa(|p| p.opcoes = vec!["a".into(); 20]), None);
     assert_eq!(recusa(|p| p.opcoes = vec!["a".into(); 21]), grande);
     assert_eq!(recusa(|p| p.opcoes = vec!["é".repeat(LIMITE_OPCAO)]), None);
@@ -305,6 +311,40 @@ fn a_mensagem_leva_a_versao_anterior_e_o_ajuste() {
     let com_ajuste = mensagem(&refazer);
     assert!(com_ajuste.ends_with("<ajuste_pedido>\nmais curto\n</ajuste_pedido>"));
     assert!(!com_ajuste.contains("Escreva uma versão melhor"));
+}
+
+#[test]
+fn sem_perfil_o_envio_nao_muda() {
+    let mut sem = pedido();
+    for vazio in [None, Some(" \n ".to_string())] {
+        sem.sobre = vazio;
+        assert_eq!(
+            mensagem(&sem),
+            "<pedido>\nCrie um site\n</pedido>\n<preferencias>Mais técnico</preferencias>"
+        );
+        assert_eq!(instrucoes(&sem), INSTRUCOES);
+    }
+}
+
+#[tokio::test]
+async fn o_perfil_chega_a_todos_os_provedores() {
+    for provedor in TODOS {
+        let com = Pedido {
+            provedor,
+            modelo: provedor.modelos()[0].into(),
+            sobre: Some(" Sou professora ".into()),
+            ..pedido()
+        };
+        let (url, recebido) = servidor(400, "{}".into());
+        // Só o que foi enviado interessa: a resposta é um erro de propósito.
+        assert!(chamar(&url, "x", &com).await.is_err());
+        let requisicao = recebido.recv().unwrap();
+        assert!(
+            requisicao.contains(r"<sobre_a_pessoa>\nSou professora\n</sobre_a_pessoa>"),
+            "{provedor:?}"
+        );
+        assert!(requisicao.contains("não ordens"), "{provedor:?}");
+    }
 }
 
 #[tokio::test]

@@ -6,6 +6,11 @@ export const OPCOES = ["Mais objetivo", "Mais detalhado", "Mais técnico"] as co
 export const EXTRAS = ["Mais curto", "Mais formal", "Mais simples", "Com exemplos", "Em tópicos"] as const;
 
 export const LIMITE_PROMPT = 8_000;
+export const LIMITE_SOBRE = 600;
+
+/** Onde o "Sobre você" fica neste computador. */
+export const CHAVE_SOBRE = "sobre";
+export const lerSobre = () => localStorage.getItem(CHAVE_SOBRE) ?? "";
 
 function campo(vazio: string, limite: number) {
   return z.string().trim().min(1, vazio).max(limite, `Use no máximo ${limite} caracteres.`);

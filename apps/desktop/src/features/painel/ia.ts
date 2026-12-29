@@ -48,7 +48,13 @@ export const acharModelo = (provedor: Provedor, id: string | null): string =>
   provedor.modelos.find((m) => m.id === id)?.id ?? provedor.modelos[0].id;
 
 export type Resposta = { prompt_melhorado: string };
-export type PedidoCompleto = Pedido & { provedor: string; modelo: string; anterior?: string; ajuste?: string };
+export type PedidoCompleto = Pedido & {
+  provedor: string;
+  modelo: string;
+  anterior?: string;
+  ajuste?: string;
+  sobre?: string;
+};
 
 export const melhorar = (pedido: PedidoCompleto) => invoke<Resposta>("melhorar", { pedido });
 export const cancelar = () => invoke<void>("cancelar");
