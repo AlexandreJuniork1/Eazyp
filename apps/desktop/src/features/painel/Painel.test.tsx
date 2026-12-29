@@ -17,6 +17,7 @@ vi.mock("./ia", async (original) => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  localStorage.clear(); // os prompts contados num teste dariam prêmio em outro
 });
 
 const enviar = () => fireEvent.click(screen.getByRole("button", { name: "Gerar" }));
@@ -50,6 +51,37 @@ describe("Painel", () => {
         expect.objectContaining({ anterior: "Desenvolva...", ajuste: "mais curto" }),
       ),
     );
+  });
+
+  const prompts = () => JSON.parse(localStorage.getItem("evolucao") ?? "{}").prompts;
+
+  it("conta o prompt gerado e mostra o prêmio no painel", async () => {
+    localStorage.setItem("evolucao", '{"prompts":3}');
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "Desenvolva..." });
+    await preencherEEnviar();
+    await screen.findByLabelText("Prompt melhorado");
+    expect(screen.getByRole("status").textContent).toBe("Pronto.");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Refazer" })));
+    expect(prompts()).toBe(5);
+    expect(screen.getByRole("status").textContent).toBe("Pronto. A raposa ganhou: Cachecol.");
+  });
+
+  it.each(["Sem conexão.", "cancelado"])("não conta quando termina em: %s", async (motivo) => {
+    vi.mocked(melhorar).mockRejectedValue(motivo);
+    await preencherEEnviar();
+    await waitFor(() => expect(vi.mocked(avisarMascote).mock.calls).toHaveLength(2));
+    expect(prompts()).toBeUndefined();
+  });
+
+  it("não conta o teste da chave", async () => {
+    vi.mocked(salvarChave).mockResolvedValue(undefined);
+    vi.mocked(melhorar).mockResolvedValue({ prompt_melhorado: "ok" });
+    render(<Painel />);
+    fireEvent.click(screen.getByRole("button", { name: "Configuração da IA" }));
+    escrever(/Cole a chave/, "abc123");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Salvar chave" })));
+    expect(melhorar).toHaveBeenCalledOnce();
+    expect(prompts()).toBeUndefined();
   });
 
   it("cancela a geração sem mostrar erro nem reenviar", async () => {
