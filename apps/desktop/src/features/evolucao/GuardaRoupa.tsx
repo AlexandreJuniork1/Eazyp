@@ -5,6 +5,7 @@ import { usar, useEvolucao } from "./evolucao";
 const GRUPOS: { tipo: Tipo; titulo: string; nenhum: string }[] = [
   { tipo: "acessorio", titulo: "Acessório", nenhum: "Nenhum" },
   { tipo: "flecha", titulo: "Flecha", nenhum: "Nenhuma (comum)" },
+  { tipo: "reacao", titulo: "Ao copiar um prompt", nenhum: "Pulo (comum)" },
 ];
 
 /** O que a raposa já ganhou, o que usa e quanto falta para o resto. */
