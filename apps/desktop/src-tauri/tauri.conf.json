@@ -63,6 +63,21 @@
         "skipTaskbar": true,
         "maximizable": false,
         "minimizable": false
+      },
+      {
+        "label": "recorte",
+        "create": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disk-cache-size=10485760",
+        "title": "Eazyp",
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "visible": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "maximizable": false,
+        "minimizable": false
       }
     ],
     "security": {

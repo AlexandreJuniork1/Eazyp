@@ -54,10 +54,13 @@ export type PedidoCompleto = Pedido & {
   anterior?: string;
   ajuste?: string;
   sobre?: string;
+  imagem?: string;
 };
 
 export const melhorar = (pedido: PedidoCompleto) => invoke<Resposta>("melhorar", { pedido });
 export const cancelar = () => invoke<void>("cancelar");
+/** Deixa marcar um pedaço da tela; devolve o PNG em base64, ou nada se a pessoa desistiu. */
+export const recortar = () => invoke<string | null>("recortar");
 export const temChave = (provedor: string) => invoke<boolean>("tem_chave", { provedor });
 export const salvarChave = (provedor: string, chave: string) =>
   invoke<void>("salvar_chave", { provedor, chave });

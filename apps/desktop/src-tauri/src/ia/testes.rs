@@ -15,6 +15,7 @@ fn pedido() -> Pedido {
         anterior: None,
         ajuste: None,
         sobre: None,
+        imagem: None,
     }
 }
 
@@ -372,4 +373,98 @@ async fn haiku_vai_sem_modelo_reserva() {
     assert!(requisicao.contains("claude-haiku-5-5"));
     assert!(!requisicao.contains("server-side-fallback"));
     assert!(!requisicao.contains("fallbacks"));
+}
+
+/// Os três provedores com o mesmo pedido, com ou sem imagem.
+fn em_todos(imagem: Option<&str>) -> [Pedido; 3] {
+    [
+        (Provedor::Anthropic, "claude-opus-5-6"),
+        (Provedor::OpenAi, "gpt-6.2-sol"),
+        (Provedor::Gemini, "gemini-3.8-flash"),
+    ]
+    .map(|(provedor, modelo)| Pedido {
+        provedor,
+        modelo: modelo.into(),
+        imagem: imagem.map(Into::into),
+        ..pedido()
+    })
+}
+
+/// O corpo que chega ao provedor. A resposta não interessa: o 400 encerra a chamada.
+async fn corpo_enviado(pedido: &Pedido) -> Value {
+    let (url, recebido) = servidor(400, "{}".into());
+    let _ = chamar(&url, "x", pedido).await;
+    let requisicao = recebido.recv().unwrap();
+    serde_json::from_str(requisicao.split_once("\r\n\r\n").unwrap().1).unwrap()
+}
+
+/// Assinatura de PNG em base64, sem o resto da imagem.
+const PNG: &str = "iVBORw0KGgo=";
+
+#[tokio::test]
+async fn cada_provedor_recebe_a_imagem_no_seu_formato() {
+    let [anthropic, openai, gemini] = em_todos(Some(PNG));
+    let texto = mensagem(&anthropic);
+    let sistema = format!("{INSTRUCOES}{INSTRUCOES_DA_IMAGEM}");
+
+    let corpo = corpo_enviado(&anthropic).await;
+    assert_eq!(corpo["system"], sistema);
+    assert_eq!(
+        corpo["messages"][0]["content"],
+        json!([
+            { "type": "text", "text": texto },
+            { "type": "image",
+              "source": { "type": "base64", "media_type": "image/png", "data": PNG } }
+        ])
+    );
+
+    let corpo = corpo_enviado(&openai).await;
+    assert_eq!(corpo["input"][0]["content"], sistema);
+    assert_eq!(
+        corpo["input"][1]["content"],
+        json!([
+            { "type": "input_text", "text": texto },
+            { "type": "input_image", "image_url": format!("data:image/png;base64,{PNG}") }
+        ])
+    );
+
+    let corpo = corpo_enviado(&gemini).await;
+    assert_eq!(corpo["system_instruction"], sistema);
+    assert_eq!(
+        corpo["input"],
+        json!([
+            { "type": "text", "text": texto },
+            { "type": "image", "data": PNG, "mime_type": "image/png" }
+        ])
+    );
+}
+
+#[tokio::test]
+async fn sem_imagem_o_corpo_continua_so_com_texto() {
+    let [anthropic, openai, gemini] = em_todos(None);
+    let texto = mensagem(&anthropic);
+
+    let corpo = corpo_enviado(&anthropic).await;
+    assert_eq!(corpo["system"], INSTRUCOES);
+    assert_eq!(corpo["messages"][0]["content"], texto);
+
+    let corpo = corpo_enviado(&openai).await;
+    assert_eq!(corpo["input"][0]["content"], INSTRUCOES);
+    assert_eq!(corpo["input"][1]["content"], texto);
+
+    let corpo = corpo_enviado(&gemini).await;
+    assert_eq!(corpo["system_instruction"], INSTRUCOES);
+    assert_eq!(corpo["input"], texto);
+}
+
+#[tokio::test]
+async fn recusa_o_que_nao_e_png_antes_de_chamar() {
+    for ruim in ["", "não é base64", "/9j/4AAQ"] {
+        for pedido in em_todos(Some(ruim)) {
+            let erro = chamar("http://127.0.0.1:9", "x", &pedido)
+                .await
+                .unwrap_err();
+            assert!(erro.contains("imagem não serve"), "{ruim}: {erro}");
+        }
+    }
 }

@@ -9,13 +9,20 @@ use super::{
 pub const URL_DA_API: &str = "https://api.openai.com";
 
 fn corpo(pedido: &Pedido) -> Value {
+    let conteudo = match &pedido.imagem {
+        Some(imagem) => json!([
+            { "type": "input_text", "text": mensagem(pedido) },
+            { "type": "input_image", "image_url": format!("data:image/png;base64,{imagem}") }
+        ]),
+        None => json!(mensagem(pedido)),
+    };
     json!({
         "model": pedido.modelo,
         "store": false,
         "max_output_tokens": 16_000,
         "input": [
             { "role": "system", "content": instrucoes(pedido) },
-            { "role": "user", "content": mensagem(pedido) }
+            { "role": "user", "content": conteudo }
         ],
         "text": { "format": {
             "type": "json_schema",

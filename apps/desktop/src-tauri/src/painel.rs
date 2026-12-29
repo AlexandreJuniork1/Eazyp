@@ -20,6 +20,8 @@ pub fn abrir(app: &AppHandle) -> tauri::Result<()> {
     let Some(painel) = app.get_webview_window(JANELA_PAINEL) else {
         return Ok(());
     };
+    // Abrir o painel no meio de um recorte desiste dele: a seleção cobriria o campo.
+    crate::recorte::concluir_recorte(None);
     posicionar(app)?;
     // O painel tem prioridade: nada de balão por cima dele.
     crate::balao::calar(app);

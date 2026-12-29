@@ -12,11 +12,18 @@ const TENTATIVAS: u32 = 3;
 const PAUSA_MS: u64 = if cfg!(test) { 1 } else { 2_000 };
 
 fn corpo(pedido: &Pedido) -> Value {
+    let entrada = match &pedido.imagem {
+        Some(imagem) => json!([
+            { "type": "text", "text": mensagem(pedido) },
+            { "type": "image", "data": imagem, "mime_type": "image/png" }
+        ]),
+        None => json!(mensagem(pedido)),
+    };
     json!({
         "model": pedido.modelo,
         "store": false,
         "system_instruction": instrucoes(pedido),
-        "input": mensagem(pedido),
+        "input": entrada,
         // Raciocínio curto: reescrever um prompt não precisa de mais, e a espera cai.
         "generation_config": { "max_output_tokens": 16_000, "thinking_level": "low" },
         "response_format": {

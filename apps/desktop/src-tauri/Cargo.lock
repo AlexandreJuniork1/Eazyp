@@ -935,7 +935,9 @@ name = "eazyp"
 version = "0.4.4"
 dependencies = [
  "anthropic",
+ "base64 0.22.1",
  "keyring",
+ "png",
  "reqwest 0.12.28",
  "serde",
  "serde_json",
