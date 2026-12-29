@@ -97,16 +97,25 @@ Problemas? Veja o [guia de instalação](docs/instalacao.md).
 3. Clique em **Copiar** e cole no Gemini, no ChatGPT, no Claude ou onde preferir.
 
 Se quiser, marque **Mais objetivo**, **Mais detalhado** ou **Mais técnico** (aparecem quando você
-começa a escrever). Para mudar o resultado, use **Quer mudar algo?**. A chave e o provedor ficam na
-engrenagem.
+começa a escrever). Para mudar o resultado, use **Quer mudar algo?**. A chave e a IA ficam na
+engrenagem, aba **IA**. O botão de **teclado** mostra todos os atalhos.
 
 ### 🏹 Flechada
 
-Sem abrir o campo: escreva onde você já está, selecione o texto e aperte `Alt+Q`. A raposa troca o
-texto pelo prompt pronto, no mesmo lugar. Ela nunca envia por você: confira e aperte **Enter**.
+Sem abrir o campo: escreva onde você já está, selecione o texto e aperte `Alt+Q`. Um menu
+pequeno aparece perto da raposa. Aperte o número ou clique:
 
-- Mudou de ideia? Aperte `Alt+Q` de novo durante a espera.
-- Saiu do texto? Ela não cola. Clique na raposa para copiar o prompt.
+| Tecla | O que ela faz com o texto |
+|---|---|
+| `1` | **Criar prompt** |
+| `2` | **Corrigir** o português, sem mudar o seu jeito |
+| `3` | **Resumir** |
+| `4` | **Traduzir**: do português para o inglês, e de outros idiomas para o português |
+
+O texto novo entra no mesmo lugar. Ela nunca envia por você: confira e aperte **Enter**.
+
+- Mudou de ideia? `Esc` fecha o menu, e `Alt+Q` de novo desiste durante a espera.
+- Saiu do texto? Ela não cola. Clique na raposa para copiar o resultado.
 - Não funciona em programas abertos como administrador.
 - No Excel, selecione o texto **dentro** da célula. No Planilhas Google, não use: cada linha do prompt
   pode cair numa célula.
@@ -128,15 +137,15 @@ quando você manda gerar, refazer ou ajustar. Para descartar, clique no **X** de
 
 ### 🙋 Raposa que te conhece
 
-Na engrenagem, clique em **Sobre você** e conte quem você é e como gosta das respostas, por exemplo
+Na engrenagem, abra a aba **Sobre você** e conte quem você é e como gosta das respostas, por exemplo
 `Sou professora de história. Gosto de respostas curtas`. A raposa usa isso quando ajudar no pedido.
 
 ### 👑 Raposa que evolui
 
 Quanto mais você usa, mais ela ganha: cachecol (5 prompts), flecha de fogo (10), óculos (15),
 dança (20), chapéu (30), flecha de estrela (40), corações (50) e coroa (60). A dança e os corações
-aparecem quando você copia um prompt. Para trocar, abra a engrenagem e clique em
-**Guarda-roupa**.
+aparecem quando você copia um prompt. Para trocar, abra a engrenagem, aba
+**Roupinhas**, e clique no item. Clicar de novo tira.
 
 ### 🔄 Atualização automática
 
@@ -149,7 +158,7 @@ baixar esta uma vez, no topo da página.
 |---|---|
 | Mover a raposa | Arraste com o mouse |
 | Abrir o campo pelo teclado | `Ctrl+Shift+Espaço` |
-| Trocar ou desligar a tecla da Flechada | Ícone perto do relógio > **Tecla da Flechada** |
+| Trocar ou desligar a tecla da Flechada | Botão de teclado > **Trocar tecla** |
 | Desistir de uma geração | Clique no **X** (o provedor ainda pode contar o uso) |
 | Lugar da raposa | Ela volta onde você deixou |
 | Procurar versão nova | Ícone perto do relógio > **Procurar atualizações** |
