@@ -61,7 +61,7 @@ describe("Flechada", () => {
     });
     await montar();
     await emitir("flechada:pedido", alvo);
-    expect(naHoraDoTiro).toEqual({ prompts: 10, acessorio: null, flecha: "fogo" });
+    expect(naHoraDoTiro).toEqual({ prompts: 10, acessorio: null, flecha: "fogo", reacao: null });
     expect(reagirMascote).toHaveBeenCalledWith("conquista");
   });
 
