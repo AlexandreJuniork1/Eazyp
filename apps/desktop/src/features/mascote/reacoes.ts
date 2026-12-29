@@ -22,5 +22,7 @@ export const REACOES = {
   olhar: { movimento: "olhar", cara: "olhando", ms: 2000 },
   atenta: { movimento: "focar", cara: "olhando", ms: 2500 },
   comemorar: { movimento: "pular", olhosFechados: true, enfeite: "brilhos", ms: 1600 },
+  // Diferente de comemorar: vem logo depois do pulo de "concluido", e igual passaria batido.
+  conquista: { movimento: "aconchegar", cara: "corada", olhosFechados: true, enfeite: "estrelas", ms: 2000 },
   flechada: { movimento: "atirar", cara: "olhando", ms: 500 },
 } as const satisfies Record<string, Reacao>;
