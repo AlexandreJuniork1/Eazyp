@@ -11,6 +11,7 @@ export const FRASES = {
   aumentar: ["Agora me veem de longe."],
   diminuir: ["Modo discreto."],
   pronto: ["Pronto. Dê uma olhada.", "Flecha no alvo."],
+  conquista: ["Olha só o que eu ganhei!", "Coisa nova! Tem mais no guarda-roupa."],
   erro: ["Essa flecha não saiu. Veja o motivo."],
 } as const;
 
@@ -21,8 +22,8 @@ export const PAUSA_MS = 2 * 60_000;
 /** Fala de início e de acordar: ainda mais rara, porque basta passar o mouse. */
 export const PAUSA_ESPONTANEA_MS = 20 * 60_000;
 export const ESPONTANEAS_POR_DIA = 6;
-/** Avisos de resultado não esperam a pausa: a pessoa pediu e quer saber. */
-const URGENTES: Assunto[] = ["pronto", "erro"];
+/** Não esperam a pausa: resultado que a pessoa pediu, e conquista, que é rara. */
+const URGENTES: Assunto[] = ["pronto", "erro", "conquista"];
 const ESPONTANEAS: Assunto[] = ["inicio", "acordar"];
 const CHAVE = "falas";
 
