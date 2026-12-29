@@ -59,6 +59,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         flechada.append(tecla)?;
     }
     app.manage(TeclasDaFlechada(teclas));
+    let procurar = item("atualizar", "Procurar atualizações")?;
     let separador = PredefinedMenuItem::separator(app)?;
     let sair = item("sair", "Sair")?;
     let menu = Menu::with_items(
@@ -70,6 +71,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
             &tamanhos,
             &flechada,
             &falas,
+            &procurar,
             &separador,
             &sair,
         ],
@@ -91,7 +93,7 @@ pub fn criar(app: &App) -> tauri::Result<()> {
         ] {
             estados.append(&item(&format!("estado-{nome}"), nome)?)?;
         }
-        menu.insert(&estados, 6)?;
+        menu.insert(&estados, 7)?;
     }
 
     let mut bandeja = TrayIconBuilder::new()
@@ -131,6 +133,7 @@ fn tratar_menu(app: &AppHandle, id: &str) {
         }
         "alternar" => crate::alternar_mascote(app),
         "falas" => crate::balao::alternar(app),
+        "atualizar" => crate::atualizacao::procurar_agora(app),
         "canto-se" => crate::mover_para(app, Canto::SuperiorEsquerdo),
         "canto-sd" => crate::mover_para(app, Canto::SuperiorDireito),
         "canto-ie" => crate::mover_para(app, Canto::InferiorEsquerdo),
