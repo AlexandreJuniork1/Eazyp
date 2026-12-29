@@ -1,4 +1,5 @@
 //! Balão de fala: janela própria, sempre aberta e vazia, que não recebe foco nem cliques.
+//! A Flechada usa a mesma janela para o voo da flecha.
 
 use std::fs;
 use std::path::PathBuf;
@@ -16,6 +17,9 @@ const ALTURA: f64 = 84.0;
 static LIGADO: AtomicBool = AtomicBool::new(true);
 /// Há um balão na tela (ou acabou de sair); evita avisar a janela a cada pixel arrastado.
 static FALANDO: AtomicBool = AtomicBool::new(false);
+
+/// A flecha está usando a janela.
+static EMPRESTADA: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, serde::Serialize)]
 struct Fala {
@@ -73,6 +77,23 @@ pub fn alternar(app: &AppHandle) {
     }
 }
 
+/// Cede a janela para o voo da flecha: uma fala no meio a encolheria e cortaria o desenho.
+pub fn emprestar(app: &AppHandle) {
+    EMPRESTADA.store(true, Ordering::SeqCst);
+    calar(app);
+}
+
+/// Recebe a janela de volta, no tamanho do balão. Sem empréstimo, não faz nada.
+pub fn retomar(app: &AppHandle) -> tauri::Result<()> {
+    if !EMPRESTADA.swap(false, Ordering::SeqCst) {
+        return Ok(());
+    }
+    match app.get_webview_window(JANELA_BALAO) {
+        Some(janela) => janela.set_size(LogicalSize::new(LARGURA, ALTURA)),
+        None => Ok(()),
+    }
+}
+
 /// Some com o balão que estiver na tela.
 pub fn calar(app: &AppHandle) {
     if FALANDO.swap(false, Ordering::SeqCst)
@@ -96,7 +117,11 @@ fn mostrar(app: &AppHandle, texto: String) -> tauri::Result<bool> {
     ) else {
         return Ok(false);
     };
-    if !ligado() || !mascote.is_visible()? || !balao.is_visible()? {
+    if !ligado()
+        || EMPRESTADA.load(Ordering::SeqCst)
+        || !mascote.is_visible()?
+        || !balao.is_visible()?
+    {
         return Ok(false);
     }
     // Com o painel aberto o resultado já está à vista, e o balão cobriria o trabalho.
