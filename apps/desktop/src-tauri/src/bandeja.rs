@@ -118,6 +118,13 @@ pub fn criar(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Marca no menu a tecla em uso, que também muda pelo painel.
+pub fn marcar_tecla(app: &AppHandle) {
+    for (indice, item) in app.state::<TeclasDaFlechada>().0.iter().enumerate() {
+        let _ = item.set_checked(indice == crate::flechada::tecla_atual());
+    }
+}
+
 fn redimensionar(app: &AppHandle, lado: f64) {
     if let Err(erro) = tamanho::aplicar(app, lado) {
         crate::registro::erro(format!("não foi possível redimensionar o mascote: {erro}"));
@@ -156,11 +163,11 @@ fn tratar_menu(app: &AppHandle, id: &str) {
             });
         }
         tecla if tecla.starts_with("flechada-") => {
-            crate::flechada::trocar_tecla(app, tecla);
-            // O Windows marca o item clicado; aqui vale a tecla que ficou de fato.
-            for (indice, item) in app.state::<TeclasDaFlechada>().0.iter().enumerate() {
-                let _ = item.set_checked(indice == crate::flechada::tecla_atual());
+            if let Err(motivo) = crate::flechada::trocar_tecla(app, tecla) {
+                crate::flechada::avisar(app, motivo);
             }
+            // O Windows marca o item clicado; aqui vale a tecla que ficou de fato.
+            marcar_tecla(app);
         }
         #[cfg(debug_assertions)]
         outro => {
