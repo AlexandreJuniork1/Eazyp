@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { avisarMascote, cancelar, colarFlechada, melhorar, mostrarPainel, temChave } from "./ia";
+import { avisarMascote, cancelar, colarFlechada, melhorar, mostrarPainel, reagirMascote, temChave } from "./ia";
 import { Painel } from "./Painel";
 
 // Arquivo à parte: aqui o Tauri é simulado, e o Painel.test.tsx roda sem ele.
@@ -21,6 +21,7 @@ vi.mock("./ia", async (original) => ({
   cancelar: vi.fn(),
   temChave: vi.fn(),
   colarFlechada: vi.fn(),
+  reagirMascote: vi.fn(),
   mostrarPainel: vi.fn(),
 }));
 
@@ -50,6 +51,18 @@ describe("Flechada", () => {
     // Quem anuncia o fim é o Rust, que sabe se colou.
     expect(avisarMascote).not.toHaveBeenCalledWith("concluido");
     expect(mostrarPainel).not.toHaveBeenCalled();
+  });
+
+  it("conta para a evolução e já atira a flecha recém-ganha", async () => {
+    localStorage.setItem("evolucao", '{"prompts":9}');
+    let naHoraDoTiro: unknown;
+    vi.mocked(colarFlechada).mockImplementation(async () => {
+      naHoraDoTiro = JSON.parse(localStorage.getItem("evolucao")!);
+    });
+    await montar();
+    await emitir("flechada:pedido", alvo);
+    expect(naHoraDoTiro).toEqual({ prompts: 10, acessorio: null, flecha: "fogo" });
+    expect(reagirMascote).toHaveBeenCalledWith("conquista");
   });
 
   it("dado pessoal abre o painel e não envia nem cola sozinho", async () => {
