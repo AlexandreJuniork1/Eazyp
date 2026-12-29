@@ -31,6 +31,9 @@ const DESENHOS: Record<NomeDoAcessorio, ReactNode> = {
   coroa: <image href={coroa} width="145" height="145" />,
 };
 
+/** Só o desenho, para quem já tem um `svg` (o guarda-roupa recorta cada um). */
+export const DesenhoDoAcessorio = ({ nome }: { nome: NomeDoAcessorio }) => DESENHOS[nome];
+
 /** Acessório ganho com o uso. Fica por cima da cara e se mexe com a cabeça. */
 export function Acessorio({ nome }: { nome: NomeDoAcessorio }) {
   return (
