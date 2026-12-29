@@ -61,8 +61,14 @@ struct Vez;
 
 impl Vez {
     fn pegar() -> Option<Self> {
-        (!EM_USO.swap(true, Ordering::SeqCst)).then_some(Self)
+        // `then_some` criaria e descartaria um `Vez` na recusa, soltando a trava de quem a tem.
+        (!EM_USO.swap(true, Ordering::SeqCst)).then(|| Self)
     }
+}
+
+/// Há uma captura ou colagem em curso, com a cópia da pessoa guardada.
+pub fn em_uso() -> bool {
+    EM_USO.load(Ordering::SeqCst)
 }
 
 impl Drop for Vez {
@@ -560,6 +566,8 @@ mod testes {
     fn so_uma_flechada_por_vez() {
         let vez = Vez::pegar();
         assert!(vez.is_some());
+        assert!(Vez::pegar().is_none());
+        // A recusa não pode soltar a trava de quem está na vez.
         assert!(Vez::pegar().is_none());
         drop(vez);
         assert!(Vez::pegar().is_some());
