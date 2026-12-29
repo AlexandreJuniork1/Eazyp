@@ -11,6 +11,7 @@ fn pedido() -> Pedido {
         provedor: Provedor::Anthropic,
         modelo: "claude-opus-5-6".into(),
         prompt: "Crie um site".into(),
+        acao: Acao::Prompt,
         opcoes: vec!["Mais técnico".into()],
         anterior: None,
         ajuste: None,
@@ -325,6 +326,25 @@ fn sem_perfil_o_envio_nao_muda() {
         );
         assert_eq!(instrucoes(&sem), INSTRUCOES);
     }
+}
+
+#[test]
+fn cada_acao_tem_a_sua_instrucao_e_a_interface_antiga_cria_prompt() {
+    let mut outro = pedido();
+    for (acao, tarefa) in [
+        (Acao::Corrigir, CORRIGIR),
+        (Acao::Resumir, RESUMIR),
+        (Acao::Traduzir, TRADUZIR),
+    ] {
+        outro.acao = acao;
+        let texto = instrucoes(&outro);
+        assert!(texto.starts_with(INSTRUCOES_DE_TEXTO) && texto.ends_with(tarefa));
+        assert!(!texto.contains(INSTRUCOES));
+    }
+    let sem_acao = json!({ "provedor": "gemini", "modelo": "x", "prompt": "y" });
+    let lido: Pedido = serde_json::from_value(sem_acao).unwrap();
+    assert_eq!(lido.acao, Acao::Prompt);
+    assert_eq!(json!(Acao::Corrigir), "corrigir");
 }
 
 #[tokio::test]
