@@ -189,7 +189,11 @@ fn travar(caminho: &Path) -> io::Result<(File, String)> {
     Ok((arquivo, resumo))
 }
 
-/// Fechar o app no meio de um prompt perderia uma chamada já paga.
+/// Fechar o app agora perderia uma chamada já paga ou a cópia que a Flechada guardou.
+fn ocupado() -> bool {
+    crate::ia::em_andamento() || crate::flechada::em_uso()
+}
+
 fn sem_geracao(gerando: bool) -> Result<(), String> {
     if gerando {
         return Err("Espere o prompt ficar pronto e tente de novo.".into());
@@ -199,7 +203,7 @@ fn sem_geracao(gerando: bool) -> Result<(), String> {
 
 async fn instalar(app: &AppHandle) -> Result<(), String> {
     let _vez = Vez::pegar().ok_or("A atualização já está em andamento.")?;
-    sem_geracao(crate::ia::em_andamento())?;
+    sem_geracao(ocupado())?;
     // Consulta de novo: o aviso pode ter ficado horas na tela.
     let lancamento = consultar(CONSULTA).await?;
     lancamento
@@ -209,7 +213,7 @@ async fn instalar(app: &AppHandle) -> Result<(), String> {
     let programa = buscar(url, TEMPO_DO_DOWNLOAD, LIMITE_DO_INSTALADOR).await?;
     let (pasta, caminho, _arquivo) = guardar(&programa, sha256)?;
     // Um prompt pode ter começado durante o download.
-    sem_geracao(crate::ia::em_andamento())?;
+    sem_geracao(ocupado())?;
     Command::new(&caminho)
         .args(ARGUMENTOS)
         .spawn()
