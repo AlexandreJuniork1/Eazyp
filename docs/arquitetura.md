@@ -35,11 +35,12 @@ cadastrada, ela abre sozinha.
 
 ## Balão e flecha
 
-A janela `balao` mostra as falas e, durante a Flechada, o voo da flecha. Não recebe foco nem clique.
+A janela `balao` mostra as falas e, durante a Flechada, o menu de escolhas e o voo da flecha.
+Nunca recebe foco, para a seleção continuar no programa da pessoa. Só recebe clique com o menu aberto.
 
 ## Flechada
 
-`flechada.rs` copia a seleção, pede o prompt ao painel escondido e cola o resultado. Antes de colar,
+`flechada.rs` copia a seleção, pergunta o que fazer (`escolha.rs`), pede o resultado ao painel escondido e cola o resultado. Antes de colar,
 confere se a mesma seleção continua no lugar. `flechada/transferencia.rs` guarda e devolve o que a
 pessoa tinha copiado.
 
