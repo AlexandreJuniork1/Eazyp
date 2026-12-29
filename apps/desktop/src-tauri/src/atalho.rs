@@ -16,7 +16,7 @@ pub fn registrar(app: &AppHandle) {
             if evento.state() == ShortcutState::Pressed {
                 if atalho == &tecla() {
                     usar(app);
-                } else {
+                } else if !crate::escolha::tecla(atalho) {
                     crate::flechada::disparar(app);
                 }
             }
